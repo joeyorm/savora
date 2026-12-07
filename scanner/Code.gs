@@ -9,14 +9,14 @@
  *   3. Copy the Web app URL into SCANNER_CONFIG.url in index.html.
  *
  * Optional Script Properties:
- *   GEMINI_MODEL   model name (default "gemini-flash-latest")
+ *   GEMINI_MODEL   model to try first (otherwise the FALLBACK_MODELS list is used in order)
  *   DAILY_CAP      most scans per day for everyone together (default 60)
  *   WEEKLY_DEVICE  most scans per device per 7 days (default 10, the Pro limit)
  *
  * The key never leaves this script. Photos are sent to Gemini and not stored here.
  */
 
-var DEFAULT_MODEL = "gemini-flash-latest";
+var FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash"];
 
 function doPost(e) {
   try {
@@ -48,28 +48,34 @@ function doPost(e) {
       generationConfig: {
         temperature: 0.1,
         responseMimeType: "application/json",
-        responseSchema: { type: "ARRAY", items: { type: "STRING", enum: ids } }
+        responseSchema: { type: "ARRAY", items: { type: "STRING" } }
       }
     };
 
-    var model = props.getProperty("GEMINI_MODEL") || DEFAULT_MODEL;
-    var res = UrlFetchApp.fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
-      {
-        method: "post",
-        contentType: "application/json",
-        headers: { "x-goog-api-key": key },
-        payload: JSON.stringify(body),
-        muteHttpExceptions: true
-      }
-    );
-
-    var code = res.getResponseCode();
-    if (code === 429) return reply({ ok: false, error: "busy" });
-    if (code !== 200) {
-      console.error("Gemini " + code + ": " + res.getContentText().slice(0, 500));
-      return reply({ ok: false, error: "ai_error" });
+    // Try the chosen model first, then fallbacks, so a retired model name doesn't break scanning.
+    var models = [props.getProperty("GEMINI_MODEL")].concat(FALLBACK_MODELS)
+      .filter(function (m, i, arr) { return m && arr.indexOf(m) === i; });
+    var res, code, detail = "";
+    for (var m = 0; m < models.length; m++) {
+      res = UrlFetchApp.fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + models[m] + ":generateContent",
+        {
+          method: "post",
+          contentType: "application/json",
+          headers: { "x-goog-api-key": key },
+          payload: JSON.stringify(body),
+          muteHttpExceptions: true
+        }
+      );
+      code = res.getResponseCode();
+      if (code === 200) break;
+      detail = models[m] + " " + code + ": " + errorMessage(res.getContentText());
+      console.error(detail);
+      if (code !== 404 && code !== 400 && code !== 429) break; // auth or server errors won't improve with another model
     }
+
+    if (code === 429) return reply({ ok: false, error: "busy", detail: detail });
+    if (code !== 200) return reply({ ok: false, error: "ai_error", detail: detail });
 
     var data = JSON.parse(res.getContentText());
     var text = data.candidates && data.candidates[0] && data.candidates[0].content &&
@@ -133,6 +139,10 @@ function cleanupOldDays(props, today) {
   all.forEach(function (k) {
     if (k.indexOf("day_") === 0 && k !== "day_" + today) props.deleteProperty(k);
   });
+}
+
+function errorMessage(text) {
+  try { return String(JSON.parse(text).error.message).slice(0, 200); } catch (e) { return String(text).slice(0, 200); }
 }
 
 function reply(obj) {

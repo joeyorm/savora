@@ -4338,7 +4338,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "2.5.0";
+    const APP_VERSION = "2.5.1";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -4755,7 +4755,7 @@
        11. PHOTO SCANNER (Gemini through the owner's private Google Apps Script)
        ========================================================================= */
     const SCANNER_CONFIG = {
-      url: "", // Apps Script web app URL (…/exec). Empty = scanner shows "not set up yet".
+      url: "https://script.google.com/macros/s/AKfycby827N0A-eZTBz9VRlg6HevsahkGIvqz75noOnGwEw6ULfWCyqQ-sShtXZ2cLSROgt7nw/exec", // Apps Script web app URL (…/exec). Empty = scanner shows "not set up yet".
       freePerWeek: 3,
       proPerWeek: 10,
       maxSide: 1024 // photos are shrunk to this many pixels on the long side before sending
