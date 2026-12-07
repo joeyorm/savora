@@ -64,6 +64,20 @@ The form's question IDs live in `FEEDBACK_CONFIG` in `index.html`. Rules for edi
 
 Feedback written offline is saved on the device and submitted automatically when the connection returns.
 
+## Photo scanner
+
+The camera button in the Pantry tab sends a shrunk photo to a small Google Apps Script (`scanner/Code.gs`) owned by the app owner. The script holds the Gemini API key, asks Gemini which of Savora's catalog items are in the photo, and returns their IDs. The user ticks or unticks the list before anything is added.
+
+Setup:
+
+1. Get a free API key at aistudio.google.com (no billing needed).
+2. At script.google.com create a project and paste `scanner/Code.gs` into it.
+3. Project Settings, Script Properties, add `GEMINI_KEY` with the key.
+4. Deploy, New deployment, type Web app, execute as Me, access Anyone. Copy the URL ending in `/exec`.
+5. Put that URL in `SCANNER_CONFIG.url` in `index.html` and bump `CACHE` in `sw.js`.
+
+Limits: free users get 3 scans per rolling 7 days, Pro gets 10 (`SCANNER_CONFIG` in `index.html`). The script also caps each device at 10 a week and everyone together at 60 a day; change those with the Script Properties `WEEKLY_DEVICE` and `DAILY_CAP`. The Gemini model defaults to `gemini-flash-latest` and can be changed with `GEMINI_MODEL`. After editing the script, use Deploy, Manage deployments, edit, New version, so the URL stays the same.
+
 ## Data
 
-Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Pantry data never leaves the device; the only thing sent out is feedback a user chooses to submit. Pro tab, "Export Pantry JSON" copies a backup to the clipboard.
+Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Pantry data never leaves the device; the only things sent out are feedback a user chooses to submit and photos a user chooses to scan (to Google Gemini, through the owner's script, with a random device ID for the weekly limit). Pro tab, "Export Pantry JSON" copies a backup to the clipboard.
