@@ -1,6 +1,6 @@
 // Savora service worker: caches the whole app so it opens with no connection.
 // Bump CACHE when any file changes so installed copies pick up the new version.
-const CACHE = "savora-v2.2.0";
+const CACHE = "savora-v2.3.0";
 const ASSETS = [
   "./",
   "./index.html",

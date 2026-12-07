@@ -51,6 +51,21 @@ gh workflow run agent-testers.yml -f web_personas=all -f web_url=https://<user>.
 
 The `android_personas=none` / `ios_personas=none` flags are meant to skip the native-app testers; confirm in that repo's docs that `none` is accepted for them before running. Reports come back as screenshots and bug write-ups per persona; see that repo's README for `scripts/collect.sh` and the dashboard. Each tester costs roughly $0.15 to $0.55 in model usage.
 
+## Receiving feedback (owner setup, about 5 minutes)
+
+Users send anonymous feedback from the speech-bubble button in the header, the "Send Feedback" card in the Pro tab, and a thumbs up/down prompt after they mark a recipe as cooked. Until an inbox is connected, entries are saved on each device and sent automatically once it is.
+
+To collect everything in a Google Sheet:
+
+1. Go to forms.google.com and create a blank form named "Savora Feedback".
+2. Add 4 questions, all **Short answer** except Message, which is **Paragraph**: `Type`, `Rating`, `Message`, `Details`. Leave none of them required.
+3. In Settings, make sure "Collect email addresses" is off and "Restrict to users in your organization" is off, so anyone can submit without signing in.
+4. Click **Send**, choose the link tab, copy the link, and share it with whoever maintains the app.
+5. The maintainer reads the form's hidden field IDs from that link and fills in `FEEDBACK_CONFIG` in `index.html`.
+6. In the form's **Responses** tab, click "Link to Sheets" to get a spreadsheet with one row per piece of feedback.
+
+What each column holds: **Type** (bug, idea, recipe, other or general), **Rating** (1 to 5, from the faces, or 5 / 2 for a recipe thumbs up / down), **Message** (quick-pick tags in brackets plus any typed text), **Details** (app version, random entry ID, time and, if the user left the box ticked, device type, screen size, language and item counts). No names, emails or pantry contents are sent.
+
 ## Data
 
 Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Nothing is sent anywhere. Pro tab, "Export Pantry JSON" copies a backup to the clipboard.

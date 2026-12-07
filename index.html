@@ -1539,6 +1539,82 @@
       .header-controls { gap: 6px; }
       .stock-pill { padding: 6px 8px; }
     }
+
+    .fb-anon { font-size: 0.76rem; color: var(--accent-sage-deep); font-weight: 700; }
+    .fb-faces {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .fb-faces button {
+      border: 2px solid transparent;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 8px 2px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      color: var(--text-muted);
+      transition: transform 0.12s ease;
+    }
+    .fb-faces button:active { transform: scale(0.94); }
+    .fb-face { font-size: 1.7rem; line-height: 1; filter: grayscale(0.55); opacity: 0.8; }
+    .fb-face-label { font-size: 0.62rem; font-weight: 700; }
+    .fb-faces button.on { border-color: var(--accent-sage-deep); background: rgba(199, 222, 201, 0.5); color: var(--text-primary); }
+    .fb-faces button.on .fb-face { filter: none; opacity: 1; transform: scale(1.12); }
+    .fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .fb-tags button {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      border-radius: var(--radius-pill);
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .fb-tags button.on { background: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary); }
+    .fb-types { grid-template-columns: repeat(4, 1fr); }
+    .fb-types button { flex-direction: column; gap: 2px; font-size: 0.7rem; padding: 8px 4px; text-align: center; }
+    .fb-send { width: 100%; padding: 13px; font-size: 0.95rem; margin-top: 14px; }
+
+    .recipe-pulse {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(140px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 30px rgba(46, 61, 63, 0.22);
+      padding: 6px 6px 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      z-index: 150;
+      max-width: calc(100% - 24px);
+      transition: transform 0.25s ease;
+    }
+    .recipe-pulse.show { transform: translateX(-50%) translateY(0); }
+    .recipe-pulse > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .recipe-pulse button {
+      border: none;
+      background: var(--bg-canvas);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .recipe-pulse .pulse-x { background: transparent; font-size: 0.8rem; color: var(--text-muted); width: 30px; }
+    @media (min-width: 768px) { .recipe-pulse { bottom: 96px; } }
   </style>
 </head>
 <body>
@@ -1618,6 +1694,9 @@
 
   <!-- TOAST MESSAGE -->
   <div class="toast" id="toast"></div>
+
+  <!-- ONE-TAP RECIPE RATING -->
+  <div class="recipe-pulse" id="recipePulse" role="status"></div>
 
   <script>
     /* =========================================================================
@@ -3487,6 +3566,7 @@
       closeModal();
       showToast(t("toasts.cooked"));
       renderApp();
+      setTimeout(() => askRecipeThumbs(scored), 900);
     }
 
     /* --- TAB 3: IMPACT & MEAL-PREP BUNDLER --- */
@@ -4158,79 +4238,101 @@
 
 
     /* =========================================================================
-       10. IN-APP FEEDBACK: FORM, OFFLINE QUEUE, DELIVERY TO THE DEV TEAM
+       10. IN-APP FEEDBACK: ANONYMOUS, ONE-TAP, OFFLINE QUEUE, DELIVERY TO OWNER
        ========================================================================= */
-    const APP_VERSION = "2.2.0";
+    const APP_VERSION = "2.3.0";
 
-    // Where feedback goes. Fill in ONE destination; leave the others empty.
-    //  googleForm: a Google Form's "formResponse" URL plus the entry IDs of its questions.
-    //              Responses land in the form's linked Google Sheet.
+    // Where feedback goes. Fill in ONE destination; leave the other empty.
+    //  googleForm: the form's "formResponse" URL plus the entry IDs of its 4 questions
+    //              (Type, Rating, Message, Details). Responses land in the form's Google Sheet.
     //  jsonEndpoint: any URL that accepts a JSON POST with CORS (Formspree, a webhook, your own API).
-    //  email: fallback that opens the user's mail app with the feedback filled in.
+    // Until one is set, feedback is kept on the device and sent automatically once it is.
     const FEEDBACK_CONFIG = {
       googleForm: {
         action: "", // e.g. "https://docs.google.com/forms/d/e/FORM_ID/formResponse"
-        fields: {
-          type: "", rating: "", message: "", contact: "", context: "", version: "", id: ""
-        }
+        fields: { type: "", rating: "", message: "", details: "" }
       },
-      jsonEndpoint: "",
-      email: ""
+      jsonEndpoint: ""
     };
 
-    const FEEDBACK_TYPES = ["bug", "idea", "recipe", "love"];
-    const FEEDBACK_ICONS = { bug: "🐞", idea: "💡", recipe: "🍲", love: "💚" };
+    const FEEDBACK_TYPES = ["bug", "idea", "recipe", "other"];
+    const FEEDBACK_ICONS = { bug: "🐞", idea: "💡", recipe: "🍲", other: "💬" };
+    const FEEDBACK_FACES = ["😣", "😕", "😐", "🙂", "😍"];
+    const FEEDBACK_TAGS = ["easy", "confusing", "missingRecipe", "missingIngredient", "wrongMatch", "slow", "loveShelf", "wantScan"];
 
     Object.assign(I18N.en, {
       feedback: {
         open: "Send Feedback",
-        title: "Help us improve Savora",
-        sub: "Your note goes straight to the people building the app.",
-        type: "What's it about?",
-        types: { bug: "Something broke", idea: "Idea", recipe: "Recipe request", love: "I love it" },
-        rating: "How's Savora so far? (optional)",
-        message: "Your feedback",
-        messagePh: "What happened, what you expected, or what you'd like to see...",
-        contact: "Email or name (optional, only if you want a reply)",
-        includeInfo: "Include app & device info (version, screen size, language, item counts; never your pantry list)",
+        title: "How's Savora working for you?",
+        anon: "Anonymous. No name, no account, just your thoughts.",
+        tapFace: "Tap one",
+        faces: ["Frustrating", "Meh", "Okay", "Good", "Love it"],
+        type: "About (optional)",
+        types: { bug: "Something broke", idea: "Idea", recipe: "Recipes", other: "Other" },
+        tagsLabel: "Quick picks (tap any)",
+        tags: {
+          easy: "Easy to use", confusing: "Confusing", missingRecipe: "Need more recipes",
+          missingIngredient: "Ingredient missing", wrongMatch: "Wrong recipe match", slow: "Slow",
+          loveShelf: "Love the shelf", wantScan: "Want barcode scan"
+        },
+        message: "Anything else? (optional)",
+        messagePh: "What happened, or what would make it better...",
+        includeInfo: "Attach app info (version, device type, screen size, language, item counts). Never your pantry list.",
         send: "Send",
         sending: "Sending...",
         cancel: "Cancel",
-        sent: "Thanks! Your feedback was sent.",
-        queued: "You're offline. Saved, and it will send automatically when you're back online.",
+        sent: "Thanks! Sent anonymously.",
+        queued: "You're offline. Saved, and it sends itself when you're back online.",
         flushed: "Saved feedback sent.",
-        tooShort: "Add a few more words so we can act on it.",
-        notSetUp: "Feedback inbox isn't connected yet. Your note is saved on this device.",
-        cardSub: "Report a bug, ask for a recipe, or suggest a feature.",
-        pending: "waiting to send"
+        needSomething: "Tap a face, a quick pick, or write a few words.",
+        notSetUp: "Thanks! Saved on this device. It sends as soon as the feedback inbox is connected.",
+        cardSub: "Two taps, anonymous. Tell us what to fix or add.",
+        pending: "waiting to send",
+        recipeQ: "How was",
+        recipeUp: "Good",
+        recipeDown: "Not great",
+        recipeThanks: "Thanks, noted!"
       }
     });
     Object.assign(I18N.es, {
       feedback: {
         open: "Enviar Comentarios",
-        title: "Ayúdanos a mejorar Savora",
-        sub: "Tu mensaje llega directo a quienes crean la app.",
-        type: "¿De qué se trata?",
-        types: { bug: "Algo falló", idea: "Idea", recipe: "Pedir receta", love: "Me encanta" },
-        rating: "¿Qué tal Savora hasta ahora? (opcional)",
-        message: "Tu comentario",
-        messagePh: "Qué pasó, qué esperabas o qué te gustaría ver...",
-        contact: "Email o nombre (opcional, solo si quieres respuesta)",
-        includeInfo: "Incluir datos de la app y el equipo (versión, pantalla, idioma, cantidades; nunca tu lista)",
+        title: "¿Qué tal te funciona Savora?",
+        anon: "Anónimo. Sin nombre ni cuenta, solo tu opinión.",
+        tapFace: "Toca una",
+        faces: ["Frustrante", "Regular", "Bien", "Muy bien", "Me encanta"],
+        type: "Sobre (opcional)",
+        types: { bug: "Algo falló", idea: "Idea", recipe: "Recetas", other: "Otro" },
+        tagsLabel: "Opciones rápidas (toca las que quieras)",
+        tags: {
+          easy: "Fácil de usar", confusing: "Confusa", missingRecipe: "Faltan recetas",
+          missingIngredient: "Falta un ingrediente", wrongMatch: "Receta mal sugerida", slow: "Lenta",
+          loveShelf: "Me gusta la alacena", wantScan: "Quiero escanear"
+        },
+        message: "¿Algo más? (opcional)",
+        messagePh: "Qué pasó o qué la haría mejor...",
+        includeInfo: "Adjuntar datos de la app (versión, tipo de equipo, pantalla, idioma, cantidades). Nunca tu lista.",
         send: "Enviar",
         sending: "Enviando...",
         cancel: "Cancelar",
-        sent: "¡Gracias! Tu comentario fue enviado.",
-        queued: "Estás sin internet. Quedó guardado y se enviará solo al reconectar.",
+        sent: "¡Gracias! Enviado de forma anónima.",
+        queued: "Estás sin internet. Quedó guardado y se envía solo al reconectar.",
         flushed: "Comentarios guardados enviados.",
-        tooShort: "Escribe un poco más para poder ayudarte.",
-        notSetUp: "El buzón aún no está conectado. Tu mensaje quedó guardado en este equipo.",
-        cardSub: "Reporta un error, pide una receta o sugiere una función.",
-        pending: "pendientes de envío"
+        needSomething: "Toca una carita, una opción rápida o escribe algo.",
+        notSetUp: "¡Gracias! Guardado en este equipo. Se envía en cuanto el buzón esté conectado.",
+        cardSub: "Dos toques, anónimo. Dinos qué arreglar o añadir.",
+        pending: "pendientes de envío",
+        recipeQ: "¿Qué tal",
+        recipeUp: "Buena",
+        recipeDown: "No tanto",
+        recipeThanks: "¡Gracias, anotado!"
       }
     });
 
-    let feedbackDraft = { type: "idea", rating: 0 };
+    function newFeedbackDraft() {
+      return { type: "", rating: 0, tags: [], message: "", includeInfo: true };
+    }
+    let feedbackDraft = newFeedbackDraft();
 
     function feedbackConfigured() {
       const g = FEEDBACK_CONFIG.googleForm;
@@ -4242,6 +4344,7 @@
       return state.feedbackQueue;
     }
 
+    // Coarse, non-identifying context: no user agent string, no IDs, no pantry contents
     function collectContext() {
       const ua = navigator.userAgent || "";
       const platform = /iphone/i.test(ua) ? "iPhone" : /ipad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad"
@@ -4254,9 +4357,8 @@
         screen: `${window.innerWidth}x${window.innerHeight}`,
         lang: state.lang,
         tab: state.tab,
-        pro: state.proMode,
         shelfItems: Object.keys(state.pantry).length,
-        customItems: (state.customIngredients || []).length,
+        favorites: state.favorites.length,
         mealsCooked: state.stats.mealsCooked
       };
     }
@@ -4265,116 +4367,147 @@
       const modal = document.getElementById("modalContent");
       const d = feedbackDraft;
       const queued = getFeedbackQueue().length;
+      const faces = t("feedback.faces");
       modal.innerHTML = `
         <div class="sheet-handle"></div>
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
           <div>
-            <h3 style="margin:0 0 4px; font-size:1.1rem;">💬 ${t("feedback.title")}</h3>
-            <div style="font-size:0.78rem; color:var(--text-muted);">${t("feedback.sub")}</div>
+            <h3 style="margin:0 0 4px; font-size:1.1rem;">${t("feedback.title")}</h3>
+            <div class="fb-anon">🔒 ${t("feedback.anon")}</div>
           </div>
           <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("feedback.cancel")}">✕</button>
         </div>
 
-        <form id="feedbackForm" onsubmit="submitFeedback(event)" style="margin-top:14px;">
+        <form id="feedbackForm" onsubmit="submitFeedback(event)" style="margin-top:12px;">
+          <div class="fb-faces" role="radiogroup" aria-label="${t("feedback.tapFace")}">
+            ${FEEDBACK_FACES.map((f, i) => `
+              <button type="button" role="radio" aria-checked="${d.rating === i + 1}" class="${d.rating === i + 1 ? "on" : ""}" onclick="setFeedbackRating(${i + 1})">
+                <span class="fb-face">${f}</span><span class="fb-face-label">${faces[i]}</span>
+              </button>`).join("")}
+          </div>
+
+          <label class="form-label">${t("feedback.tagsLabel")}</label>
+          <div class="fb-tags">
+            ${FEEDBACK_TAGS.map(k => `<button type="button" class="${d.tags.includes(k) ? "on" : ""}" aria-pressed="${d.tags.includes(k)}" onclick="toggleFeedbackTag('${k}')">${t("feedback.tags." + k)}</button>`).join("")}
+          </div>
+
           <label class="form-label">${t("feedback.type")}</label>
           <div class="fb-types">
             ${FEEDBACK_TYPES.map(k => `
-              <button type="button" class="${d.type === k ? "active" : ""}" onclick="setFeedbackType('${k}')">
+              <button type="button" class="${d.type === k ? "active" : ""}" aria-pressed="${d.type === k}" onclick="setFeedbackType('${k}')">
                 <span>${FEEDBACK_ICONS[k]}</span>${t("feedback.types." + k)}
               </button>`).join("")}
           </div>
 
-          <label class="form-label">${t("feedback.rating")}</label>
-          <div class="fb-stars" role="radiogroup">
-            ${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${d.rating === n}" aria-label="${n}" class="${d.rating >= n ? "on" : ""}" onclick="setFeedbackRating(${n})">★</button>`).join("")}
-          </div>
-
           <div class="form-group">
             <label class="form-label" for="fbMessage">${t("feedback.message")}</label>
-            <textarea class="form-input" id="fbMessage" rows="4" maxlength="1500" required placeholder="${t("feedback.messagePh")}" oninput="feedbackDraft.message = this.value">${escapeHtml(d.message || "")}</textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="fbContact">${t("feedback.contact")}</label>
-            <input class="form-input" id="fbContact" maxlength="120" autocomplete="email" value="${escapeHtml(d.contact || "")}" oninput="feedbackDraft.contact = this.value" />
+            <textarea class="form-input" id="fbMessage" rows="3" maxlength="1500" placeholder="${t("feedback.messagePh")}" oninput="feedbackDraft.message = this.value">${escapeHtml(d.message || "")}</textarea>
           </div>
           <label class="fb-check">
-            <input type="checkbox" id="fbInclude" ${d.includeInfo === false ? "" : "checked"} onchange="feedbackDraft.includeInfo = this.checked" />
+            <input type="checkbox" id="fbInclude" ${d.includeInfo ? "checked" : ""} onchange="feedbackDraft.includeInfo = this.checked" />
             <span>${t("feedback.includeInfo")}</span>
           </label>
           ${queued ? `<div class="fb-pending">📮 ${queued} ${t("feedback.pending")}</div>` : ""}
 
-          <div style="display:flex; gap:8px; margin-top:14px;">
-            <button type="button" class="btn btn-surface" style="flex:1;" onclick="closeModal()">${t("feedback.cancel")}</button>
-            <button type="submit" id="fbSend" class="btn btn-sage" style="flex:2;">${t("feedback.send")}</button>
-          </div>
+          <button type="submit" id="fbSend" class="btn btn-sage fb-send">${t("feedback.send")}</button>
         </form>
       `;
       openModal();
     }
 
-    function setFeedbackType(k) {
-      feedbackDraft.type = k;
+    // Re-render the sheet but keep the typed message and scroll position
+    function rerenderFeedback() {
+      const ta = document.getElementById("fbMessage");
+      if (ta) feedbackDraft.message = ta.value;
+      const sheet = document.getElementById("modalContent");
+      const top = sheet.scrollTop;
       openFeedbackModal();
+      sheet.scrollTop = top;
+    }
+
+    function setFeedbackType(k) {
+      feedbackDraft.type = feedbackDraft.type === k ? "" : k;
+      rerenderFeedback();
     }
 
     function setFeedbackRating(n) {
       feedbackDraft.rating = feedbackDraft.rating === n ? 0 : n;
-      openFeedbackModal();
+      rerenderFeedback();
+    }
+
+    function toggleFeedbackTag(k) {
+      const i = feedbackDraft.tags.indexOf(k);
+      if (i >= 0) feedbackDraft.tags.splice(i, 1); else feedbackDraft.tags.push(k);
+      rerenderFeedback();
+    }
+
+    function makeFeedbackEntry(fields, includeInfo) {
+      return {
+        id: "fb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        version: APP_VERSION,
+        type: fields.type || "general",
+        rating: fields.rating || null,
+        tags: fields.tags || [],
+        message: fields.message || "",
+        context: includeInfo ? collectContext() : null
+      };
     }
 
     async function submitFeedback(e) {
       e.preventDefault();
       const message = document.getElementById("fbMessage").value.trim();
-      if (message.length < 4) { showToast(t("feedback.tooShort")); return; }
-      const include = document.getElementById("fbInclude").checked;
-      const entry = {
-        id: "fb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        createdAt: new Date().toISOString(),
-        version: APP_VERSION,
-        type: feedbackDraft.type,
-        rating: feedbackDraft.rating || null,
-        message,
-        contact: document.getElementById("fbContact").value.trim(),
-        context: include ? collectContext() : null
-      };
+      const d = feedbackDraft;
+      if (!d.rating && !d.tags.length && message.length < 3) { showToast(t("feedback.needSomething")); return; }
+      const entry = makeFeedbackEntry({ type: d.type, rating: d.rating, tags: d.tags.slice(), message }, document.getElementById("fbInclude").checked);
 
       const btn = document.getElementById("fbSend");
       btn.disabled = true;
       btn.textContent = t("feedback.sending");
 
-      const result = await deliverFeedback(entry);
-      if (result === "sent") {
-        showToast(t("feedback.sent"));
-      } else {
-        getFeedbackQueue().push(entry);
-        saveState();
-        showToast(result === "offline" ? t("feedback.queued") : t("feedback.notSetUp"));
-        if (result === "unconfigured" && FEEDBACK_CONFIG.email) openFeedbackEmail(entry);
-      }
-      feedbackDraft = { type: "idea", rating: 0 };
+      await sendOrQueueFeedback(entry, true);
+      feedbackDraft = newFeedbackDraft();
       closeModal();
-      if (state.tab === "plan") renderApp(); else updateHeaderAndNav();
     }
 
-    // Returns "sent", "offline" (keep it queued) or "unconfigured"
+    async function sendOrQueueFeedback(entry, announce) {
+      const result = await deliverFeedback(entry);
+      if (result !== "sent") {
+        getFeedbackQueue().push(entry);
+        saveState();
+      }
+      if (announce) {
+        showToast(result === "sent" ? t("feedback.sent") : result === "offline" ? t("feedback.queued") : t("feedback.notSetUp"));
+      }
+      if (state.tab === "plan") renderApp(); else updateHeaderAndNav();
+      return result;
+    }
+
+    // One readable line per entry for the sheet's Message column
+    function feedbackMessageText(entry) {
+      const tagText = (entry.tags || []).map(k => I18N.en.feedback.tags[k] || k).join(", ");
+      return [tagText ? `[${tagText}]` : "", entry.message].filter(Boolean).join(" ");
+    }
+
+    // Returns "sent", "offline" (keep it queued) or "unconfigured" (keep it queued)
     async function deliverFeedback(entry) {
       if (!feedbackConfigured()) return "unconfigured";
       if (!navigator.onLine) return "offline";
       try {
         const g = FEEDBACK_CONFIG.googleForm;
         if (g && g.action) {
-          const ctx = entry.context ? JSON.stringify(entry.context) : "";
-          const values = { type: entry.type, rating: entry.rating || "", message: entry.message, contact: entry.contact, context: ctx, version: entry.version, id: entry.id };
+          const details = `v${entry.version} | ${entry.id} | ${entry.createdAt}` + (entry.context ? " | " + JSON.stringify(entry.context) : "");
+          const values = { type: entry.type, rating: entry.rating || "", message: feedbackMessageText(entry), details };
           const body = new URLSearchParams();
-          Object.keys(g.fields).forEach(k => { if (g.fields[k]) body.append(g.fields[k], values[k] == null ? "" : String(values[k])); });
-          // Google Forms doesn't send CORS headers, so the response is opaque: a resolved fetch means it was delivered.
+          Object.keys(g.fields).forEach(k => { if (g.fields[k]) body.append(g.fields[k], String(values[k] == null ? "" : values[k])); });
+          // Google Forms sends no CORS headers, so the reply is opaque: a fetch that resolves means it was delivered.
           await fetch(g.action, { method: "POST", mode: "no-cors", body });
           return "sent";
         }
         const res = await fetch(FEEDBACK_CONFIG.jsonEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(entry)
+          body: JSON.stringify({ ...entry, summary: feedbackMessageText(entry) })
         });
         return res.ok ? "sent" : "offline";
       } catch (err) {
@@ -4382,17 +4515,12 @@
       }
     }
 
-    function openFeedbackEmail(entry) {
-      const subject = `Savora feedback: ${entry.type}${entry.rating ? " (" + entry.rating + "/5)" : ""}`;
-      const lines = [entry.message, "", entry.contact ? "From: " + entry.contact : "", "App " + entry.version + " · " + entry.id];
-      if (entry.context) lines.push(JSON.stringify(entry.context));
-      window.location.href = `mailto:${FEEDBACK_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-    }
-
-    // Send anything that was saved while offline (or before the inbox was connected)
+    // Send anything saved while offline or before the inbox was connected
+    let flushingFeedback = false;
     async function flushFeedbackQueue() {
       const queue = getFeedbackQueue();
-      if (!queue.length || !feedbackConfigured() || !navigator.onLine) return;
+      if (flushingFeedback || !queue.length || !feedbackConfigured() || !navigator.onLine) return;
+      flushingFeedback = true;
       const remaining = [];
       let sent = 0;
       for (const entry of queue) {
@@ -4402,8 +4530,43 @@
       }
       state.feedbackQueue = remaining;
       saveState();
+      flushingFeedback = false;
       if (sent) showToast(t("feedback.flushed"));
       if (state.tab === "plan") renderApp(); else updateHeaderAndNav();
+    }
+
+    /* --- One-tap recipe rating right after "Cooked this!" --- */
+    function askRecipeThumbs(recipe) {
+      const name = state.lang === "es" ? recipe.es : recipe.en;
+      const el = document.getElementById("recipePulse");
+      if (!el) return;
+      el.innerHTML = `
+        <span>${t("feedback.recipeQ")} <strong>${escapeHtml(name)}</strong>?</span>
+        <button onclick="sendRecipeThumbs('${recipe.id}', 1)" aria-label="${t("feedback.recipeUp")}">👍</button>
+        <button onclick="sendRecipeThumbs('${recipe.id}', -1)" aria-label="${t("feedback.recipeDown")}">👎</button>
+        <button class="pulse-x" onclick="hideRecipePulse()" aria-label="${t("feedback.cancel")}">✕</button>
+      `;
+      el.classList.add("show");
+      clearTimeout(window._pulseTimer);
+      window._pulseTimer = setTimeout(hideRecipePulse, 12000);
+    }
+
+    function hideRecipePulse() {
+      const el = document.getElementById("recipePulse");
+      if (el) el.classList.remove("show");
+    }
+
+    function sendRecipeThumbs(recipeId, vote) {
+      hideRecipePulse();
+      const r = RECIPES_DB.find(x => x.id === recipeId);
+      const entry = makeFeedbackEntry({
+        type: "recipe",
+        rating: vote > 0 ? 5 : 2,
+        tags: [],
+        message: `${vote > 0 ? "👍" : "👎"} ${r ? r.en : recipeId} (${recipeId})`
+      }, true);
+      sendOrQueueFeedback(entry, false);
+      showToast(t("feedback.recipeThanks"));
     }
 
     function renderFeedbackCard() {
