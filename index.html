@@ -1735,11 +1735,11 @@
             "Privacy-First: User pantry data never leaves the device.",
             "Revenue: Freemium ($3.99/mo), light Free-tier banners & local supermarket partnerships."
           ],
-          utilitiesTitle: "Demo & Handoff Tools",
+          utilitiesTitle: "Data Tools",
           exportBtn: "Export Pantry JSON",
-          resetBtn: "Reset Demo Data",
-          confirmResetTitle: "Reset all demo data?",
-          confirmResetDesc: "This restores the starter pantry and clears your saved impact stats.",
+          resetBtn: "Start Fresh",
+          confirmResetTitle: "Start fresh?",
+          confirmResetDesc: "This empties your shelf, favorites and impact stats on this device. It can't be undone.",
           confirmYes: "Yes, Reset"
         },
         toasts: {
@@ -1749,7 +1749,7 @@
           cooked: "Meal logged! Savings & impact updated.",
           wasteLogged: "Waste entry logged.",
           exported: "Pantry & state JSON copied to clipboard!",
-          resetDone: "Demo data reset.",
+          resetDone: "All cleared. Fresh start.",
           proOn: "Demo Pro Mode Activated!",
           proOff: "Switched to Free Tier",
           proNeeded: "Enable Demo Pro Mode in the Pro tab to unlock."
@@ -1866,11 +1866,11 @@
             "Privacidad Total: Tus datos nunca salen del dispositivo.",
             "Ingresos: Freemium ($3.99/mes), anuncios discretos en versión gratis y alianzas con supermercados."
           ],
-          utilitiesTitle: "Herramientas de Demo",
+          utilitiesTitle: "Herramientas de Datos",
           exportBtn: "Exportar JSON",
-          resetBtn: "Reiniciar Demo",
-          confirmResetTitle: "¿Reiniciar datos de demo?",
-          confirmResetDesc: "Esto restaura la despensa inicial y borra el historial de ahorro.",
+          resetBtn: "Empezar de Cero",
+          confirmResetTitle: "¿Empezar de cero?",
+          confirmResetDesc: "Esto vacía tu alacena, favoritas y estadísticas en este equipo. No se puede deshacer.",
           confirmYes: "Sí, Reiniciar"
         },
         toasts: {
@@ -1880,7 +1880,7 @@
           cooked: "¡Receta registrada! Ahorro actualizado.",
           wasteLogged: "Desperdicio registrado.",
           exported: "¡JSON copiado al portapapeles!",
-          resetDone: "Datos de demo reiniciados.",
+          resetDone: "Todo borrado. Empiezas de cero.",
           proOn: "¡Modo Demo Pro Activado!",
           proOff: "Cambiado a versión Gratis",
           proNeeded: "Activa el Modo Demo Pro en la pestaña Plan."
@@ -2811,28 +2811,50 @@
         lang: "en",
         tab: "pantry",
         proMode: false,
-        pantry: { ...PRESET_KITS.starter }, // id -> "fresh" | "soon" | "shelf"
+        pantry: {}, // id -> "fresh" | "soon" | "shelf"; starts empty, users register their own
         qty: {}, // id -> { n: amount, unit, low: warn-at threshold }; missing = 1 of default unit
         shelfCollapsed: false,
         shelfSort: "soon",
         feedbackQueue: [],
         customIngredients: [],
-        favorites: ["r1", "r5"],
+        favorites: [],
         pantrySearch: "",
         pantryCat: "all",
         cookSearch: "",
         cookFilter: "all",
         stats: {
-          savedDollars: 18.50,
-          rescuedItems: 4,
-          mealsCooked: 5,
-          wasteDollars: 3.25
+          savedDollars: 0,
+          rescuedItems: 0,
+          mealsCooked: 0,
+          wasteDollars: 0
         },
-        activity: [
-          { type: "cook", labelEn: "Garlic Egg Fried Rice", labelEs: "Arroz Frito con Huevo y Ajo", amount: "+$4.50", date: "Today" },
-          { type: "cook", labelEn: "Tuna Avocado Wraps", labelEs: "Wraps de Atún y Aguacate", amount: "+$4.00", date: "Yesterday" }
-        ]
+        activity: [],
+        demoSeedCleared: true
       };
+    }
+
+    // Older versions shipped a pre-filled demo pantry, fake favorites and fake savings.
+    // Remove only what still matches that demo data exactly, so anything the user really entered stays.
+    function clearLegacyDemoSeed(st) {
+      if (st.demoSeedCleared) return st;
+      const sameKeys = (a, b) => {
+        const ka = Object.keys(a || {}).sort(), kb = Object.keys(b || {}).sort();
+        return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a[k] === b[k]);
+      };
+      if (sameKeys(st.pantry, PRESET_KITS.starter) && Object.keys(st.qty || {}).length === 0) st.pantry = {};
+      if (Array.isArray(st.favorites) && st.favorites.length === 2 && st.favorites[0] === "r1" && st.favorites[1] === "r5") st.favorites = [];
+      const demoLabels = ["Garlic Egg Fried Rice", "Tuna Avocado Wraps"];
+      const realActivity = (st.activity || []).filter((a, i, arr) => !(arr.length - i <= 2 && demoLabels.includes(a.labelEn) && (a.date === "Today" || a.date === "Yesterday") && (a.amount === "+$4.50" || a.amount === "+$4.00")));
+      st.activity = realActivity;
+      if (st.stats) {
+        const s0 = st.stats;
+        s0.savedDollars = Math.max(0, Number((s0.savedDollars - 18.5).toFixed(2)));
+        s0.rescuedItems = Math.max(0, s0.rescuedItems - 4);
+        s0.mealsCooked = Math.max(0, s0.mealsCooked - 5);
+        s0.wasteDollars = Math.max(0, Number((s0.wasteDollars - 3.25).toFixed(2)));
+      }
+      st.demoSeedCleared = true;
+      return st;
     }
 
     let state = loadState();
@@ -2844,7 +2866,8 @@
         const parsed = JSON.parse(raw);
         const merged = { ...getDefaultState(), ...parsed };
         if (!merged.qty || typeof merged.qty !== "object") merged.qty = {};
-        return merged;
+        merged.demoSeedCleared = Boolean(parsed.demoSeedCleared);
+        return clearLegacyDemoSeed(merged);
       } catch (e) {
         return getDefaultState();
       }
@@ -3032,8 +3055,7 @@
 
       const filtered = allIngs.filter(item => {
         const matchCat = state.pantryCat === "all" || item.cat === state.pantryCat;
-        const name = (state.lang === "es" ? item.es : item.en).toLowerCase();
-        const matchQ = !q || name.includes(q);
+        const matchQ = !q || normText(item.en + " " + item.es).includes(normText(q));
         return matchCat && matchQ;
       });
 
@@ -3230,8 +3252,7 @@
       const proFilters = ["veg", "df", "gf"];
 
       const filtered = scored.filter(r => {
-        const title = (state.lang === "es" ? r.es : r.en).toLowerCase();
-        if (q && !title.includes(q)) return false;
+        if (q && !normText(r.en + " " + r.es).includes(normText(q))) return false;
 
         switch (state.cookFilter) {
           case "ready": return r.matchPct === 100;
@@ -3773,6 +3794,11 @@
       if (e.target.id === "modalBackdrop") closeModal();
     }
 
+    // Lowercase and strip accents so "platano" finds "Plátano" and "huevo" finds "Huevos"
+    function normText(str) {
+      return String(str).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -4134,7 +4160,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: FORM, OFFLINE QUEUE, DELIVERY TO THE DEV TEAM
        ========================================================================= */
-    const APP_VERSION = "2.1.0";
+    const APP_VERSION = "2.2.0";
 
     // Where feedback goes. Fill in ONE destination; leave the others empty.
     //  googleForm: a Google Form's "formResponse" URL plus the entry IDs of its questions.
