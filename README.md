@@ -68,4 +68,4 @@ What each column holds: **Type** (bug, idea, recipe, other or general), **Rating
 
 ## Data
 
-Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Nothing is sent anywhere. Pro tab, "Export Pantry JSON" copies a backup to the clipboard.
+Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Pantry data never leaves the device; the only thing sent out is feedback a user chooses to submit. Pro tab, "Export Pantry JSON" copies a backup to the clipboard.
