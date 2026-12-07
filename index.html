@@ -1,0 +1,4041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Savora — Zero-Waste Pantry & Recipe App</title>
+  <meta name="description" content="Offline zero-waste pantry tracker and recipe matcher." />
+  <meta name="theme-color" content="#A6C9CE" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Savora" />
+  <style>
+    /* =========================================================================
+       SAVORA — YUKA-CHIC PASTEL TACTILE DESIGN SYSTEM (100% OFFLINE CSS)
+       ========================================================================= */
+    :root {
+      /* Core Palette derived from reference */
+      --bg-canvas: #F7F1E9;        /* Warm Cream */
+      --bg-surface: #FCF9F5;       /* Soft Alabaster */
+      --bg-elevated: #FFFFFF;      /* Pure Soft Highlight */
+      --accent-blue: #A6C9CE;      /* Pastel Slate Blue */
+      --accent-blue-deep: #7FAAB1; /* Deeper Slate Blue for active text/borders */
+      --accent-sage: #C7DEC9;      /* Botanical Sage */
+      --accent-sage-deep: #5B8C61; /* Deeper Sage for high contrast text */
+      --accent-peach: #F1D5BE;     /* Peach Sand */
+      --accent-peach-deep: #B57444;/* Deeper Peach for legible alerts */
+      --text-primary: #2E3D3F;     /* Deep Forest Slate */
+      --text-muted: #667A7C;       /* Soft Slate */
+      --border-soft: rgba(46, 61, 63, 0.08);
+
+      /* Tactile Neumorphic-Lite Shadows */
+      --shadow-card: 0 8px 24px rgba(46, 61, 63, 0.06), 0 2px 6px rgba(46, 61, 63, 0.03);
+      --shadow-soft: 0 4px 14px rgba(46, 61, 63, 0.05);
+      --shadow-pill: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 3px 8px rgba(46, 61, 63, 0.06);
+
+      /* Radii */
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: #EAE1D5;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Mobile-First App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(46, 61, 63, 0.14);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 20px 12px;
+      }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 920px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 4px solid rgba(252, 249, 245, 0.9);
+      }
+    }
+
+    /* Organic Wave Header */
+    .app-header {
+      position: relative;
+      background: linear-gradient(155deg, #B3D4D9 0%, var(--accent-blue) 60%, #9BBEC4 100%);
+      padding: 18px 20px 28px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .header-wave {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-primary);
+      opacity: 0.78;
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bilingual Toggle Pill */
+    .lang-toggle {
+      display: flex;
+      background: rgba(252, 249, 245, 0.65);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(46, 61, 63, 0.12);
+    }
+
+    /* Stocked Counter Pill */
+    .stock-pill {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-soft);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-fresh { background-color: #6DB374; }
+    .dot-soon { background-color: #E09152; }
+    .dot-shelf { background-color: #6B9FA8; }
+
+    /* Main Scrollable Content */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px 96px;
+      scroll-behavior: smooth;
+    }
+
+    .app-main::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-main::-webkit-scrollbar-thumb {
+      background: rgba(46, 61, 63, 0.15);
+      border-radius: 10px;
+    }
+
+    /* Section Headings */
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .section-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Search & Action Row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-sage {
+      background: var(--accent-sage);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-peach {
+      background: var(--accent-peach);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-surface {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Horizontal Scrollable Chips */
+    .chip-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scrollbar-width: none;
+    }
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(46, 61, 63, 0.03);
+    }
+
+    .chip.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .chip.preset {
+      background: rgba(166, 201, 206, 0.28);
+      color: var(--text-primary);
+      border-color: rgba(166, 201, 206, 0.5);
+    }
+
+    .chip.preset:hover {
+      background: rgba(166, 201, 206, 0.45);
+    }
+
+    .chip.pro-locked {
+      background: rgba(241, 213, 190, 0.35);
+      color: var(--accent-peach-deep);
+      border-color: rgba(241, 213, 190, 0.8);
+    }
+
+    /* Pantry Grid */
+    .pantry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .ing-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .ing-card:active {
+      transform: scale(0.96);
+    }
+
+    .ing-card.stocked {
+      background: var(--bg-elevated);
+      border-color: var(--accent-sage);
+      box-shadow: var(--shadow-card);
+    }
+
+    .ing-card.stocked[data-status="soon"] {
+      border-color: var(--accent-peach);
+    }
+
+    .ing-card.stocked[data-status="shelf"] {
+      border-color: var(--accent-blue);
+    }
+
+    .ing-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      margin-bottom: 7px;
+      transition: transform 0.2s ease;
+    }
+
+    .ing-card.stocked .ing-badge {
+      background: rgba(199, 222, 201, 0.35);
+      transform: translateY(-1px);
+    }
+    .ing-card.stocked[data-status="soon"] .ing-badge {
+      background: rgba(241, 213, 190, 0.45);
+    }
+    .ing-card.stocked[data-status="shelf"] .ing-badge {
+      background: rgba(166, 201, 206, 0.35);
+    }
+
+    .ing-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      min-height: 2.3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-pill-btn {
+      margin-top: 2px;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 3px 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .status-pill-btn.fresh { background: rgba(199, 222, 201, 0.55); color: #2D5A34; }
+    .status-pill-btn.soon { background: rgba(241, 213, 190, 0.75); color: #8A4F22; }
+    .status-pill-btn.shelf { background: rgba(166, 201, 206, 0.55); color: #2B565E; }
+
+    .ing-unstocked-hint {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+      font-weight: 600;
+    }
+
+    /* Legend Bar */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      border: 1px solid var(--border-soft);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    /* Recipe Cards */
+    .recipe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .recipe-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .recipe-card:active {
+      transform: scale(0.985);
+    }
+
+    .recipe-banner {
+      height: 112px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .recipe-banner-emoji {
+      font-size: 3rem;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 6px 10px rgba(46, 61, 63, 0.12));
+    }
+
+    .match-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 800;
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(46, 61, 63, 0.1);
+    }
+    .match-100 { background: var(--accent-sage); color: #244A2A; }
+    .match-mid { background: var(--accent-peach); color: #7C441B; }
+    .match-low { background: var(--bg-surface); color: var(--text-muted); }
+
+    .rescue-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(252, 249, 245, 0.94);
+      color: #9A5523;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.68rem;
+      font-weight: 800;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 8px rgba(46, 61, 63, 0.08);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(252, 249, 245, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 3px 10px rgba(46, 61, 63, 0.1);
+    }
+
+    .recipe-body {
+      padding: 14px 16px 16px;
+    }
+
+    .recipe-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .recipe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .meta-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .meta-pill.macro {
+      background: rgba(166, 201, 206, 0.28);
+    }
+
+    .missing-line {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Impact Dashboard Cards & Rings */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      padding: 16px 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      margin-bottom: 8px;
+    }
+
+    .ring-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Generic Card Container */
+    .card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .pro-tag {
+      background: var(--accent-peach);
+      color: #7D461C;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Meal Prep Bundle List */
+    .bundle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-canvas);
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Pro Mode Switch */
+    .switch-card {
+      background: linear-gradient(135deg, rgba(241, 213, 190, 0.55), rgba(166, 201, 206, 0.45));
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(46, 61, 63, 0.22);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.22s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 24px;
+      width: 24px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--bg-surface);
+      border-radius: 50%;
+      transition: 0.22s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .toggle-switch input:checked + .slider {
+      background: #5B8C61;
+    }
+
+    .toggle-switch input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Pricing Comparison */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tier-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      padding: 14px 12px;
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tier-card.premium {
+      border-color: var(--accent-peach);
+      background: linear-gradient(180deg, #FFFDF9 0%, rgba(241, 213, 190, 0.22) 100%);
+    }
+
+    .tier-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 4px 0 10px;
+    }
+
+    .tier-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .tier-list li {
+      margin-bottom: 6px;
+      display: flex;
+      gap: 5px;
+      align-items: flex-start;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: rgba(252, 249, 245, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    @media (min-width: 500px) {
+      .bottom-nav {
+        position: absolute;
+        left: 0;
+        transform: none;
+        border-radius: 0 0 28px 28px;
+      }
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--text-primary);
+      background: rgba(166, 201, 206, 0.32);
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 61, 63, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      background: var(--bg-canvas);
+      border-radius: 28px 28px 0 0;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+      box-shadow: 0 -10px 40px rgba(46, 61, 63, 0.2);
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      background: rgba(46, 61, 63, 0.18);
+      border-radius: 10px;
+      margin: 0 auto 14px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      margin-bottom: 7px;
+      font-size: 0.84rem;
+    }
+
+    .swap-box {
+      margin-top: 5px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(241, 213, 190, 0.45);
+      font-size: 0.75rem;
+      color: #6B3C18;
+      font-weight: 600;
+    }
+
+    /* Macro Progress Bars */
+    .macro-bar-row {
+      margin-bottom: 8px;
+    }
+    .macro-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .macro-track {
+      height: 8px;
+      background: rgba(46, 61, 63, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .macro-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* Activity Feed */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+    }
+    .activity-item:last-child { border-bottom: none; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(46, 61, 63, 0.25);
+      transition: transform 0.25s ease;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* =========================================================================
+       APP SHELL v2: REAL-APP LAYOUT (iPhone, iPad, Desktop) + SHELF TRACKER
+       ========================================================================= */
+    html, body { height: 100%; }
+    body { min-height: 100dvh; overscroll-behavior-y: none; }
+
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    .app-header {
+      padding-top: calc(18px + env(safe-area-inset-top));
+      padding-left: calc(20px + env(safe-area-inset-left));
+      padding-right: calc(20px + env(safe-area-inset-right));
+    }
+
+    .app-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-main {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* iOS zooms into any input under 16px: keep form controls at 16px */
+    .search-box input, .form-input, .form-select { font-size: 16px; }
+
+    /* ---------- Shelf bar (phone: collapsible strip under the header) ---------- */
+    .shelfbar {
+      flex-shrink: 0;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 4px 16px 8px;
+      padding-left: calc(16px + env(safe-area-inset-left));
+      padding-right: calc(16px + env(safe-area-inset-right));
+    }
+
+    .shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shelf-title-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 0;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .shelf-count {
+      background: var(--accent-sage);
+      color: #2F5A34;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+
+    .shelf-low {
+      background: var(--accent-peach);
+      color: #7A4520;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+
+    .shelf-caret {
+      transition: transform 0.2s ease;
+      opacity: 0.6;
+    }
+    .shelfbar.collapsed .shelf-caret { transform: rotate(-90deg); }
+
+    .shelf-sort {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .shelf-title-btn { white-space: nowrap; min-width: 0; }
+    .show-xs { display: none; }
+    @media (max-width: 430px) {
+      .hide-xs { display: none; }
+      .show-xs { display: inline; }
+      .shelf-sort button { padding: 4px 7px; }
+    }
+
+    .shelf-sort button {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+    .shelf-sort button.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .shelf-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .shelf-strip::-webkit-scrollbar { display: none; }
+    .shelfbar.collapsed .shelf-strip,
+    .shelfbar.collapsed .shelf-list,
+    .shelfbar.collapsed .shelf-sort { display: none; }
+
+    .shelf-chip {
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--accent-sage);
+      border-radius: var(--radius-pill);
+      padding: 4px 4px 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .shelf-chip[data-status="soon"] { border-color: var(--accent-peach); }
+    .shelf-chip[data-status="shelf"] { border-color: var(--accent-blue); }
+    .shelf-chip.low { background: #FFF6EE; }
+
+    .qty-tag {
+      background: var(--bg-canvas);
+      border-radius: var(--radius-pill);
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .low .qty-tag { background: var(--accent-peach); color: #6B3C18; }
+
+    .chip-x {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(46, 61, 63, 0.07);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chip-x:hover { background: var(--accent-peach); color: #6B3C18; }
+
+    .shelf-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 2px 4px;
+    }
+
+    /* The full list is the desktop/iPad sidebar version; hidden on phones */
+    .shelf-list { display: none; }
+
+    .shelf-row {
+      display: grid;
+      grid-template-columns: 34px 1fr auto 28px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border-left: 4px solid var(--accent-sage);
+      margin-bottom: 7px;
+    }
+    .shelf-row[data-status="soon"] { border-left-color: var(--accent-peach); }
+    .shelf-row[data-status="shelf"] { border-left-color: var(--accent-blue); }
+    .shelf-row.low { background: #FFF6EE; }
+
+    .shelf-row-emoji {
+      font-size: 1.2rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .shelf-row-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .shelf-row-name small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+    .stepper button {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(46, 61, 63, 0.1);
+      font-family: inherit;
+      line-height: 1;
+    }
+    .stepper span {
+      min-width: 30px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Big stepper inside the item sheet */
+    .qty-editor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 8px 0 14px;
+    }
+    .qty-editor button {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-card);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qty-editor input {
+      width: 96px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      border: none;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 8px 4px;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .seg button {
+      border: 2px solid var(--border-soft);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .seg button.active[data-v="fresh"] { border-color: #6DB374; background: rgba(199, 222, 201, 0.45); }
+    .seg button.active[data-v="soon"] { border-color: #E09152; background: rgba(241, 213, 190, 0.55); }
+    .seg button.active[data-v="shelf"] { border-color: #6B9FA8; background: rgba(166, 201, 206, 0.4); }
+
+    /* Quantity tag on stocked pantry cards */
+    .card-qty {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+    .card-qty.low { background: var(--accent-peach-deep); }
+
+    /* Toast with an action (Undo) */
+    .toast { display: flex; align-items: center; gap: 12px; }
+    .toast.has-action { pointer-events: auto; }
+    .toast button {
+      border: none;
+      background: var(--accent-sage);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+    .toast { top: calc(14px + env(safe-area-inset-top)); }
+
+    .modal-sheet { padding-bottom: calc(28px + env(safe-area-inset-bottom)); max-height: 88dvh; }
+
+    .install-steps {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .install-steps li { margin-bottom: 8px; }
+    .ios-share-glyph {
+      display: inline-flex;
+      vertical-align: -4px;
+      width: 20px;
+      height: 20px;
+    }
+
+    .bottom-nav { padding-left: calc(8px + env(safe-area-inset-left)); padding-right: calc(8px + env(safe-area-inset-right)); }
+
+    @media (min-width: 500px) {
+      .app-shell { height: calc(100dvh - 40px); }
+    }
+
+    /* ---------- Tablet (iPad portrait and up) ---------- */
+    @media (min-width: 768px) {
+      body { padding: 16px; }
+      .app-shell {
+        max-width: 1000px;
+        height: calc(100dvh - 32px);
+        max-height: none;
+        min-height: 0;
+      }
+      .pantry-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+      .recipe-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        align-items: start;
+      }
+      .app-main { padding-left: 24px; padding-right: 24px; }
+      .shelfbar { padding-left: 24px; padding-right: 24px; }
+      .bottom-nav {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 14px;
+        width: min(520px, calc(100% - 40px));
+        max-width: 520px;
+        border-radius: 22px;
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--shadow-card);
+        padding: 8px;
+      }
+      .modal-backdrop { align-items: center; }
+      .modal-sheet {
+        max-width: 560px;
+        border-radius: 28px;
+        padding-bottom: 24px;
+      }
+      .modal-sheet .sheet-handle { display: none; }
+    }
+
+    /* ---------- Desktop and iPad landscape: shelf becomes a sidebar ---------- */
+    @media (min-width: 1080px) {
+      .app-shell { max-width: 1320px; }
+      .app-body {
+        flex-direction: row;
+      }
+      .app-main { flex: 1; min-width: 0; }
+      .shelfbar {
+        order: 2;
+        width: 330px;
+        flex-shrink: 0;
+        border-bottom: none;
+        border-left: 1px solid var(--border-soft);
+        background: var(--bg-surface);
+        overflow-y: auto;
+        padding: 12px 16px 110px;
+      }
+      .shelf-strip { display: none; }
+      .shelf-list { display: block; margin-top: 8px; }
+      .shelfbar.collapsed .shelf-list { display: block; }
+      .shelfbar.collapsed .shelf-sort { display: flex; }
+      .shelf-caret { display: none; }
+      .shelf-head { flex-wrap: wrap; row-gap: 4px; }
+      .shelf-title-btn { cursor: default; }
+      .bottom-nav { left: calc(50% - 165px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- HEADER WITH ORGANIC WAVE -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Custom Minimalist Botanical Leaf Bowl SVG -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E3D3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3C7.5 3 5 6.5 5 10.5c0 4 3 7.5 7 9.5 4-2 7-5.5 7-9.5C19 6.5 16.5 3 12 3z" fill="#C7DEC9" stroke="#2E3D3F"/>
+              <path d="M12 7v11" />
+              <path d="M12 12l3-2.5" />
+              <path d="M12 14.5l-3-2.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Savora</div>
+            <div class="brand-sub" id="brandSub">Zero-Waste Offline Pantry</div>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="stock-pill" id="headerStockPill">
+            <span class="dot dot-fresh"></span>
+            <span id="stockedCountText">0</span>
+          </div>
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button class="lang-btn active" id="btnLangEN" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" id="btnLangES" onclick="setLanguage('es')">ES</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organic Soft Wave Divider -->
+      <svg class="header-wave" viewBox="0 0 460 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,12 C110,26 230,-4 350,12 C400,19 435,16 460,10 L460,24 L0,24 Z" fill="#F7F1E9"></path>
+      </svg>
+    </header>
+
+    <div class="app-body">
+      <!-- SHELF TRACKER: strip on phones, sidebar on iPad landscape / desktop -->
+      <aside class="shelfbar" id="shelfBar" aria-label="My Shelf"></aside>
+      <!-- MAIN CONTENT CONTAINER -->
+      <main class="app-main" id="mainContent"></main>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-tab="pantry" onclick="switchTab('pantry')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="7" x2="9" y2="7.01"/><line x1="15" y1="7" x2="15" y2="7.01"/></svg>
+        <span id="navPantry">Pantry</span>
+      </button>
+      <button class="nav-btn" data-tab="cook" onclick="switchTab('cook')">
+        <svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v1a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-1a1 1 0 0 1 1-1z"/><path d="M8 7c0-1.5 1-2.5 1-4"/><path d="M12 7c0-1.5 1-2.5 1-4"/><path d="M16 7c0-1.5 1-2.5 1-4"/></svg>
+        <span id="navCook">Cook</span>
+      </button>
+      <button class="nav-btn" data-tab="impact" onclick="switchTab('impact')">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M21.2 8A10 10 0 0 0 16 2.8V8h5.2z"/></svg>
+        <span id="navImpact">Impact</span>
+      </button>
+      <button class="nav-btn" data-tab="plan" onclick="switchTab('plan')">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span id="navPlan">Pro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL / BOTTOM SHEET -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <!-- TOAST MESSAGE -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. I18N DICTIONARY (BILINGUAL EN / ES)
+       ========================================================================= */
+    const I18N = {
+      en: {
+        brandSub: "Zero-Waste Offline Pantry",
+        stocked: "stocked",
+        nav: { pantry: "Pantry", cook: "Cook", impact: "Impact", plan: "Pro" },
+        pantry: {
+          searchPlaceholder: "Search ingredients...",
+          addBtn: "+ Add",
+          quickKits: "Quick Preset Kits",
+          kitStarter: "Starter Pantry",
+          kitShelf: "Shelf-Stable / Minimal Gear",
+          kitProtein: "High-Protein",
+          kitClear: "Clear",
+          tapHint: "Tap to stock • Tap dot for freshness",
+          fresh: "Fresh",
+          soon: "Use Soon",
+          shelf: "Shelf-Stable",
+          tapToStock: "+ Stock",
+          addModalTitle: "Add Custom Ingredient",
+          itemName: "Ingredient Name",
+          category: "Category",
+          emoji: "Icon / Emoji",
+          freshness: "Initial Status",
+          saveItem: "Add to Pantry",
+          cancel: "Cancel",
+          emptySearch: "No ingredients match your search."
+        },
+        categories: {
+          all: "All",
+          proteins: "Proteins",
+          grains: "Grains & Carbs",
+          canned: "Canned & Shelf",
+          produce: "Produce",
+          dairy: "Dairy & Fats",
+          condiments: "Condiments"
+        },
+        cook: {
+          searchPlaceholder: "Search recipes...",
+          filters: {
+            all: "All",
+            ready: "100% Ready",
+            nocook: "No-Cook / Micro",
+            onepan: "1-Pan",
+            quick: "Under 15 Min",
+            protein: "High-Protein",
+            fav: "Favorites",
+            veg: "Vegetarian",
+            df: "Dairy-Free",
+            gf: "Gluten-Free"
+          },
+          match: "Match",
+          ready: "100% Ready",
+          rescuesSoon: "Rescues Use-Soon",
+          missing: "Missing",
+          allOwned: "You have everything!",
+          ingredients: "Ingredients",
+          steps: "Instructions",
+          nutrition: "Nutrition & Cost (per serving)",
+          smartSwap: "Smart Swap",
+          swapLocked: "Unlock Pro to see local ingredient swaps",
+          macrosLocked: "Unlock Pro for full macro breakdown bars",
+          cookedBtn: "Cooked This! (+Save)",
+          estCost: "Est. Cost",
+          noRecipes: "No recipes match these filters. Try stocking more items or clearing filters.",
+          equip: { nocook: "No-Cook / Micro", onepan: "1-Pan" }
+        },
+        impact: {
+          saved: "Est. $ Saved",
+          rescued: "Items Rescued",
+          cooked: "Meals Cooked",
+          waste: "Waste Logged",
+          bundlerTitle: "Auto Meal-Prep Bundler",
+          bundlerSub: "Local overlap optimizer finds 3 recipes sharing the most ingredients.",
+          sharedIngs: "Shared ingredients",
+          estBundleCost: "Est. 3-meal cost",
+          proUnlockBtn: "Enable Demo Pro Mode",
+          wasteFormTitle: "Log Food Waste",
+          wasteItem: "Item tossed",
+          wasteCost: "Est. cost ($)",
+          wasteReason: "Reason",
+          reasons: { expired: "Expired", spoiled: "Spoiled", leftovers: "Uneaten Leftovers" },
+          logWasteBtn: "Log Waste",
+          activityTitle: "Recent Activity",
+          noActivity: "Cook a recipe or log an item to start tracking your impact."
+        },
+        plan: {
+          demoTitle: "Demo Pro Mode",
+          demoSub: "Toggle ON to showcase all Premium features live in class.",
+          freeTitle: "Free",
+          freePrice: "$0 / mo",
+          proTitle: "Savora Pro",
+          proPrice: "$3.99 / mo",
+          freeFeatures: [
+            "Visual tap-to-stock pantry (48+ items)",
+            "Instant % recipe matching",
+            "Equipment & time filters",
+            "Favorites & basic waste log"
+          ],
+          proFeatures: [
+            "Smart Local Ingredient Swaps",
+            "Auto Meal-Prep Overlap Bundler",
+            "Full Calorie & Macro Bars",
+            "Dietary Filters (Veg, DF, GF)",
+            "Advanced Savings Dashboard"
+          ],
+          bizTitle: "Zero-API Business Model",
+          bizPoints: [
+            "$0 Server & AI Costs: 100% on-device matching engine & local storage means near-100% gross margin.",
+            "Offline Reliability: Works anywhere—dorms, grocery aisles, or deployment with zero signal.",
+            "Privacy-First: User pantry data never leaves the device.",
+            "Revenue: Freemium ($3.99/mo), light Free-tier banners & local supermarket partnerships."
+          ],
+          utilitiesTitle: "Demo & Handoff Tools",
+          exportBtn: "Export Pantry JSON",
+          resetBtn: "Reset Demo Data",
+          confirmResetTitle: "Reset all demo data?",
+          confirmResetDesc: "This restores the starter pantry and clears your saved impact stats.",
+          confirmYes: "Yes, Reset"
+        },
+        toasts: {
+          kitLoaded: "Preset kit loaded!",
+          cleared: "Pantry cleared",
+          addedCustom: "Added to your pantry!",
+          cooked: "Meal logged! Savings & impact updated.",
+          wasteLogged: "Waste entry logged.",
+          exported: "Pantry & state JSON copied to clipboard!",
+          resetDone: "Demo data reset.",
+          proOn: "Demo Pro Mode Activated!",
+          proOff: "Switched to Free Tier",
+          proNeeded: "Enable Demo Pro Mode in the Pro tab to unlock."
+        }
+      },
+      es: {
+        brandSub: "Despensa Offline Cero Desperdicio",
+        stocked: "en casa",
+        nav: { pantry: "Despensa", cook: "Recetas", impact: "Ahorro", plan: "Plan" },
+        pantry: {
+          searchPlaceholder: "Buscar ingredientes...",
+          addBtn: "+ Añadir",
+          quickKits: "Kits Rápidos",
+          kitStarter: "Despensa Básica",
+          kitShelf: "No Perecederos / Básico",
+          kitProtein: "Alta Proteína",
+          kitClear: "Limpiar",
+          tapHint: "Toca para marcar • Toca el punto para frescura",
+          fresh: "Fresco",
+          soon: "Usar Pronto",
+          shelf: "Larga Duración",
+          tapToStock: "+ Tengo",
+          addModalTitle: "Añadir Ingrediente",
+          itemName: "Nombre del Ingrediente",
+          category: "Categoría",
+          emoji: "Ícono / Emoji",
+          freshness: "Estado Inicial",
+          saveItem: "Añadir a Despensa",
+          cancel: "Cancelar",
+          emptySearch: "No se encontraron ingredientes."
+        },
+        categories: {
+          all: "Todos",
+          proteins: "Proteínas",
+          grains: "Granos y Carbs",
+          canned: "Enlatados",
+          produce: "Frutas y Veg.",
+          dairy: "Lácteos y Grasas",
+          condiments: "Condimentos"
+        },
+        cook: {
+          searchPlaceholder: "Buscar recetas...",
+          filters: {
+            all: "Todas",
+            ready: "100% Listas",
+            nocook: "Sin Cocción / Micro",
+            onepan: "1 Sartén",
+            quick: "< 15 Min",
+            protein: "Alta Proteína",
+            fav: "Favoritas",
+            veg: "Vegetariana",
+            df: "Sin Lácteos",
+            gf: "Sin Gluten"
+          },
+          match: "Match",
+          ready: "100% Lista",
+          rescuesSoon: "Salva 'Usar Pronto'",
+          missing: "Falta",
+          allOwned: "¡Tienes todo listo!",
+          ingredients: "Ingredientes",
+          steps: "Preparación",
+          nutrition: "Nutrición y Costo (por porción)",
+          smartSwap: "Sustituto Local",
+          swapLocked: "Activa Pro para ver sustitutos locales",
+          macrosLocked: "Activa Pro para ver barras de macros",
+          cookedBtn: "¡La Cociné! (+Ahorro)",
+          estCost: "Costo Est.",
+          noRecipes: "No hay recetas con estos filtros. Añade más ingredientes o quita filtros.",
+          equip: { nocook: "Sin Cocción / Micro", onepan: "1 Sartén" }
+        },
+        impact: {
+          saved: "Ahorro Est.",
+          rescued: "Rescatados",
+          cooked: "Cocinadas",
+          waste: "Desperdicio",
+          bundlerTitle: "Planificador Meal-Prep",
+          bundlerSub: "Algoritmo local que agrupa 3 recetas que comparten más ingredientes.",
+          sharedIngs: "Ingredientes compartidos",
+          estBundleCost: "Costo est. (3 comidas)",
+          proUnlockBtn: "Activar Modo Demo Pro",
+          wasteFormTitle: "Registrar Desperdicio",
+          wasteItem: "Alimento desechado",
+          wasteCost: "Costo est. ($)",
+          wasteReason: "Motivo",
+          reasons: { expired: "Vencido", spoiled: "Dañado", leftovers: "Sobras no comidas" },
+          logWasteBtn: "Registrar",
+          activityTitle: "Actividad Reciente",
+          noActivity: "Cocina una receta o registra un gasto para ver tu impacto."
+        },
+        plan: {
+          demoTitle: "Modo Demo Pro",
+          demoSub: "Actívalo para mostrar todas las funciones Premium en vivo en clase.",
+          freeTitle: "Gratis",
+          freePrice: "$0 / mes",
+          proTitle: "Savora Pro",
+          proPrice: "$3.99 / mes",
+          freeFeatures: [
+            "Despensa visual (48+ alimentos)",
+            "Cálculo instantáneo de % de recetas",
+            "Filtros de equipo y tiempo",
+            "Favoritas y registro de desperdicio"
+          ],
+          proFeatures: [
+            "Sustitutos Inteligentes Locales",
+            "Planificador Meal-Prep Automático",
+            "Desglose Completo de Macros",
+            "Filtros Dietéticos (Veg, Sin Lácteos, GF)",
+            "Panel Avanzado de Ahorros"
+          ],
+          bizTitle: "Modelo de Negocio Cero-API",
+          bizPoints: [
+            "$0 Costos de IA y Servidores: Todo corre 100% local en el teléfono con margen cercano al 100%.",
+            "Funciona Sin Internet: Ideal para el supermercado, universidad o viajes sin señal.",
+            "Privacidad Total: Tus datos nunca salen del dispositivo.",
+            "Ingresos: Freemium ($3.99/mes), anuncios discretos en versión gratis y alianzas con supermercados."
+          ],
+          utilitiesTitle: "Herramientas de Demo",
+          exportBtn: "Exportar JSON",
+          resetBtn: "Reiniciar Demo",
+          confirmResetTitle: "¿Reiniciar datos de demo?",
+          confirmResetDesc: "Esto restaura la despensa inicial y borra el historial de ahorro.",
+          confirmYes: "Sí, Reiniciar"
+        },
+        toasts: {
+          kitLoaded: "¡Kit cargado en despensa!",
+          cleared: "Despensa limpiada",
+          addedCustom: "¡Añadido a tu despensa!",
+          cooked: "¡Receta registrada! Ahorro actualizado.",
+          wasteLogged: "Desperdicio registrado.",
+          exported: "¡JSON copiado al portapapeles!",
+          resetDone: "Datos de demo reiniciados.",
+          proOn: "¡Modo Demo Pro Activado!",
+          proOff: "Cambiado a versión Gratis",
+          proNeeded: "Activa el Modo Demo Pro en la pestaña Plan."
+        }
+      }
+    };
+
+    /* =========================================================================
+       2. INGREDIENTS CATALOG (50 HOUSEHOLD & DEPLOYMENT-FRIENDLY STAPLES)
+       ========================================================================= */
+    const BASE_INGREDIENTS = [
+      // Proteins (10)
+      { id: "canned_tuna", en: "Canned Tuna", es: "Atún en Lata", cat: "proteins", emoji: "🐟", defaultStatus: "shelf" },
+      { id: "chicken_breast", en: "Chicken Breast", es: "Pechuga de Pollo", cat: "proteins", emoji: "🍗", defaultStatus: "fresh" },
+      { id: "eggs", en: "Eggs", es: "Huevos", cat: "proteins", emoji: "🥚", defaultStatus: "fresh" },
+      { id: "black_beans", en: "Black Beans", es: "Habichuelas Negras", cat: "proteins", emoji: "🫘", defaultStatus: "shelf" },
+      { id: "chickpeas", en: "Chickpeas", es: "Garbanzos", cat: "proteins", emoji: "🧆", defaultStatus: "shelf" },
+      { id: "lentils", en: "Lentils", es: "Lentejas", cat: "proteins", emoji: "🍲", defaultStatus: "shelf" },
+      { id: "protein_powder", en: "Protein Powder", es: "Proteína en Polvo", cat: "proteins", emoji: "💪", defaultStatus: "shelf" },
+      { id: "beef_jerky", en: "Beef Jerky", es: "Carne Seca", cat: "proteins", emoji: "🥩", defaultStatus: "shelf" },
+      { id: "ground_beef", en: "Ground Beef", es: "Carne Molida", cat: "proteins", emoji: "🍖", defaultStatus: "fresh" },
+      { id: "canned_chicken", en: "Canned Chicken", es: "Pollo en Lata", cat: "proteins", emoji: "🥫", defaultStatus: "shelf" },
+
+      // Grains & Carbs (8)
+      { id: "oats", en: "Rolled Oats", es: "Avena", cat: "grains", emoji: "🥣", defaultStatus: "shelf" },
+      { id: "white_rice", en: "White Rice", es: "Arroz Blanco", cat: "grains", emoji: "🍚", defaultStatus: "shelf" },
+      { id: "tortillas", en: "Tortillas", es: "Tortillas", cat: "grains", emoji: "🫓", defaultStatus: "fresh" },
+      { id: "pasta", en: "Pasta", es: "Pasta", cat: "grains", emoji: "🍝", defaultStatus: "shelf" },
+      { id: "bread", en: "Bread", es: "Pan", cat: "grains", emoji: "🍞", defaultStatus: "fresh" },
+      { id: "ramen", en: "Ramen Noodles", es: "Fideos Ramen", cat: "grains", emoji: "🍜", defaultStatus: "shelf" },
+      { id: "potatoes", en: "Potatoes", es: "Papas", cat: "grains", emoji: "🥔", defaultStatus: "shelf" },
+      { id: "quinoa", en: "Quinoa", es: "Quinoa", cat: "grains", emoji: "🌾", defaultStatus: "shelf" },
+
+      // Canned & Shelf-Stable (7)
+      { id: "peanut_butter", en: "Peanut Butter", es: "Mantequilla Maní", cat: "canned", emoji: "🥜", defaultStatus: "shelf" },
+      { id: "canned_corn", en: "Canned Corn", es: "Maíz en Lata", cat: "canned", emoji: "🌽", defaultStatus: "shelf" },
+      { id: "canned_tomatoes", en: "Diced Tomatoes", es: "Tomates en Lata", cat: "canned", emoji: "🍅", defaultStatus: "shelf" },
+      { id: "almonds", en: "Almonds", es: "Almendras", cat: "canned", emoji: "🌰", defaultStatus: "shelf" },
+      { id: "chia_seeds", en: "Chia Seeds", es: "Semillas de Chía", cat: "canned", emoji: "🌱", defaultStatus: "shelf" },
+      { id: "salsa", en: "Jarred Salsa", es: "Salsa Mexicana", cat: "canned", emoji: "🫙", defaultStatus: "shelf" },
+      { id: "coconut_milk", en: "Coconut Milk", es: "Leche de Coco", cat: "canned", emoji: "🥥", defaultStatus: "shelf" },
+
+      // Produce (11)
+      { id: "spinach", en: "Spinach", es: "Espinaca", cat: "produce", emoji: "🥬", defaultStatus: "soon" },
+      { id: "onion", en: "Onion", es: "Cebolla", cat: "produce", emoji: "🧅", defaultStatus: "fresh" },
+      { id: "garlic", en: "Fresh Garlic", es: "Ajo Fresco", cat: "produce", emoji: "🧄", defaultStatus: "fresh" },
+      { id: "banana", en: "Banana", es: "Guineo / Banana", cat: "produce", emoji: "🍌", defaultStatus: "soon" },
+      { id: "apple", en: "Apple", es: "Manzana", cat: "produce", emoji: "🍎", defaultStatus: "fresh" },
+      { id: "avocado", en: "Avocado", es: "Aguacate", cat: "produce", emoji: "🥑", defaultStatus: "soon" },
+      { id: "bell_pepper", en: "Bell Pepper", es: "Pimiento", cat: "produce", emoji: "🫑", defaultStatus: "fresh" },
+      { id: "broccoli", en: "Broccoli", es: "Brócoli", cat: "produce", emoji: "🥦", defaultStatus: "fresh" },
+      { id: "lemon_lime", en: "Lemon / Lime", es: "Limón / Lima", cat: "produce", emoji: "🍋", defaultStatus: "fresh" },
+      { id: "tomato", en: "Fresh Tomato", es: "Tomate Fresco", cat: "produce", emoji: "🍅", defaultStatus: "fresh" },
+      { id: "carrot", en: "Carrots", es: "Zanahoria", cat: "produce", emoji: "🥕", defaultStatus: "fresh" },
+
+      // Dairy & Fats (6)
+      { id: "cheese", en: "Shredded Cheese", es: "Queso Rallado", cat: "dairy", emoji: "🧀", defaultStatus: "fresh" },
+      { id: "greek_yogurt", en: "Greek Yogurt", es: "Yogur Griego", cat: "dairy", emoji: "🥛", defaultStatus: "soon" },
+      { id: "milk", en: "Milk", es: "Leche", cat: "dairy", emoji: "🍼", defaultStatus: "fresh" },
+      { id: "butter", en: "Butter", es: "Mantequilla", cat: "dairy", emoji: "🧈", defaultStatus: "fresh" },
+      { id: "olive_oil", en: "Olive Oil", es: "Aceite de Oliva", cat: "dairy", emoji: "🫒", defaultStatus: "shelf" },
+      { id: "mayo", en: "Mayonnaise", es: "Mayonesa", cat: "dairy", emoji: "🥪", defaultStatus: "shelf" },
+
+      // Condiments & Spices (8)
+      { id: "soy_sauce", en: "Soy Sauce", es: "Salsa de Soya", cat: "condiments", emoji: "🥢", defaultStatus: "shelf" },
+      { id: "hot_sauce", en: "Hot Sauce", es: "Salsa Picante", cat: "condiments", emoji: "🌶️", defaultStatus: "shelf" },
+      { id: "honey", en: "Honey", es: "Miel", cat: "condiments", emoji: "🍯", defaultStatus: "shelf" },
+      { id: "garlic_powder", en: "Garlic Powder", es: "Ajo en Polvo", cat: "condiments", emoji: "🧂", defaultStatus: "shelf" },
+      { id: "cumin", en: "Cumin", es: "Comino", cat: "condiments", emoji: "🌿", defaultStatus: "shelf" },
+      { id: "paprika", en: "Paprika", es: "Pimentón", cat: "condiments", emoji: "🌶️", defaultStatus: "shelf" },
+      { id: "cinnamon", en: "Cinnamon", es: "Canela", cat: "condiments", emoji: "🪵", defaultStatus: "shelf" },
+      { id: "mustard", en: "Mustard", es: "Mostaza", cat: "condiments", emoji: "💛", defaultStatus: "shelf" }
+    ];
+
+    /* =========================================================================
+       3. RECIPES DATABASE (20 PRACTICAL, TASTY, OFFLINE RECIPES)
+       ========================================================================= */
+    const RECIPES_DB = [
+      {
+        id: "r1",
+        en: "Tuna Avocado Wraps",
+        es: "Wraps de Atún y Aguacate",
+        emoji: "🌯",
+        palette: ["#C7DEC9", "#A6C9CE"],
+        time: 7,
+        equip: "nocook",
+        cost: 2.60,
+        cal: 420, pro: 34, carbs: 32, fat: 18,
+        tags: ["df", "high_protein"],
+        ingredients: ["canned_tuna", "avocado", "tortillas", "lemon_lime", "hot_sauce"],
+        steps: {
+          en: ["Drain canned tuna and mash with ripe avocado in a bowl.", "Add a squeeze of lemon/lime and a dash of hot sauce.", "Spread evenly onto tortillas, roll tight, and slice."],
+          es: ["Escurre el atún y machácalo con el aguacate maduro.", "Añade jugo de limón y un toque de salsa picante.", "Unta en las tortillas, enrolla firme y sirve."]
+        }
+      },
+      {
+        id: "r2",
+        en: "Overnight Protein Oats",
+        es: "Avena Nocturna con Proteína",
+        emoji: "🥣",
+        palette: ["#F1D5BE", "#C7DEC9"],
+        time: 5,
+        equip: "nocook",
+        cost: 1.80,
+        cal: 460, pro: 36, carbs: 52, fat: 11,
+        tags: ["veg", "gf", "high_protein"],
+        ingredients: ["oats", "protein_powder", "milk", "chia_seeds", "banana", "cinnamon"],
+        steps: {
+          en: ["Mix oats, protein powder, chia seeds, and cinnamon in a jar.", "Stir in milk until smooth and refrigerate overnight (or 20 min).", "Top with sliced banana right before eating."],
+          es: ["Mezcla avena, proteína, chía y canela en un frasco.", "Agrega la leche, revuelve bien y refrigera toda la noche.", "Decora con rodajas de guineo antes de comer."]
+        }
+      },
+      {
+        id: "r3",
+        en: "Black Bean Salsa Power Bowl",
+        es: "Bowl de Habichuelas y Salsa",
+        emoji: "🥗",
+        palette: ["#A6C9CE", "#F1D5BE"],
+        time: 8,
+        equip: "nocook",
+        cost: 2.20,
+        cal: 490, pro: 21, carbs: 68, fat: 14,
+        tags: ["veg", "gf"],
+        ingredients: ["black_beans", "white_rice", "canned_corn", "salsa", "avocado", "cheese"],
+        steps: {
+          en: ["Combine cooked or microwave rice with drained black beans and corn.", "Warm 90 seconds in microwave or serve chilled.", "Top with jarred salsa, diced avocado, and shredded cheese."],
+          es: ["Combina arroz cocido con habichuelas negras y maíz escurridos.", "Calienta 90 segundos en microondas o sirve fresco.", "Corona con salsa mexicana, aguacate y queso rallado."]
+        }
+      },
+      {
+        id: "r4",
+        en: "Peanut Butter Banana Roll-Ups",
+        es: "Rollitos de Maní y Banana",
+        emoji: "🍌",
+        palette: ["#F1D5BE", "#EAE0D5"],
+        time: 4,
+        equip: "nocook",
+        cost: 1.35,
+        cal: 390, pro: 13, carbs: 54, fat: 15,
+        tags: ["veg", "df"],
+        ingredients: ["tortillas", "peanut_butter", "banana", "honey", "cinnamon"],
+        steps: {
+          en: ["Spread a generous layer of peanut butter across a tortilla.", "Drizzle honey and sprinkle cinnamon.", "Place whole banana at the edge, roll up, and slice into coins."],
+          es: ["Unta una capa generosa de mantequilla de maní en la tortilla.", "Añade un hilo de miel y espolvorea canela.", "Coloca el guineo en un borde, enrolla y corta en rodajas."]
+        }
+      },
+      {
+        id: "r5",
+        en: "Garlic Egg Fried Rice",
+        es: "Arroz Frito con Huevo y Ajo",
+        emoji: "🍳",
+        palette: ["#A6C9CE", "#C7DEC9"],
+        time: 12,
+        equip: "onepan",
+        cost: 1.95,
+        cal: 480, pro: 20, carbs: 62, fat: 16,
+        tags: ["veg", "df"],
+        ingredients: ["white_rice", "eggs", "garlic", "onion", "soy_sauce", "olive_oil"],
+        steps: {
+          en: ["Sauté diced onion and minced garlic in olive oil for 2 minutes.", "Push aside, scramble eggs directly in the pan.", "Toss in rice and soy sauce, stir-frying on high heat for 4 minutes."],
+          es: ["Sofríe cebolla y ajo picado en aceite de oliva por 2 minutos.", "Haz un espacio y revuelve los huevos en el mismo sartén.", "Añade el arroz y la salsa de soya, salteando 4 minutos a fuego alto."]
+        }
+      },
+      {
+        id: "r6",
+        en: "Cheesy Chicken Quesadillas",
+        es: "Quesadillas de Pollo y Queso",
+        emoji: "🌮",
+        palette: ["#F1D5BE", "#A6C9CE"],
+        time: 14,
+        equip: "onepan",
+        cost: 3.10,
+        cal: 540, pro: 42, carbs: 38, fat: 23,
+        tags: ["high_protein"],
+        ingredients: ["chicken_breast", "tortillas", "cheese", "bell_pepper", "cumin", "olive_oil"],
+        steps: {
+          en: ["Dice and pan-sear chicken with cumin and sliced bell pepper until cooked.", "Place tortilla in pan, layer cheese and chicken filling, fold in half.", "Toast 2 minutes per side until golden and melted."],
+          es: ["Saltea pollo picado con comino y pimiento hasta cocinar.", "Coloca la tortilla en el sartén, rellena con queso y pollo y dobla.", "Dora 2 minutos por cada lado hasta derretir el queso."]
+        }
+      },
+      {
+        id: "r7",
+        en: "Spicy Peanut Ramen",
+        es: "Ramen Picante de Maní",
+        emoji: "🍜",
+        palette: ["#F1D5BE", "#C7DEC9"],
+        time: 10,
+        equip: "onepan",
+        cost: 1.50,
+        cal: 510, pro: 19, carbs: 64, fat: 20,
+        tags: ["veg", "df"],
+        ingredients: ["ramen", "peanut_butter", "soy_sauce", "hot_sauce", "garlic_powder", "eggs"],
+        steps: {
+          en: ["Boil ramen noodles (discard seasoning packet) and reserve 3 tbsp water.", "Whisk peanut butter, soy sauce, hot sauce, garlic powder, and noodle water.", "Toss noodles in sauce and top with a soft-boiled or fried egg."],
+          es: ["Hierve los fideos ramen (sin el sobre) y reserva 3 cdas de agua.", "Mezcla mantequilla de maní, soya, picante, ajo en polvo y el agua.", "Baña los fideos en la salsa y acompaña con un huevo cocido."]
+        }
+      },
+      {
+        id: "r8",
+        en: "Chickpea Tomato Skillet",
+        es: "Sartén de Garbanzos y Tomate",
+        emoji: "🥘",
+        palette: ["#C7DEC9", "#F1D5BE"],
+        time: 15,
+        equip: "onepan",
+        cost: 2.15,
+        cal: 410, pro: 17, carbs: 56, fat: 12,
+        tags: ["veg", "df", "gf"],
+        ingredients: ["chickpeas", "canned_tomatoes", "spinach", "garlic", "cumin", "olive_oil"],
+        steps: {
+          en: ["Warm olive oil, sauté garlic and cumin for 1 minute.", "Add drained chickpeas and diced tomatoes; simmer 8 minutes.", "Fold in fresh spinach until wilted and serve warm."],
+          es: ["Calienta aceite de oliva y sofríe ajo con comino por 1 minuto.", "Agrega garbanzos y tomates en lata; cocina a fuego lento 8 minutos.", "Incorpora la espinaca hasta que se ablande y sirve caliente."]
+        }
+      },
+      {
+        id: "r9",
+        en: "Shakshuka-Style Skillet Eggs",
+        es: "Huevos Estilo Shakshuka",
+        emoji: "🍅",
+        palette: ["#F1D5BE", "#C7DEC9"],
+        time: 16,
+        equip: "onepan",
+        cost: 2.30,
+        cal: 380, pro: 22, carbs: 28, fat: 19,
+        tags: ["veg", "df", "gf"],
+        ingredients: ["eggs", "canned_tomatoes", "onion", "bell_pepper", "paprika", "olive_oil"],
+        steps: {
+          en: ["Sauté chopped onion and bell pepper in olive oil until tender.", "Stir in diced tomatoes and paprika; simmer 5 minutes.", "Make wells, crack eggs inside, cover, and cook 5 minutes until set."],
+          es: ["Sofríe cebolla y pimiento picado en aceite de oliva.", "Agrega tomates en lata y pimentón; cocina 5 minutos.", "Haz huecos, añade los huevos, tapa y cocina 5 minutos hasta cuajar."]
+        }
+      },
+      {
+        id: "r10",
+        en: "Greek Yogurt Apple Crunch",
+        es: "Yogur Griego con Manzana y Almendras",
+        emoji: "🍏",
+        palette: ["#C7DEC9", "#A6C9CE"],
+        time: 4,
+        equip: "nocook",
+        cost: 2.10,
+        cal: 340, pro: 24, carbs: 36, fat: 11,
+        tags: ["veg", "gf", "high_protein"],
+        ingredients: ["greek_yogurt", "apple", "almonds", "honey", "cinnamon"],
+        steps: {
+          en: ["Scoop Greek yogurt into a bowl.", "Top with diced apple, crushed almonds, and a pinch of cinnamon.", "Finish with a drizzle of honey."],
+          es: ["Sirve el yogur griego en un tazón.", "Agrega manzana en cubos, almendras picadas y canela.", "Termina con un toque de miel."]
+        }
+      },
+      {
+        id: "r11",
+        en: "Mediterranean Chickpea Salad",
+        es: "Ensalada Mediterránea de Garbanzos",
+        emoji: "🍋",
+        palette: ["#A6C9CE", "#C7DEC9"],
+        time: 7,
+        equip: "nocook",
+        cost: 2.40,
+        cal: 405, pro: 16, carbs: 49, fat: 16,
+        tags: ["veg", "df", "gf"],
+        ingredients: ["chickpeas", "tomato", "onion", "olive_oil", "lemon_lime", "spinach"],
+        steps: {
+          en: ["Rinse chickpeas and toss with chopped tomato, spinach, and finely diced onion.", "Whisk olive oil with fresh lemon/lime juice and salt.", "Pour dressing over salad and toss well."],
+          es: ["Enjuaga los garbanzos y mezcla con tomate, espinaca y cebolla picada.", "Bate aceite de oliva con jugo de limón y sal.", "Adereza la ensalada y mezcla bien."]
+        }
+      },
+      {
+        id: "r12",
+        en: "High-Protein Tuna Melt Toast",
+        es: "Tostada de Atún Gratinado",
+        emoji: "🥪",
+        palette: ["#F1D5BE", "#A6C9CE"],
+        time: 10,
+        equip: "onepan",
+        cost: 2.50,
+        cal: 460, pro: 38, carbs: 34, fat: 18,
+        tags: ["high_protein"],
+        ingredients: ["canned_tuna", "bread", "cheese", "mayo", "mustard"],
+        steps: {
+          en: ["Mix drained tuna with mayo and a touch of mustard.", "Spread onto bread slices and top with shredded cheese.", "Toast in a covered skillet for 3–4 minutes until crisp and melty."],
+          es: ["Mezcla el atún con mayonesa y un poco de mostaza.", "Unta sobre el pan y cubre con queso rallado.", "Dora en un sartén tapado 3–4 minutos hasta gratinar."]
+        }
+      },
+      {
+        id: "r13",
+        en: "Garlic Spinach Pasta",
+        es: "Pasta al Ajillo con Espinaca",
+        emoji: "🍝",
+        palette: ["#C7DEC9", "#EAE0D5"],
+        time: 14,
+        equip: "onepan",
+        cost: 1.90,
+        cal: 470, pro: 17, carbs: 68, fat: 14,
+        tags: ["veg"],
+        ingredients: ["pasta", "spinach", "garlic", "olive_oil", "cheese", "lemon_lime"],
+        steps: {
+          en: ["Boil pasta until al dente, saving a splash of pasta water.", "Sauté garlic in olive oil, add spinach until wilted.", "Toss pasta with greens, lemon juice, and melted cheese."],
+          es: ["Hierve la pasta al dente guardando un poco del agua.", "Sofríe ajo en aceite de oliva y agrega espinaca.", "Mezcla la pasta con las hojas, limón y queso."]
+        }
+      },
+      {
+        id: "r14",
+        en: "Savory Beef & Rice Skillet",
+        es: "Sartén de Carne Molida y Arroz",
+        emoji: "🍚",
+        palette: ["#A6C9CE", "#F1D5BE"],
+        time: 18,
+        equip: "onepan",
+        cost: 3.40,
+        cal: 580, pro: 39, carbs: 54, fat: 22,
+        tags: ["df", "gf", "high_protein"],
+        ingredients: ["ground_beef", "white_rice", "onion", "garlic_powder", "soy_sauce", "broccoli"],
+        steps: {
+          en: ["Brown ground beef with diced onion and garlic powder in a skillet.", "Add broccoli florets and a splash of water; steam 4 minutes.", "Stir in cooked rice and soy sauce until glossy."],
+          es: ["Dora la carne molida con cebolla y ajo en polvo.", "Agrega brócoli con un chorrito de agua y cocina 4 minutos.", "Incorpora el arroz cocido y la salsa de soya."]
+        }
+      },
+      {
+        id: "r15",
+        en: "Creamy Coconut Lentil Curry",
+        es: "Curry Cremoso de Lentejas y Coco",
+        emoji: "🍛",
+        palette: ["#F1D5BE", "#C7DEC9"],
+        time: 22,
+        equip: "onepan",
+        cost: 2.05,
+        cal: 450, pro: 18, carbs: 58, fat: 16,
+        tags: ["veg", "df", "gf"],
+        ingredients: ["lentils", "coconut_milk", "canned_tomatoes", "onion", "cumin", "garlic_powder"],
+        steps: {
+          en: ["Sauté onion with cumin and garlic powder.", "Add rinsed lentils, diced tomatoes, coconut milk, and 1 cup water.", "Simmer 18 minutes until thick and creamy."],
+          es: ["Sofríe cebolla con comino y ajo en polvo.", "Añade lentejas, tomates en lata, leche de coco y 1 taza de agua.", "Cocina a fuego lento 18 minutos hasta espesar."]
+        }
+      },
+      {
+        id: "r16",
+        en: "No-Cook Chicken Salsa Wraps",
+        es: "Wraps Rápidos de Pollo y Salsa",
+        emoji: "🍗",
+        palette: ["#A6C9CE", "#C7DEC9"],
+        time: 5,
+        equip: "nocook",
+        cost: 2.75,
+        cal: 430, pro: 35, carbs: 35, fat: 15,
+        tags: ["high_protein"],
+        ingredients: ["canned_chicken", "tortillas", "salsa", "cheese", "spinach"],
+        steps: {
+          en: ["Drain canned chicken and mix with jarred salsa.", "Layer fresh spinach, chicken mix, and shredded cheese onto tortillas.", "Roll tightly and enjoy cold or microwave 45 seconds."],
+          es: ["Escurre el pollo en lata y mézclalo con salsa mexicana.", "Coloca espinaca, pollo y queso sobre las tortillas.", "Enrolla bien y disfruta frío o calienta 45 segundos."]
+        }
+      },
+      {
+        id: "r17",
+        en: "Spinach & Cheese Omelette",
+        es: "Omelette de Espinaca y Queso",
+        emoji: "🥚",
+        palette: ["#C7DEC9", "#F1D5BE"],
+        time: 8,
+        equip: "onepan",
+        cost: 1.75,
+        cal: 360, pro: 25, carbs: 6, fat: 26,
+        tags: ["veg", "gf", "high_protein"],
+        ingredients: ["eggs", "spinach", "cheese", "butter", "garlic_powder"],
+        steps: {
+          en: ["Whisk eggs with garlic powder and a pinch of salt.", "Melt butter in skillet, wilt spinach briefly, and pour in eggs.", "Add cheese when mostly set, fold in half, and serve."],
+          es: ["Bate los huevos con ajo en polvo y sal.", "Derrite mantequilla, saltea espinaca y vierte los huevos.", "Agrega queso al cuajar, dobla por la mitad y sirve."]
+        }
+      },
+      {
+        id: "r18",
+        en: "Tactical Trail Protein Snack Box",
+        es: "Box Táctico de Proteína (Sin Cocción)",
+        emoji: "🎒",
+        palette: ["#A6C9CE", "#EAE0D5"],
+        time: 3,
+        equip: "nocook",
+        cost: 3.20,
+        cal: 440, pro: 32, carbs: 30, fat: 22,
+        tags: ["df", "gf", "high_protein"],
+        ingredients: ["beef_jerky", "almonds", "apple", "peanut_butter"],
+        steps: {
+          en: ["Slice apple into wedges.", "Pair with beef jerky, a handful of almonds, and peanut butter for dipping.", "Zero heat, zero dishes—ideal on the move."],
+          es: ["Corta la manzana en gajos.", "Acompaña con carne seca, almendras y mantequilla de maní.", "Cero calor, cero platos: ideal para llevar."]
+        }
+      },
+      {
+        id: "r19",
+        en: "Roasted Garlic Potato & Egg Hash",
+        es: "Salteado de Papas al Ajo y Huevo",
+        emoji: "🥔",
+        palette: ["#F1D5BE", "#A6C9CE"],
+        time: 18,
+        equip: "onepan",
+        cost: 2.00,
+        cal: 445, pro: 21, carbs: 48, fat: 18,
+        tags: ["veg", "df", "gf"],
+        ingredients: ["potatoes", "eggs", "onion", "paprika", "olive_oil", "bell_pepper"],
+        steps: {
+          en: ["Dice potatoes small and pan-fry in olive oil with paprika for 10 minutes.", "Toss in diced onion and bell pepper for 4 more minutes.", "Crack eggs over hash, cover, and cook until yolks are set."],
+          es: ["Corta las papas en cubos pequeños y dóralas en aceite con pimentón 10 min.", "Añade cebolla y pimiento por 4 minutos más.", "Rompe los huevos encima, tapa y cocina al gusto."]
+        }
+      },
+      {
+        id: "r20",
+        en: "Quinoa Veggie Protein Bowl",
+        es: "Bowl de Quinoa y Vegetales",
+        emoji: "🌾",
+        palette: ["#C7DEC9", "#A6C9CE"],
+        time: 15,
+        equip: "onepan",
+        cost: 2.85,
+        cal: 470, pro: 26, carbs: 56, fat: 16,
+        tags: ["gf", "high_protein"],
+        ingredients: ["quinoa", "chicken_breast", "broccoli", "carrot", "olive_oil", "lemon_lime"],
+        steps: {
+          en: ["Cook quinoa (or use microwave pouch).", "Sauté diced chicken, broccoli, and sliced carrots in olive oil.", "Combine in a bowl and finish with fresh lemon/lime."],
+          es: ["Cocina la quinoa (o usa sobrecito de microondas).", "Saltea pollo en cubos, brócoli y zanahoria en aceite de oliva.", "Combina todo en un bowl y añade jugo de limón."]
+        }
+      }
+    ];
+
+    /* =========================================================================
+       4. LOCAL SUBSTITUTION MATRIX (ZERO-API SMART SWAPS)
+       ========================================================================= */
+    const SUBSTITUTIONS_DB = {
+      milk: { en: "Water + 1 tsp butter, or coconut milk", es: "Agua + 1 cdita mantequilla, o leche de coco" },
+      chicken_breast: { en: "Canned chicken, canned tuna, or chickpeas", es: "Pollo en lata, atún en lata o garbanzos" },
+      canned_chicken: { en: "Canned tuna or cooked chicken breast", es: "Atún en lata o pechuga de pollo" },
+      garlic: { en: "1/2 tsp garlic powder", es: "1/2 cdita de ajo en polvo" },
+      garlic_powder: { en: "1 minced fresh garlic clove", es: "1 diente de ajo fresco picado" },
+      greek_yogurt: { en: "Mayonnaise (savory) or mashed avocado", es: "Mayonesa (salado) o aguacate machacado" },
+      avocado: { en: "Mayonnaise or Greek yogurt for creaminess", es: "Mayonesa o yogur griego para cremosidad" },
+      butter: { en: "Olive oil (3/4 the amount)", es: "Aceite de oliva (3/4 de la cantidad)" },
+      olive_oil: { en: "Melted butter or cooking spray", es: "Mantequilla derretida" },
+      white_rice: { en: "Quinoa, pasta, or diced potatoes", es: "Quinoa, pasta o papas en cubos" },
+      quinoa: { en: "White rice or lentils", es: "Arroz blanco o lentejas" },
+      tortillas: { en: "Bread slices or serve as a bowl over rice", es: "Rebanadas de pan o servir en bowl con arroz" },
+      spinach: { en: "Chopped broccoli or any leafy green", es: "Brócoli picado o cualquier hoja verde" },
+      lemon_lime: { en: "A splash of vinegar or hot sauce", es: "Un chorrito de vinagre o salsa picante" },
+      honey: { en: "1 tsp sugar or mashed ripe banana", es: "1 cdita de azúcar o guineo maduro" },
+      black_beans: { en: "Chickpeas or lentils", es: "Garbanzos o lentejas" },
+      chickpeas: { en: "Black beans or lentils", es: "Habichuelas negras o lentejas" },
+      mayo: { en: "Greek yogurt or mashed avocado", es: "Yogur griego o aguacate machacado" },
+      canned_tomatoes: { en: "Jarred salsa or diced fresh tomato", es: "Salsa mexicana o tomate fresco picado" },
+      salsa: { en: "Diced tomatoes + onion + hot sauce", es: "Tomates picados + cebolla + picante" },
+      cheese: { en: "Skip for dairy-free, or add avocado", es: "Omite o añade aguacate para cremosidad" }
+    };
+
+    /* =========================================================================
+       4b. CATALOG EXPANSION v2: MORE INGREDIENTS, RECIPES, SWAPS, UNITS
+       ========================================================================= */
+    BASE_INGREDIENTS.push(
+      // Proteins (+7)
+      { id: "tofu", en: "Firm Tofu", es: "Tofu Firme", cat: "proteins", emoji: "🧊", defaultStatus: "fresh", unit: "packs" },
+      { id: "sardines", en: "Canned Sardines", es: "Sardinas en Lata", cat: "proteins", emoji: "🐠", defaultStatus: "shelf", unit: "cans" },
+      { id: "canned_salmon", en: "Canned Salmon", es: "Salmón en Lata", cat: "proteins", emoji: "🍣", defaultStatus: "shelf", unit: "cans" },
+      { id: "turkey_deli", en: "Deli Turkey", es: "Pavo en Lonjas", cat: "proteins", emoji: "🦃", defaultStatus: "fresh", unit: "packs" },
+      { id: "frozen_shrimp", en: "Frozen Shrimp", es: "Camarones Congelados", cat: "proteins", emoji: "🦐", defaultStatus: "shelf", unit: "bags" },
+      { id: "bacon", en: "Bacon", es: "Tocineta", cat: "proteins", emoji: "🥓", defaultStatus: "fresh", unit: "packs" },
+      { id: "edamame", en: "Frozen Edamame", es: "Edamame Congelado", cat: "proteins", emoji: "🫛", defaultStatus: "shelf", unit: "bags" },
+
+      // Grains & Carbs (+5)
+      { id: "brown_rice", en: "Brown Rice", es: "Arroz Integral", cat: "grains", emoji: "🍙", defaultStatus: "shelf", unit: "bags" },
+      { id: "pita", en: "Pita Bread", es: "Pan Pita", cat: "grains", emoji: "🫓", defaultStatus: "fresh", unit: "packs" },
+      { id: "granola", en: "Granola", es: "Granola", cat: "grains", emoji: "🥣", defaultStatus: "shelf", unit: "bags" },
+      { id: "crackers", en: "Crackers", es: "Galletas Saladas", cat: "grains", emoji: "🍘", defaultStatus: "shelf", unit: "boxes" },
+      { id: "flour", en: "All-Purpose Flour", es: "Harina de Trigo", cat: "grains", emoji: "🌾", defaultStatus: "shelf", unit: "bags" },
+
+      // Canned & Shelf-Stable (+5)
+      { id: "tomato_sauce", en: "Tomato Sauce", es: "Salsa de Tomate", cat: "canned", emoji: "🥫", defaultStatus: "shelf", unit: "cans" },
+      { id: "chicken_broth", en: "Chicken Broth", es: "Caldo de Pollo", cat: "canned", emoji: "🍵", defaultStatus: "shelf", unit: "boxes" },
+      { id: "gandules", en: "Pigeon Peas (Gandules)", es: "Gandules", cat: "canned", emoji: "🟢", defaultStatus: "shelf", unit: "cans" },
+      { id: "pink_beans", en: "Pink Beans", es: "Habichuelas Rosadas", cat: "canned", emoji: "🫘", defaultStatus: "shelf", unit: "cans" },
+      { id: "olives", en: "Olives", es: "Aceitunas", cat: "canned", emoji: "🫒", defaultStatus: "shelf", unit: "jars" },
+
+      // Produce (+11)
+      { id: "sweet_potato", en: "Sweet Potato", es: "Batata", cat: "produce", emoji: "🍠", defaultStatus: "shelf", unit: "pcs" },
+      { id: "plantain", en: "Green Plantains", es: "Plátanos Verdes", cat: "produce", emoji: "🍌", defaultStatus: "fresh", unit: "pcs" },
+      { id: "cucumber", en: "Cucumber", es: "Pepinillo", cat: "produce", emoji: "🥒", defaultStatus: "fresh", unit: "pcs" },
+      { id: "mushrooms", en: "Mushrooms", es: "Setas / Hongos", cat: "produce", emoji: "🍄", defaultStatus: "soon", unit: "packs" },
+      { id: "zucchini", en: "Zucchini", es: "Calabacín", cat: "produce", emoji: "🥒", defaultStatus: "fresh", unit: "pcs" },
+      { id: "cilantro", en: "Cilantro", es: "Cilantro", cat: "produce", emoji: "🌿", defaultStatus: "soon", unit: "bunches" },
+      { id: "green_onion", en: "Green Onion", es: "Cebollín", cat: "produce", emoji: "🧅", defaultStatus: "soon", unit: "bunches" },
+      { id: "cabbage", en: "Cabbage", es: "Repollo", cat: "produce", emoji: "🥬", defaultStatus: "fresh", unit: "pcs" },
+      { id: "jalapeno", en: "Jalapeño", es: "Jalapeño", cat: "produce", emoji: "🌶️", defaultStatus: "fresh", unit: "pcs" },
+      { id: "frozen_veg", en: "Frozen Mixed Veggies", es: "Vegetales Congelados", cat: "produce", emoji: "🧊", defaultStatus: "shelf", unit: "bags" },
+      { id: "frozen_berries", en: "Frozen Berries", es: "Frutos Rojos Congelados", cat: "produce", emoji: "🫐", defaultStatus: "shelf", unit: "bags" },
+
+      // Dairy & Fats (+4)
+      { id: "parmesan", en: "Parmesan", es: "Queso Parmesano", cat: "dairy", emoji: "🧀", defaultStatus: "fresh", unit: "oz" },
+      { id: "cream_cheese", en: "Cream Cheese", es: "Queso Crema", cat: "dairy", emoji: "🥯", defaultStatus: "fresh", unit: "packs" },
+      { id: "sour_cream", en: "Sour Cream", es: "Crema Agria", cat: "dairy", emoji: "🥄", defaultStatus: "soon", unit: "packs" },
+      { id: "almond_milk", en: "Almond Milk", es: "Leche de Almendra", cat: "dairy", emoji: "🥛", defaultStatus: "fresh", unit: "bottles" },
+
+      // Condiments & Spices (+6)
+      { id: "sofrito", en: "Sofrito", es: "Sofrito", cat: "condiments", emoji: "🫙", defaultStatus: "fresh", unit: "jars" },
+      { id: "adobo", en: "Adobo Seasoning", es: "Adobo", cat: "condiments", emoji: "🧂", defaultStatus: "shelf", unit: "bottles" },
+      { id: "vinegar", en: "Vinegar", es: "Vinagre", cat: "condiments", emoji: "🍶", defaultStatus: "shelf", unit: "bottles" },
+      { id: "sesame_oil", en: "Sesame Oil", es: "Aceite de Sésamo", cat: "condiments", emoji: "🥢", defaultStatus: "shelf", unit: "bottles" },
+      { id: "oregano", en: "Oregano", es: "Orégano", cat: "condiments", emoji: "🌿", defaultStatus: "shelf", unit: "bottles" },
+      { id: "maple_syrup", en: "Maple Syrup", es: "Sirope de Arce", cat: "condiments", emoji: "🍁", defaultStatus: "shelf", unit: "bottles" }
+    );
+
+    // Sensible default units for the original 50 ingredients (new ones carry their own)
+    const DEFAULT_UNITS = {
+      canned_tuna: "cans", chicken_breast: "lb", eggs: "pcs", black_beans: "cans", chickpeas: "cans",
+      lentils: "bags", protein_powder: "scoops", beef_jerky: "packs", ground_beef: "lb", canned_chicken: "cans",
+      oats: "cups", white_rice: "cups", tortillas: "pcs", pasta: "boxes", bread: "slices", ramen: "packs",
+      potatoes: "pcs", quinoa: "cups", peanut_butter: "jars", canned_corn: "cans", canned_tomatoes: "cans",
+      almonds: "oz", chia_seeds: "oz", salsa: "jars", coconut_milk: "cans", spinach: "bags", onion: "pcs",
+      garlic: "pcs", banana: "pcs", apple: "pcs", avocado: "pcs", bell_pepper: "pcs", broccoli: "pcs",
+      lemon_lime: "pcs", tomato: "pcs", carrot: "pcs", cheese: "bags", greek_yogurt: "cups", milk: "bottles",
+      butter: "sticks", olive_oil: "bottles", mayo: "jars", soy_sauce: "bottles", hot_sauce: "bottles",
+      honey: "bottles", garlic_powder: "bottles", cumin: "bottles", paprika: "bottles", cinnamon: "bottles",
+      mustard: "bottles"
+    };
+    const UNIT_KEYS = ["pcs", "cans", "jars", "bottles", "bags", "boxes", "packs", "bunches", "slices", "sticks", "scoops", "cups", "lb", "oz", "g", "kg"];
+    const UNIT_LABELS = {
+      en: { pcs: "pcs", cans: "cans", jars: "jars", bottles: "bottles", bags: "bags", boxes: "boxes", packs: "packs", bunches: "bunches", slices: "slices", sticks: "sticks", scoops: "scoops", cups: "cups", lb: "lb", oz: "oz", g: "g", kg: "kg" },
+      es: { pcs: "uds", cans: "latas", jars: "frascos", bottles: "botellas", bags: "bolsas", boxes: "cajas", packs: "paquetes", bunches: "manojos", slices: "rebanadas", sticks: "barras", scoops: "medidas", cups: "tazas", lb: "lb", oz: "oz", g: "g", kg: "kg" }
+    };
+
+    RECIPES_DB.push(
+      {
+        id: "r21", en: "Arroz con Gandules", es: "Arroz con Gandules", emoji: "🍚", palette: ["#C7DEC9", "#F1D5BE"],
+        time: 35, equip: "onepan", cost: 1.90, cal: 480, pro: 13, carbs: 82, fat: 11, tags: ["veg", "df", "gf"],
+        ingredients: ["white_rice", "gandules", "sofrito", "adobo", "olive_oil", "olives"],
+        steps: {
+          en: ["Sauté 3 tbsp sofrito in olive oil for 2 minutes, then add sliced olives and a pinch of adobo.", "Stir in rinsed rice and the drained gandules, then add water to cover by about one finger.", "Boil until the water drops below the rice, then cover tightly and cook on low for 20 minutes."],
+          es: ["Sofríe 3 cdas de sofrito en aceite por 2 minutos y añade aceitunas y una pizca de adobo.", "Agrega el arroz lavado y los gandules escurridos, y cubre con agua un dedo por encima.", "Hierve hasta que el agua baje del arroz, tapa bien y cocina a fuego bajo 20 minutos."]
+        }
+      },
+      {
+        id: "r22", en: "Tostones with Garlic Mojo", es: "Tostones con Mojo de Ajo", emoji: "🍌", palette: ["#F1D5BE", "#C7DEC9"],
+        time: 20, equip: "onepan", cost: 1.40, cal: 360, pro: 3, carbs: 58, fat: 14, tags: ["veg", "df", "gf"],
+        ingredients: ["plantain", "garlic", "olive_oil", "lemon_lime", "adobo"],
+        steps: {
+          en: ["Peel green plantains, cut into thick rounds and fry in oil for 3 minutes per side.", "Smash each round flat with a cup or plate and fry again until golden and crisp.", "Mash garlic with lime juice, oil and a pinch of adobo, and drizzle over the hot tostones."],
+          es: ["Pela los plátanos, córtalos en ruedas gruesas y fríelos 3 minutos por lado.", "Aplasta cada rueda con un vaso o plato y vuelve a freír hasta dorar.", "Machaca ajo con limón, aceite y una pizca de adobo, y báñalos calientes."]
+        }
+      },
+      {
+        id: "r23", en: "Garlic Butter Shrimp & Rice", es: "Camarones al Ajillo con Arroz", emoji: "🍤", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 15, equip: "onepan", cost: 4.20, cal: 520, pro: 34, carbs: 58, fat: 15, tags: ["gf", "high_protein"],
+        ingredients: ["frozen_shrimp", "white_rice", "garlic", "butter", "lemon_lime", "green_onion"],
+        steps: {
+          en: ["Thaw shrimp under cold running water for 5 minutes and pat dry.", "Melt butter with minced garlic, add shrimp and cook 2 minutes per side until pink.", "Squeeze in lime, toss with warm rice and top with sliced green onion."],
+          es: ["Descongela los camarones bajo agua fría por 5 minutos y sécalos.", "Derrite mantequilla con ajo, añade los camarones y cocina 2 minutos por lado.", "Exprime limón, mezcla con arroz caliente y decora con cebollín."]
+        }
+      },
+      {
+        id: "r24", en: "Sticky Tofu Veggie Stir-Fry", es: "Salteado de Tofu y Vegetales", emoji: "🥢", palette: ["#A6C9CE", "#C7DEC9"],
+        time: 20, equip: "onepan", cost: 2.80, cal: 540, pro: 24, carbs: 70, fat: 18, tags: ["veg", "df", "high_protein"],
+        ingredients: ["tofu", "frozen_veg", "soy_sauce", "honey", "garlic", "sesame_oil", "white_rice"],
+        steps: {
+          en: ["Press tofu dry, cube it and brown in sesame oil for 6 to 8 minutes.", "Add frozen veggies and garlic and stir-fry until hot, about 4 minutes.", "Stir in soy sauce and honey until glossy, then serve over rice."],
+          es: ["Seca el tofu, córtalo en cubos y dóralo en aceite de sésamo 6 a 8 minutos.", "Añade los vegetales congelados y el ajo, y saltea unos 4 minutos.", "Agrega salsa de soya y miel hasta que brille, y sirve sobre arroz."]
+        }
+      },
+      {
+        id: "r25", en: "Lemony Sardine Toast", es: "Tostada de Sardinas con Limón", emoji: "🐟", palette: ["#A6C9CE", "#F1D5BE"],
+        time: 6, equip: "nocook", cost: 2.10, cal: 390, pro: 26, carbs: 30, fat: 18, tags: ["df", "high_protein"],
+        ingredients: ["sardines", "bread", "lemon_lime", "olive_oil", "hot_sauce"],
+        steps: {
+          en: ["Toast the bread and drizzle it lightly with olive oil.", "Mash the sardines with a fork and a good squeeze of lemon.", "Pile onto the toast and finish with a few drops of hot sauce."],
+          es: ["Tuesta el pan y rocíalo con un poco de aceite de oliva.", "Machaca las sardinas con un tenedor y un buen chorro de limón.", "Colócalas sobre la tostada y termina con gotas de salsa picante."]
+        }
+      },
+      {
+        id: "r26", en: "Salmon Rice Bowl", es: "Bowl de Salmón y Arroz", emoji: "🍣", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 10, equip: "nocook", cost: 3.40, cal: 560, pro: 32, carbs: 58, fat: 21, tags: ["df", "high_protein"],
+        ingredients: ["canned_salmon", "white_rice", "cucumber", "soy_sauce", "mayo", "sesame_oil", "green_onion"],
+        steps: {
+          en: ["Flake the drained salmon over a bowl of warm rice.", "Mix mayo with a few drops of sesame oil and soy sauce, then drizzle on top.", "Add sliced cucumber and green onion, and mix everything together as you eat."],
+          es: ["Desmenuza el salmón escurrido sobre un bowl de arroz caliente.", "Mezcla mayonesa con gotas de aceite de sésamo y soya, y rocía por encima.", "Añade pepinillo y cebollín en rodajas, y mezcla al comer."]
+        }
+      },
+      {
+        id: "r27", en: "Sweet Potato Black Bean Tacos", es: "Tacos de Batata y Habichuelas", emoji: "🌮", palette: ["#F1D5BE", "#C7DEC9"],
+        time: 25, equip: "onepan", cost: 2.30, cal: 480, pro: 15, carbs: 82, fat: 10, tags: ["veg"],
+        ingredients: ["sweet_potato", "black_beans", "tortillas", "cumin", "cabbage", "lemon_lime"],
+        steps: {
+          en: ["Dice the sweet potato small and pan-cook covered with a splash of water and cumin for 12 minutes.", "Add drained black beans and cook uncovered until the potato edges crisp.", "Fill warm tortillas and top with shredded cabbage and lime."],
+          es: ["Corta la batata en cubos pequeños y cocina tapada con agua y comino 12 minutos.", "Añade las habichuelas escurridas y cocina destapado hasta dorar.", "Rellena tortillas calientes y corona con repollo rallado y limón."]
+        }
+      },
+      {
+        id: "r28", en: "Turkey Cream Cheese Pinwheels", es: "Rollitos de Pavo y Queso Crema", emoji: "🥙", palette: ["#C7DEC9", "#EAE0D5"],
+        time: 5, equip: "nocook", cost: 2.90, cal: 410, pro: 28, carbs: 30, fat: 19, tags: ["high_protein"],
+        ingredients: ["turkey_deli", "tortillas", "cream_cheese", "spinach"],
+        steps: {
+          en: ["Spread a thin layer of cream cheese over a whole tortilla.", "Layer the turkey slices and a handful of spinach on top.", "Roll it up tight and slice into one-inch pinwheels."],
+          es: ["Unta una capa fina de queso crema sobre toda la tortilla.", "Coloca lonjas de pavo y un puñado de espinaca encima.", "Enrolla firme y corta en rueditas de una pulgada."]
+        }
+      },
+      {
+        id: "r29", en: "Creamy Mushroom Pasta", es: "Pasta Cremosa de Setas", emoji: "🍄", palette: ["#EAE0D5", "#C7DEC9"],
+        time: 20, equip: "onepan", cost: 2.70, cal: 590, pro: 21, carbs: 74, fat: 22, tags: ["veg"],
+        ingredients: ["pasta", "mushrooms", "garlic", "cream_cheese", "parmesan", "spinach"],
+        steps: {
+          en: ["Boil the pasta and save a cup of the cooking water before draining.", "Brown sliced mushrooms with garlic, then stir in cream cheese and a splash of pasta water.", "Toss in the pasta and spinach until wilted, and finish with parmesan."],
+          es: ["Hierve la pasta y guarda una taza del agua antes de escurrir.", "Dora las setas con ajo, y añade queso crema con un chorro del agua.", "Mezcla la pasta y la espinaca hasta que se ablande, y termina con parmesano."]
+        }
+      },
+      {
+        id: "r30", en: "Smoky Black Bean Soup", es: "Sopa de Habichuelas Negras", emoji: "🍲", palette: ["#A6C9CE", "#EAE0D5"],
+        time: 20, equip: "onepan", cost: 1.60, cal: 340, pro: 18, carbs: 52, fat: 5, tags: ["df", "gf"],
+        ingredients: ["black_beans", "chicken_broth", "onion", "garlic", "cumin", "salsa"],
+        steps: {
+          en: ["Soften diced onion and garlic in a pot for 4 minutes.", "Add two cans of black beans with their liquid, a cup of broth, cumin and a few spoons of salsa.", "Simmer 12 minutes, then mash half the beans against the pot to thicken."],
+          es: ["Sofríe cebolla y ajo picados en una olla por 4 minutos.", "Añade dos latas de habichuelas con su líquido, una taza de caldo, comino y salsa.", "Hierve a fuego lento 12 minutos y aplasta la mitad para espesar."]
+        }
+      },
+      {
+        id: "r31", en: "Hearty Lentil Veggie Soup", es: "Sopa de Lentejas con Vegetales", emoji: "🥣", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 30, equip: "onepan", cost: 1.50, cal: 380, pro: 22, carbs: 60, fat: 4, tags: ["df", "gf", "high_protein"],
+        ingredients: ["lentils", "carrot", "onion", "canned_tomatoes", "chicken_broth", "garlic_powder"],
+        steps: {
+          en: ["Sauté diced onion and carrot for 5 minutes.", "Add rinsed lentils, the diced tomatoes, 4 cups of broth and garlic powder.", "Simmer 20 to 25 minutes until the lentils are tender, then season to taste."],
+          es: ["Sofríe cebolla y zanahoria picadas por 5 minutos.", "Añade lentejas lavadas, los tomates, 4 tazas de caldo y ajo en polvo.", "Cocina a fuego lento 20 a 25 minutos hasta que estén suaves."]
+        }
+      },
+      {
+        id: "r32", en: "Bacon Egg Breakfast Burrito", es: "Burrito de Desayuno con Tocineta", emoji: "🌯", palette: ["#F1D5BE", "#EAE0D5"],
+        time: 15, equip: "onepan", cost: 2.60, cal: 610, pro: 30, carbs: 44, fat: 34, tags: ["high_protein"],
+        ingredients: ["bacon", "eggs", "tortillas", "cheese", "salsa"],
+        steps: {
+          en: ["Crisp the bacon in a skillet, then chop it and pour off most of the fat.", "Scramble the eggs in the same pan and fold in the bacon and cheese.", "Wrap in a warm tortilla with a spoonful of salsa."],
+          es: ["Dora la tocineta en un sartén, pícala y retira casi toda la grasa.", "Revuelve los huevos en el mismo sartén y añade tocineta y queso.", "Envuelve en una tortilla caliente con una cucharada de salsa."]
+        }
+      },
+      {
+        id: "r33", en: "Berry Protein Smoothie", es: "Batido de Frutos Rojos y Proteína", emoji: "🫐", palette: ["#A6C9CE", "#F1D5BE"],
+        time: 4, equip: "nocook", cost: 2.20, cal: 380, pro: 35, carbs: 50, fat: 4, tags: ["veg", "gf", "high_protein"],
+        ingredients: ["frozen_berries", "banana", "greek_yogurt", "milk", "protein_powder"],
+        steps: {
+          en: ["Add a cup of frozen berries, the banana and a few spoons of yogurt to a blender.", "Pour in milk and one scoop of protein powder.", "Blend until smooth, adding a splash more milk if it is too thick."],
+          es: ["Coloca una taza de frutos rojos, el guineo y yogur en la licuadora.", "Añade leche y una medida de proteína.", "Licúa hasta que quede suave, con más leche si está muy espeso."]
+        }
+      },
+      {
+        id: "r34", en: "Granola Yogurt Parfait", es: "Parfait de Yogur y Granola", emoji: "🍨", palette: ["#F1D5BE", "#C7DEC9"],
+        time: 3, equip: "nocook", cost: 2.10, cal: 410, pro: 24, carbs: 58, fat: 9, tags: ["veg", "high_protein"],
+        ingredients: ["greek_yogurt", "granola", "frozen_berries", "honey"],
+        steps: {
+          en: ["Thaw a handful of berries in the microwave for 30 seconds.", "Layer yogurt, granola and berries in a glass or jar.", "Finish with a drizzle of honey and eat right away so the granola stays crunchy."],
+          es: ["Descongela un puñado de frutos rojos 30 segundos en el microondas.", "Alterna capas de yogur, granola y frutos en un vaso.", "Termina con miel y come enseguida para que la granola siga crujiente."]
+        }
+      },
+      {
+        id: "r35", en: "Edamame Peanut Noodles", es: "Fideos de Maní con Edamame", emoji: "🍜", palette: ["#C7DEC9", "#F1D5BE"],
+        time: 12, equip: "onepan", cost: 2.20, cal: 590, pro: 25, carbs: 70, fat: 24, tags: ["veg", "df", "high_protein"],
+        ingredients: ["ramen", "edamame", "peanut_butter", "soy_sauce", "lemon_lime", "green_onion"],
+        steps: {
+          en: ["Boil the noodles with the frozen edamame for 3 minutes, skipping the flavor packet.", "Whisk peanut butter, soy sauce, lime juice and a splash of the hot water into a sauce.", "Drain, toss everything together and top with green onion."],
+          es: ["Hierve los fideos con el edamame 3 minutos, sin el sobre de sabor.", "Bate mantequilla de maní, soya, limón y un poco de agua caliente.", "Escurre, mezcla todo y decora con cebollín."]
+        }
+      },
+      {
+        id: "r36", en: "Chickpea Cucumber Pita Pockets", es: "Pitas de Garbanzo y Pepinillo", emoji: "🫓", palette: ["#C7DEC9", "#A6C9CE"],
+        time: 8, equip: "nocook", cost: 2.00, cal: 470, pro: 22, carbs: 66, fat: 12, tags: ["veg"],
+        ingredients: ["pita", "chickpeas", "cucumber", "greek_yogurt", "lemon_lime", "garlic_powder"],
+        steps: {
+          en: ["Stir yogurt with lemon juice and garlic powder into a quick sauce.", "Lightly mash the drained chickpeas and toss with diced cucumber.", "Stuff the pita halves and spoon the sauce on top."],
+          es: ["Mezcla yogur con limón y ajo en polvo para una salsa rápida.", "Machaca un poco los garbanzos y mézclalos con pepinillo picado.", "Rellena las mitades de pita y añade la salsa."]
+        }
+      },
+      {
+        id: "r37", en: "Skillet Pita Pizza", es: "Pizza de Pita en Sartén", emoji: "🍕", palette: ["#F1D5BE", "#EAE0D5"],
+        time: 10, equip: "onepan", cost: 2.10, cal: 450, pro: 20, carbs: 52, fat: 17, tags: ["veg"],
+        ingredients: ["pita", "tomato_sauce", "cheese", "mushrooms", "oregano"],
+        steps: {
+          en: ["Spread tomato sauce over the pita and sprinkle with oregano.", "Top with cheese and thin-sliced mushrooms.", "Cook in a covered skillet on medium-low for 5 to 6 minutes until the cheese melts."],
+          es: ["Unta salsa de tomate sobre la pita y espolvorea orégano.", "Cubre con queso y setas en lascas finas.", "Cocina en sartén tapado a fuego medio-bajo 5 a 6 minutos hasta derretir."]
+        }
+      },
+      {
+        id: "r38", en: "15-Minute Chicken Tortilla Soup", es: "Sopa de Pollo Estilo Tortilla", emoji: "🍵", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 15, equip: "onepan", cost: 3.00, cal: 420, pro: 34, carbs: 44, fat: 9, tags: ["df", "gf", "high_protein"],
+        ingredients: ["canned_chicken", "chicken_broth", "salsa", "canned_corn", "black_beans", "cumin"],
+        steps: {
+          en: ["Bring broth, a cup of salsa and cumin to a simmer.", "Add drained corn, black beans and the canned chicken.", "Simmer 8 minutes and top with avocado or crushed chips if you have them."],
+          es: ["Calienta el caldo con una taza de salsa y comino.", "Añade maíz, habichuelas negras escurridas y el pollo en lata.", "Cocina 8 minutos y decora con aguacate o tortillas tostadas si tienes."]
+        }
+      },
+      {
+        id: "r39", en: "Bacon & Cabbage Skillet", es: "Repollo Salteado con Tocineta", emoji: "🥬", palette: ["#C7DEC9", "#F1D5BE"],
+        time: 20, equip: "onepan", cost: 2.20, cal: 380, pro: 14, carbs: 18, fat: 28, tags: ["df", "gf"],
+        ingredients: ["bacon", "cabbage", "onion", "vinegar", "paprika"],
+        steps: {
+          en: ["Cook chopped bacon until crisp, then set it aside and keep a spoon of fat in the pan.", "Add sliced onion and shredded cabbage with paprika and cook 10 minutes, stirring.", "Splash in vinegar, toss the bacon back in and season to taste."],
+          es: ["Dora la tocineta picada, sácala y deja una cucharada de grasa.", "Añade cebolla y repollo rallado con pimentón y cocina 10 minutos.", "Agrega un chorrito de vinagre, vuelve a poner la tocineta y sazona."]
+        }
+      },
+      {
+        id: "r40", en: "Mangú with Pickled Onions", es: "Mangú con Cebollitas", emoji: "🍳", palette: ["#F1D5BE", "#C7DEC9"],
+        time: 20, equip: "onepan", cost: 1.80, cal: 470, pro: 11, carbs: 76, fat: 16, tags: ["veg", "df", "gf"],
+        ingredients: ["plantain", "onion", "vinegar", "olive_oil", "eggs"],
+        steps: {
+          en: ["Boil peeled green plantains in salted water for 15 minutes until fork-tender.", "Meanwhile, soften sliced red onion in oil with a splash of vinegar.", "Mash the plantains with some cooking water and oil, top with the onions and a fried egg."],
+          es: ["Hierve los plátanos pelados en agua con sal 15 minutos hasta ablandar.", "Mientras, sofríe cebolla en ruedas con aceite y un chorrito de vinagre.", "Maja los plátanos con agua de la cocción y aceite, y corona con cebolla y huevo frito."]
+        }
+      },
+      {
+        id: "r41", en: "Sofrito Chicken & Rice", es: "Arroz con Pollo y Sofrito", emoji: "🍛", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 35, equip: "onepan", cost: 3.30, cal: 560, pro: 38, carbs: 62, fat: 13, tags: ["df", "gf", "high_protein"],
+        ingredients: ["chicken_breast", "white_rice", "sofrito", "adobo", "tomato_sauce", "frozen_veg"],
+        steps: {
+          en: ["Season cubed chicken with adobo and brown it in a deep pan.", "Add 3 tbsp sofrito and half a can of tomato sauce, then stir in rice and frozen veggies.", "Cover with water by one finger, boil it down, then cover and cook on low for 20 minutes."],
+          es: ["Sazona el pollo en cubos con adobo y dóralo en un caldero.", "Añade 3 cdas de sofrito y media lata de salsa de tomate, luego el arroz y los vegetales.", "Cubre con agua un dedo, deja secar, tapa y cocina a fuego bajo 20 minutos."]
+        }
+      },
+      {
+        id: "r42", en: "Apple Cinnamon Oatmeal", es: "Avena de Manzana y Canela", emoji: "🍏", palette: ["#C7DEC9", "#F1D5BE"],
+        time: 8, equip: "onepan", cost: 1.30, cal: 420, pro: 13, carbs: 66, fat: 12, tags: ["veg"],
+        ingredients: ["oats", "apple", "cinnamon", "maple_syrup", "milk", "almonds"],
+        steps: {
+          en: ["Simmer oats in milk with diced apple and cinnamon for 5 minutes.", "Stir until thick and creamy.", "Top with chopped almonds and a drizzle of maple syrup."],
+          es: ["Cocina la avena en leche con manzana picada y canela por 5 minutos.", "Revuelve hasta que espese y quede cremosa.", "Decora con almendras picadas y un chorrito de sirope."]
+        }
+      },
+      {
+        id: "r43", en: "Tuna Cracker Snack Plate", es: "Picadera de Atún y Galletas", emoji: "🍘", palette: ["#A6C9CE", "#EAE0D5"],
+        time: 5, equip: "nocook", cost: 2.30, cal: 400, pro: 30, carbs: 28, fat: 17, tags: ["high_protein"],
+        ingredients: ["crackers", "canned_tuna", "cucumber", "mustard", "cheese"],
+        steps: {
+          en: ["Mix the drained tuna with a teaspoon of mustard.", "Slice the cucumber into thin rounds.", "Build little stacks of cracker, cucumber, tuna and a pinch of cheese."],
+          es: ["Mezcla el atún escurrido con una cucharadita de mostaza.", "Corta el pepinillo en ruedas finas.", "Arma torrecitas de galleta, pepinillo, atún y un poco de queso."]
+        }
+      },
+      {
+        id: "r44", en: "Crispy Zucchini Fritters", es: "Frituras de Calabacín", emoji: "🥒", palette: ["#C7DEC9", "#EAE0D5"],
+        time: 20, equip: "onepan", cost: 1.70, cal: 340, pro: 15, carbs: 28, fat: 19, tags: ["veg"],
+        ingredients: ["zucchini", "eggs", "flour", "parmesan", "garlic_powder", "olive_oil"],
+        steps: {
+          en: ["Grate the zucchini, salt it and squeeze out as much water as you can in a towel.", "Mix with an egg, 1/3 cup flour, parmesan and garlic powder.", "Fry spoonfuls in oil for 3 minutes per side until golden."],
+          es: ["Ralla el calabacín, añade sal y exprime el agua con un paño.", "Mezcla con un huevo, 1/3 taza de harina, parmesano y ajo en polvo.", "Fríe cucharadas en aceite 3 minutos por lado hasta dorar."]
+        }
+      },
+      {
+        id: "r45", en: "Spicy Shrimp Tacos", es: "Tacos Picantes de Camarón", emoji: "🦐", palette: ["#F1D5BE", "#A6C9CE"],
+        time: 15, equip: "onepan", cost: 4.00, cal: 470, pro: 30, carbs: 40, fat: 20, tags: ["high_protein"],
+        ingredients: ["frozen_shrimp", "tortillas", "cabbage", "jalapeno", "sour_cream", "lemon_lime", "cilantro"],
+        steps: {
+          en: ["Thaw the shrimp and sear them in a hot pan with sliced jalapeño for 3 minutes.", "Stir sour cream with lime juice for a quick crema.", "Fill tortillas with cabbage, shrimp, crema and chopped cilantro."],
+          es: ["Descongela los camarones y saltéalos con jalapeño 3 minutos.", "Mezcla crema agria con limón para una salsa rápida.", "Rellena tortillas con repollo, camarones, la crema y cilantro."]
+        }
+      },
+      {
+        id: "r46", en: "Crunchy Cabbage Edamame Slaw", es: "Ensalada de Repollo y Edamame", emoji: "🥗", palette: ["#C7DEC9", "#A6C9CE"],
+        time: 10, equip: "nocook", cost: 1.80, cal: 280, pro: 14, carbs: 22, fat: 15, tags: ["veg", "df"],
+        ingredients: ["cabbage", "edamame", "carrot", "sesame_oil", "vinegar", "soy_sauce", "green_onion"],
+        steps: {
+          en: ["Thaw the edamame in hot water for 2 minutes and drain.", "Shred the cabbage and carrot thin.", "Toss everything with sesame oil, vinegar and soy sauce, and let it sit 5 minutes."],
+          es: ["Descongela el edamame en agua caliente 2 minutos y escurre.", "Ralla fino el repollo y la zanahoria.", "Mezcla todo con aceite de sésamo, vinagre y soya, y deja reposar 5 minutos."]
+        }
+      },
+      {
+        id: "r47", en: "Almond Milk Chia Pudding", es: "Pudín de Chía con Leche de Almendra", emoji: "🍮", palette: ["#EAE0D5", "#A6C9CE"],
+        time: 5, equip: "nocook", cost: 1.70, cal: 300, pro: 8, carbs: 34, fat: 15, tags: ["veg", "df", "gf"],
+        ingredients: ["chia_seeds", "almond_milk", "maple_syrup", "frozen_berries"],
+        steps: {
+          en: ["Stir 3 tbsp chia seeds into 3/4 cup almond milk with a little maple syrup.", "Stir again after 5 minutes so it doesn't clump, then chill at least 30 minutes.", "Top with berries before serving."],
+          es: ["Mezcla 3 cdas de chía con 3/4 taza de leche de almendra y un poco de sirope.", "Revuelve otra vez a los 5 minutos y refrigera al menos 30 minutos.", "Decora con frutos rojos al servir."]
+        }
+      },
+      {
+        id: "r48", en: "Habichuelas Guisadas", es: "Habichuelas Guisadas", emoji: "🫘", palette: ["#F1D5BE", "#C7DEC9"],
+        time: 25, equip: "onepan", cost: 1.40, cal: 360, pro: 16, carbs: 58, fat: 6, tags: ["veg", "df", "gf"],
+        ingredients: ["pink_beans", "sofrito", "tomato_sauce", "adobo", "potatoes", "cilantro"],
+        steps: {
+          en: ["Sauté 2 tbsp sofrito with a few spoons of tomato sauce for 2 minutes.", "Add the beans with their liquid, a cup of water, diced potato and a pinch of adobo.", "Simmer 20 minutes until the potato is soft and the sauce thickens, then add cilantro."],
+          es: ["Sofríe 2 cdas de sofrito con salsa de tomate por 2 minutos.", "Añade las habichuelas con su líquido, una taza de agua, papa en cubos y adobo.", "Cocina 20 minutos hasta que la papa ablande y espese, y añade cilantro."]
+        }
+      },
+      {
+        id: "r49", en: "Cilantro Lime Chicken Burrito Bowl", es: "Bowl de Pollo con Cilantro y Limón", emoji: "🍱", palette: ["#C7DEC9", "#F1D5BE"],
+        time: 25, equip: "onepan", cost: 3.40, cal: 590, pro: 42, carbs: 76, fat: 10, tags: ["df", "gf", "high_protein"],
+        ingredients: ["chicken_breast", "brown_rice", "black_beans", "cilantro", "lemon_lime", "salsa"],
+        steps: {
+          en: ["Season and pan-sear sliced chicken for 6 minutes per side.", "Stir chopped cilantro and lime juice into warm brown rice.", "Build bowls with rice, warmed black beans, chicken and salsa."],
+          es: ["Sazona y dora el pollo en tiras 6 minutos por lado.", "Mezcla cilantro picado y limón con arroz integral caliente.", "Arma bowls con arroz, habichuelas calientes, pollo y salsa."]
+        }
+      },
+      {
+        id: "r50", en: "Cinnamon Sweet Potato Yogurt Bowl", es: "Bowl de Batata, Canela y Yogur", emoji: "🍠", palette: ["#F1D5BE", "#EAE0D5"],
+        time: 12, equip: "nocook", cost: 1.60, cal: 420, pro: 22, carbs: 64, fat: 9, tags: ["veg", "gf", "high_protein"],
+        ingredients: ["sweet_potato", "greek_yogurt", "cinnamon", "maple_syrup", "almonds"],
+        steps: {
+          en: ["Poke the sweet potato and microwave it 7 to 9 minutes until soft.", "Mash the flesh with cinnamon and a little maple syrup.", "Top with a big spoon of Greek yogurt and chopped almonds."],
+          es: ["Pincha la batata y cocínala en microondas 7 a 9 minutos.", "Maja la pulpa con canela y un poco de sirope.", "Corona con yogur griego y almendras picadas."]
+        }
+      }
+    );
+
+    Object.assign(SUBSTITUTIONS_DB, {
+      sofrito: { en: "Minced onion, garlic, bell pepper and cilantro", es: "Cebolla, ajo, pimiento y cilantro picados" },
+      adobo: { en: "Salt + garlic powder + oregano", es: "Sal + ajo en polvo + orégano" },
+      gandules: { en: "Pink beans or chickpeas", es: "Habichuelas rosadas o garbanzos" },
+      pink_beans: { en: "Black beans or gandules", es: "Habichuelas negras o gandules" },
+      frozen_shrimp: { en: "Canned tuna or canned chicken", es: "Atún o pollo en lata" },
+      tofu: { en: "Eggs or chickpeas", es: "Huevos o garbanzos" },
+      chicken_broth: { en: "Water + soy sauce + garlic powder", es: "Agua + soya + ajo en polvo" },
+      tomato_sauce: { en: "Diced tomatoes, blended", es: "Tomates en lata licuados" },
+      sour_cream: { en: "Greek yogurt", es: "Yogur griego" },
+      cream_cheese: { en: "Greek yogurt + a pinch of salt", es: "Yogur griego + pizca de sal" },
+      parmesan: { en: "Shredded cheese", es: "Queso rallado" },
+      almond_milk: { en: "Milk or coconut milk", es: "Leche o leche de coco" },
+      maple_syrup: { en: "Honey", es: "Miel" },
+      vinegar: { en: "Lemon or lime juice", es: "Jugo de limón" },
+      sesame_oil: { en: "Olive oil + a few crushed peanuts", es: "Aceite de oliva + maní triturado" },
+      brown_rice: { en: "White rice or quinoa", es: "Arroz blanco o quinoa" },
+      pita: { en: "Tortillas or bread", es: "Tortillas o pan" },
+      granola: { en: "Oats toasted in a dry pan + honey", es: "Avena tostada en sartén + miel" },
+      green_onion: { en: "Finely diced onion", es: "Cebolla picada fina" },
+      cilantro: { en: "Spinach (for color) or skip it", es: "Espinaca (por color) u omitir" },
+      frozen_berries: { en: "Banana or diced apple", es: "Guineo o manzana picada" },
+      plantain: { en: "Potatoes or sweet potato", es: "Papas o batata" },
+      bacon: { en: "Beef jerky, chopped", es: "Carne seca picada" }
+    });
+
+    /* Extra UI strings for the shelf tracker and install flow */
+    Object.assign(I18N.en, {
+      shelf: {
+        title: "My Shelf",
+        items: "items",
+        low: "low",
+        empty: "Your shelf is empty. Tap ingredients in the Pantry tab to stock them.",
+        sortSoon: "Use first",
+        sortName: "A-Z",
+        sortLow: "Low",
+        amount: "Amount",
+        unit: "Unit",
+        freshness: "Freshness",
+        lowAt: "Low-stock alert at",
+        remove: "Remove from shelf",
+        done: "Done",
+        removed: "removed",
+        undo: "Undo",
+        youHave: "you have"
+      },
+      install: {
+        cardTitle: "Install Savora",
+        cardSub: "Put it on your home screen or desktop. Works fully offline once installed.",
+        btn: "Install App",
+        installed: "Installed. You're running the app version.",
+        iosTitle: "Add Savora to your iPhone or iPad",
+        iosStep1: "Open this page in Safari.",
+        iosStep2: "Tap the Share button",
+        iosStep3: "Scroll down and tap \"Add to Home Screen\", then \"Add\".",
+        iosStep4: "Open Savora from your home screen. It runs full-screen and offline.",
+        desktopTitle: "Install on your computer",
+        desktopStep1: "Open this page in Chrome or Edge.",
+        desktopStep2: "Click the install icon at the right end of the address bar, or open the browser menu and choose \"Install Savora\".",
+        desktopStep3: "On a Mac with Safari: File menu, then \"Add to Dock\".",
+        gotIt: "Got it"
+      }
+    });
+    Object.assign(I18N.es, {
+      shelf: {
+        title: "Mi Alacena",
+        items: "artículos",
+        low: "poco",
+        empty: "Tu alacena está vacía. Toca ingredientes en Despensa para añadirlos.",
+        sortSoon: "Usar primero",
+        sortName: "A-Z",
+        sortLow: "Poco",
+        amount: "Cantidad",
+        unit: "Unidad",
+        freshness: "Frescura",
+        lowAt: "Alerta de poco en",
+        remove: "Quitar de la alacena",
+        done: "Listo",
+        removed: "quitado",
+        undo: "Deshacer",
+        youHave: "tienes"
+      },
+      install: {
+        cardTitle: "Instalar Savora",
+        cardSub: "Ponla en tu pantalla de inicio o escritorio. Funciona sin internet una vez instalada.",
+        btn: "Instalar App",
+        installed: "Instalada. Estás usando la versión app.",
+        iosTitle: "Añadir Savora a tu iPhone o iPad",
+        iosStep1: "Abre esta página en Safari.",
+        iosStep2: "Toca el botón Compartir",
+        iosStep3: "Baja y toca \"Agregar a inicio\" y luego \"Agregar\".",
+        iosStep4: "Abre Savora desde tu pantalla de inicio. Corre en pantalla completa y sin internet.",
+        desktopTitle: "Instalar en tu computadora",
+        desktopStep1: "Abre esta página en Chrome o Edge.",
+        desktopStep2: "Haz clic en el ícono de instalar al final de la barra de direcciones, o en el menú del navegador elige \"Instalar Savora\".",
+        desktopStep3: "En Mac con Safari: menú Archivo, luego \"Añadir al Dock\".",
+        gotIt: "Entendido"
+      }
+    });
+    I18N.en.plan.freeFeatures[0] = "Visual pantry with 85+ items & amount tracking";
+    I18N.es.plan.freeFeatures[0] = "Despensa visual con 85+ alimentos y cantidades";
+
+    /* =========================================================================
+       5. STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = "savora_offline_state_v1";
+
+    const PRESET_KITS = {
+      starter: {
+        canned_tuna: "shelf", eggs: "fresh", black_beans: "shelf", white_rice: "shelf",
+        oats: "shelf", tortillas: "fresh", peanut_butter: "shelf", banana: "soon",
+        avocado: "soon", spinach: "soon", onion: "fresh", garlic: "fresh",
+        cheese: "fresh", olive_oil: "shelf", soy_sauce: "shelf", hot_sauce: "shelf",
+        lemon_lime: "fresh", honey: "shelf", salsa: "shelf", garlic_powder: "shelf"
+      },
+      shelf: {
+        canned_tuna: "shelf", canned_chicken: "shelf", black_beans: "shelf", chickpeas: "shelf",
+        protein_powder: "shelf", beef_jerky: "shelf", oats: "shelf", white_rice: "shelf",
+        ramen: "shelf", peanut_butter: "shelf", canned_corn: "shelf", canned_tomatoes: "shelf",
+        almonds: "shelf", chia_seeds: "shelf", salsa: "shelf", soy_sauce: "shelf",
+        hot_sauce: "shelf", honey: "shelf", garlic_powder: "shelf", olive_oil: "shelf"
+      },
+      protein: {
+        canned_tuna: "shelf", chicken_breast: "fresh", eggs: "fresh", greek_yogurt: "soon",
+        protein_powder: "shelf", beef_jerky: "shelf", ground_beef: "fresh", canned_chicken: "shelf",
+        black_beans: "shelf", oats: "shelf", tortillas: "fresh", cheese: "fresh",
+        spinach: "soon", avocado: "soon", almonds: "shelf", apple: "fresh",
+        olive_oil: "shelf", salsa: "shelf", cumin: "shelf", lemon_lime: "fresh"
+      }
+    };
+
+    function getDefaultState() {
+      return {
+        lang: "en",
+        tab: "pantry",
+        proMode: false,
+        pantry: { ...PRESET_KITS.starter }, // id -> "fresh" | "soon" | "shelf"
+        qty: {}, // id -> { n: amount, unit, low: warn-at threshold }; missing = 1 of default unit
+        shelfCollapsed: false,
+        shelfSort: "soon",
+        customIngredients: [],
+        favorites: ["r1", "r5"],
+        pantrySearch: "",
+        pantryCat: "all",
+        cookSearch: "",
+        cookFilter: "all",
+        stats: {
+          savedDollars: 18.50,
+          rescuedItems: 4,
+          mealsCooked: 5,
+          wasteDollars: 3.25
+        },
+        activity: [
+          { type: "cook", labelEn: "Garlic Egg Fried Rice", labelEs: "Arroz Frito con Huevo y Ajo", amount: "+$4.50", date: "Today" },
+          { type: "cook", labelEn: "Tuna Avocado Wraps", labelEs: "Wraps de Atún y Aguacate", amount: "+$4.00", date: "Yesterday" }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...getDefaultState(), ...parsed };
+        if (!merged.qty || typeof merged.qty !== "object") merged.qty = {};
+        return merged;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors safely
+      }
+    }
+
+    function getAllIngredients() {
+      return [...BASE_INGREDIENTS, ...(state.customIngredients || [])];
+    }
+
+    function getIngredientById(id) {
+      return getAllIngredients().find(i => i.id === id);
+    }
+
+    function t(path) {
+      const parts = path.split(".");
+      let val = I18N[state.lang];
+      for (const p of parts) {
+        if (val && val[p] !== undefined) val = val[p];
+        else return path;
+      }
+      return val;
+    }
+
+    /* =========================================================================
+       6. MATCHING & MEAL-PREP OVERLAP ENGINE (100% LOCAL ALGORITHMS)
+       ========================================================================= */
+
+    // Scores every recipe by % pantry match + boosts recipes rescuing "Use Soon" items
+    function scoreRecipes() {
+      return RECIPES_DB.map(recipe => {
+        const total = recipe.ingredients.length;
+        let owned = 0;
+        let rescuesSoon = 0;
+        const missingIds = [];
+
+        recipe.ingredients.forEach(ingId => {
+          const status = state.pantry[ingId];
+          if (status) {
+            owned++;
+            if (status === "soon") rescuesSoon++;
+          } else {
+            missingIds.push(ingId);
+          }
+        });
+
+        const matchPct = Math.round((owned / total) * 100);
+        // Weighted sort score: match % + 12 pts per "Use Soon" ingredient rescued
+        const weightedScore = matchPct + (rescuesSoon * 12);
+
+        return {
+          ...recipe,
+          ownedCount: owned,
+          totalCount: total,
+          matchPct,
+          rescuesSoon,
+          missingIds,
+          weightedScore
+        };
+      }).sort((a, b) => b.weightedScore - a.weightedScore || a.time - b.time);
+    }
+
+    // Local Overlap Optimizer: Finds the best 3-recipe meal-prep bundle maximizing shared ingredients & pantry match
+    function computeBestMealPrepBundle() {
+      const scored = scoreRecipes().slice(0, 12); // top 12 candidates for fast O(n^3) local check
+      let bestBundle = null;
+      let bestScore = -1;
+
+      for (let i = 0; i < scored.length; i++) {
+        for (let j = i + 1; j < scored.length; j++) {
+          for (let k = j + 1; k < scored.length; k++) {
+            const trio = [scored[i], scored[j], scored[k]];
+            const freq = {};
+            trio.forEach(r => {
+              r.ingredients.forEach(id => {
+                freq[id] = (freq[id] || 0) + 1;
+              });
+            });
+            const shared = Object.keys(freq).filter(id => freq[id] >= 2);
+            const avgMatch = (trio[0].matchPct + trio[1].matchPct + trio[2].matchPct) / 3;
+            const bundleScore = (shared.length * 18) + avgMatch;
+
+            if (bundleScore > bestScore) {
+              bestScore = bundleScore;
+              bestBundle = {
+                recipes: trio,
+                sharedIds: shared,
+                totalCost: trio.reduce((s, r) => s + r.cost, 0),
+                avgMatch: Math.round(avgMatch)
+              };
+            }
+          }
+        }
+      }
+      return bestBundle;
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS & INTERACTIONS
+       ========================================================================= */
+
+    function showToast(msg, actionLabel, actionFn) {
+      const el = document.getElementById("toast");
+      el.textContent = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      el.appendChild(span);
+      if (actionLabel && actionFn) {
+        const btn = document.createElement("button");
+        btn.textContent = actionLabel;
+        btn.onclick = () => {
+          el.classList.remove("show", "has-action");
+          actionFn();
+        };
+        el.appendChild(btn);
+      }
+      el.classList.toggle("has-action", Boolean(actionFn));
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), actionFn ? 6000 : 2300);
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderApp();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      saveState();
+      renderApp();
+      document.getElementById("mainContent").scrollTop = 0;
+    }
+
+    function updateHeaderAndNav() {
+      document.getElementById("brandSub").textContent = t("brandSub");
+      const count = Object.keys(state.pantry).length;
+      document.getElementById("stockedCountText").textContent = `${count} ${t("stocked")}`;
+
+      document.getElementById("btnLangEN").classList.toggle("active", state.lang === "en");
+      document.getElementById("btnLangES").classList.toggle("active", state.lang === "es");
+
+      document.getElementById("navPantry").textContent = t("nav.pantry");
+      document.getElementById("navCook").textContent = t("nav.cook");
+      document.getElementById("navImpact").textContent = t("nav.impact");
+      document.getElementById("navPlan").textContent = t("nav.plan");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+      });
+    }
+
+    function renderApp() {
+      updateHeaderAndNav();
+      renderShelf();
+      const main = document.getElementById("mainContent");
+      if (state.tab === "pantry") renderPantryTab(main);
+      else if (state.tab === "cook") renderCookTab(main);
+      else if (state.tab === "impact") renderImpactTab(main);
+      else if (state.tab === "plan") renderPlanTab(main);
+    }
+
+    /* --- TAB 1: PANTRY --- */
+    function renderPantryTab(container) {
+      const cats = ["all", "proteins", "grains", "canned", "produce", "dairy", "condiments"];
+      const allIngs = getAllIngredients();
+      const q = state.pantrySearch.trim().toLowerCase();
+
+      const filtered = allIngs.filter(item => {
+        const matchCat = state.pantryCat === "all" || item.cat === state.pantryCat;
+        const name = (state.lang === "es" ? item.es : item.en).toLowerCase();
+        const matchQ = !q || name.includes(q);
+        return matchCat && matchQ;
+      });
+
+      container.innerHTML = `
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667A7C" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="pantrySearchInput" placeholder="${t('pantry.searchPlaceholder')}" value="${escapeHtml(state.pantrySearch)}" oninput="onPantrySearch(this.value)" />
+          </div>
+          <button class="btn btn-primary" onclick="openAddIngredientModal()">${t('pantry.addBtn')}</button>
+        </div>
+
+        <div class="section-row" style="margin-top:6px;">
+          <h2 class="section-title">${t('pantry.quickKits')}</h2>
+        </div>
+        <div class="chip-strip">
+          <button class="chip preset" onclick="applyKit('starter')">✨ ${t('pantry.kitStarter')}</button>
+          <button class="chip preset" onclick="applyKit('shelf')">🥫 ${t('pantry.kitShelf')}</button>
+          <button class="chip preset" onclick="applyKit('protein')">💪 ${t('pantry.kitProtein')}</button>
+          <button class="chip" onclick="clearPantry()">✕ ${t('pantry.kitClear')}</button>
+        </div>
+
+        <div class="chip-strip" style="margin-top:2px;">
+          ${cats.map(c => `
+            <button class="chip ${state.pantryCat === c ? 'active' : ''}" onclick="setPantryCat('${c}')">${t('categories.' + c)}</button>
+          `).join("")}
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item"><span class="dot dot-fresh"></span> ${t('pantry.fresh')}</span>
+          <span class="legend-item"><span class="dot dot-soon"></span> ${t('pantry.soon')}</span>
+          <span class="legend-item"><span class="dot dot-shelf"></span> ${t('pantry.shelf')}</span>
+        </div>
+
+        <div class="section-row" style="margin: 4px 2px 6px;">
+          <span class="section-hint">${t('pantry.tapHint')}</span>
+          <span class="section-hint"><strong>${filtered.length}</strong></span>
+        </div>
+
+        ${filtered.length === 0 ? `<div class="empty-state">${t('pantry.emptySearch')}</div>` : `
+          <div class="pantry-grid">
+            ${filtered.map(item => {
+              const status = state.pantry[item.id];
+              const isStocked = Boolean(status);
+              const label = state.lang === "es" ? item.es : item.en;
+              const statusLabel = status ? t('pantry.' + status) : "";
+              const dotClass = status === "soon" ? "dot-soon" : (status === "shelf" ? "dot-shelf" : "dot-fresh");
+
+              return `
+                <div class="ing-card ${isStocked ? 'stocked' : ''}" data-status="${status || ''}" onclick="toggleIngredient('${item.id}')">
+                  ${isStocked ? `<button class="card-qty ${isLow(item.id) ? 'low' : ''}" onclick="openQtyEditor('${item.id}', event)" aria-label="${t('shelf.amount')}">${fmtNum(getQty(item.id).n)} ${escapeHtml(unitLabel(getQty(item.id).unit))}</button>` : ''}
+                  <div class="ing-badge">${item.emoji}</div>
+                  <div class="ing-name">${escapeHtml(label)}</div>
+                  ${isStocked ? `
+                    <button class="status-pill-btn ${status}" onclick="cycleStatus(event, '${item.id}')" title="Change freshness">
+                      <span class="dot ${dotClass}"></span>
+                      ${statusLabel}
+                    </button>
+                  ` : `<span class="ing-unstocked-hint">${t('pantry.tapToStock')}</span>`}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function onPantrySearch(val) {
+      state.pantrySearch = val;
+      renderPantryTab(document.getElementById("mainContent"));
+      const inp = document.getElementById("pantrySearchInput");
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    function setPantryCat(cat) {
+      state.pantryCat = cat;
+      saveState();
+      renderPantryTab(document.getElementById("mainContent"));
+    }
+
+    function toggleIngredient(id) {
+      if (state.pantry[id]) {
+        removeItem(id);
+        return;
+      }
+      const item = getIngredientById(id);
+      state.pantry[id] = item ? item.defaultStatus : "fresh";
+      refreshStockViews();
+    }
+
+    function cycleStatus(event, id) {
+      event.stopPropagation();
+      const order = ["fresh", "soon", "shelf"];
+      const current = state.pantry[id] || "fresh";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      state.pantry[id] = next;
+      refreshStockViews();
+    }
+
+    function applyKit(kitName) {
+      state.pantry = { ...PRESET_KITS[kitName] };
+      state.qty = {};
+      saveState();
+      showToast(t("toasts.kitLoaded"));
+      renderApp();
+    }
+
+    function clearPantry() {
+      state.pantry = {};
+      state.qty = {};
+      saveState();
+      showToast(t("toasts.cleared"));
+      renderApp();
+    }
+
+    function openAddIngredientModal() {
+      const modal = document.getElementById("modalContent");
+      const cats = ["proteins", "grains", "canned", "produce", "dairy", "condiments"];
+      modal.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 14px; font-size:1.1rem;">${t('pantry.addModalTitle')}</h3>
+        <form onsubmit="submitCustomIngredient(event)">
+          <div class="form-group">
+            <label class="form-label">${t('pantry.itemName')}</label>
+            <input class="form-input" id="customName" required maxlength="32" placeholder="e.g. Sardines / Plantains" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">${t('pantry.category')}</label>
+              <select class="form-select" id="customCat">
+                ${cats.map(c => `<option value="${c}">${t('categories.' + c)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${t('pantry.emoji')}</label>
+              <input class="form-input" id="customEmoji" value="🥗" maxlength="4" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">${t('shelf.amount')}</label>
+              <input class="form-input" id="customQty" type="number" inputmode="decimal" min="0.25" step="any" value="1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${t('shelf.unit')}</label>
+              <select class="form-select" id="customUnit">
+                ${UNIT_KEYS.map(u => `<option value="${u}">${escapeHtml(unitLabel(u))}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${t('pantry.freshness')}</label>
+            <select class="form-select" id="customStatus">
+              <option value="fresh">${t('pantry.fresh')}</option>
+              <option value="soon">${t('pantry.soon')}</option>
+              <option value="shelf">${t('pantry.shelf')}</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-surface" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
+            <button type="submit" class="btn btn-sage" style="flex:2;">${t('pantry.saveItem')}</button>
+          </div>
+        </form>
+      `;
+      openModal();
+    }
+
+    function submitCustomIngredient(e) {
+      e.preventDefault();
+      const name = document.getElementById("customName").value.trim();
+      const cat = document.getElementById("customCat").value;
+      const emoji = document.getElementById("customEmoji").value.trim() || "🥫";
+      const status = document.getElementById("customStatus").value;
+      const unit = document.getElementById("customUnit").value;
+      const n = parseFloat(document.getElementById("customQty").value) || 1;
+      if (!name) return;
+
+      const id = "custom_" + Date.now();
+      state.customIngredients.push({ id, en: name, es: name, cat, emoji, defaultStatus: status, unit });
+      state.pantry[id] = status;
+      state.qty[id] = { n, unit, low: 0 };
+      saveState();
+      closeModal();
+      showToast(t("toasts.addedCustom"));
+      renderApp();
+    }
+
+    /* --- TAB 2: COOK / RECIPES --- */
+    function renderCookTab(container) {
+      const scored = scoreRecipes();
+      const q = state.cookSearch.trim().toLowerCase();
+
+      const baseFilters = ["all", "ready", "nocook", "onepan", "quick", "protein", "fav"];
+      const proFilters = ["veg", "df", "gf"];
+
+      const filtered = scored.filter(r => {
+        const title = (state.lang === "es" ? r.es : r.en).toLowerCase();
+        if (q && !title.includes(q)) return false;
+
+        switch (state.cookFilter) {
+          case "ready": return r.matchPct === 100;
+          case "nocook": return r.equip === "nocook";
+          case "onepan": return r.equip === "onepan";
+          case "quick": return r.time <= 15;
+          case "protein": return r.pro >= 25;
+          case "fav": return state.favorites.includes(r.id);
+          case "veg": return r.tags.includes("veg");
+          case "df": return r.tags.includes("df");
+          case "gf": return r.tags.includes("gf");
+          default: return true;
+        }
+      });
+
+      container.innerHTML = `
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667A7C" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="cookSearchInput" placeholder="${t('cook.searchPlaceholder')}" value="${escapeHtml(state.cookSearch)}" oninput="onCookSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="chip-strip">
+          ${baseFilters.map(f => `
+            <button class="chip ${state.cookFilter === f ? 'active' : ''}" onclick="setCookFilter('${f}')">${t('cook.filters.' + f)}</button>
+          `).join("")}
+          ${proFilters.map(f => `
+            <button class="chip ${state.cookFilter === f ? 'active' : (state.proMode ? '' : 'pro-locked')}" onclick="setCookFilter('${f}', true)">
+              ${state.proMode ? '' : '🔒 '}${t('cook.filters.' + f)}
+            </button>
+          `).join("")}
+        </div>
+
+        ${filtered.length === 0 ? `<div class="empty-state">${t('cook.noRecipes')}</div>` : `
+          <div class="recipe-list">
+            ${filtered.map(r => {
+              const title = state.lang === "es" ? r.es : r.en;
+              const isFav = state.favorites.includes(r.id);
+              const badgeClass = r.matchPct === 100 ? "match-100" : (r.matchPct >= 60 ? "match-mid" : "match-low");
+              const badgeText = r.matchPct === 100 ? `✓ ${t('cook.ready')}` : `${r.matchPct}% ${t('cook.match')}`;
+              const missingNames = r.missingIds.map(id => {
+                const ing = getIngredientById(id);
+                return ing ? (state.lang === "es" ? ing.es : ing.en) : id;
+              });
+
+              return `
+                <article class="recipe-card" onclick="openRecipeModal('${r.id}')">
+                  <div class="recipe-banner" style="background: linear-gradient(135deg, ${r.palette[0]} 0%, ${r.palette[1]} 100%);">
+                    <!-- Organic pastel geometric accent -->
+                    <svg style="position:absolute; inset:0; width:100%; height:100%; opacity:0.35;" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <circle cx="340" cy="20" r="70" fill="#FCF9F5" />
+                      <path d="M0,90 Q120,40 240,95 T400,80 L400,120 L0,120 Z" fill="#FCF9F5" />
+                    </svg>
+                    <span class="match-badge ${badgeClass}">${badgeText}</span>
+                    ${r.rescuesSoon > 0 ? `<span class="rescue-badge"><span class="dot dot-soon"></span> ${t('cook.rescuesSoon')} (${r.rescuesSoon})</span>` : ''}
+                    <button class="fav-btn" onclick="toggleFavorite(event, '${r.id}')" aria-label="Favorite">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? '#D96B52' : 'none'}" stroke="${isFav ? '#D96B52' : '#2E3D3F'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <div class="recipe-banner-emoji">${r.emoji}</div>
+                  </div>
+                  <div class="recipe-body">
+                    <h3 class="recipe-title">${escapeHtml(title)}</h3>
+                    <div class="recipe-meta">
+                      <span class="meta-pill">⏱ ${r.time}m</span>
+                      <span class="meta-pill">${t('cook.equip.' + r.equip)}</span>
+                      <span class="meta-pill macro">${r.cal} kcal • ${r.pro}g P</span>
+                    </div>
+                    <div class="missing-line">
+                      ${missingNames.length === 0
+                        ? `<strong style="color:#43784A;">✓ ${t('cook.allOwned')}</strong>`
+                        : `<strong>${t('cook.missing')}:</strong> ${escapeHtml(missingNames.join(", "))}`}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function onCookSearch(val) {
+      state.cookSearch = val;
+      renderCookTab(document.getElementById("mainContent"));
+      const inp = document.getElementById("cookSearchInput");
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    function setCookFilter(f, requiresPro = false) {
+      if (requiresPro && !state.proMode) {
+        showToast(t("toasts.proNeeded"));
+        return;
+      }
+      state.cookFilter = f;
+      saveState();
+      renderCookTab(document.getElementById("mainContent"));
+    }
+
+    function toggleFavorite(event, id) {
+      event.stopPropagation();
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(id);
+      saveState();
+      renderCookTab(document.getElementById("mainContent"));
+    }
+
+    function openRecipeModal(recipeId) {
+      const scored = scoreRecipes().find(r => r.id === recipeId);
+      if (!scored) return;
+
+      const title = state.lang === "es" ? scored.es : scored.en;
+      const steps = scored.steps[state.lang];
+      const modal = document.getElementById("modalContent");
+
+      const ingHtml = scored.ingredients.map(id => {
+        const ing = getIngredientById(id);
+        const name = ing ? (state.lang === "es" ? ing.es : ing.en) : id;
+        const ownedStatus = state.pantry[id];
+        const swap = SUBSTITUTIONS_DB[id];
+
+        return `
+          <div class="check-row">
+            <div style="flex:1;">
+              <div style="display:flex; align-items:center; gap:7px; font-weight:700;">
+                <span>${ing ? ing.emoji : "🍽️"}</span>
+                <span>${escapeHtml(name)}</span>
+                ${ownedStatus === "soon" ? `<span class="status-pill-btn soon" style="margin:0;">${t('pantry.soon')}</span>` : ''}
+              </div>
+              ${ownedStatus ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px; ${isLow(id) ? 'color:#B57444; font-weight:700;' : ''}">${t('shelf.youHave')} ${fmtNum(getQty(id).n)} ${escapeHtml(unitLabel(getQty(id).unit))}${isLow(id) ? ' · ' + t('shelf.low') : ''}</div>` : ''}
+              ${!ownedStatus && swap ? (
+                state.proMode
+                  ? `<div class="swap-box">✨ ${t('cook.smartSwap')}: ${escapeHtml(swap[state.lang])}</div>`
+                  : `<div class="swap-box" style="opacity:0.78;">🔒 ${t('cook.swapLocked')}</div>`
+              ) : ''}
+            </div>
+            <span style="font-weight:800; color:${ownedStatus ? '#43784A' : '#B57444'};">
+              ${ownedStatus ? '✓' : '●'}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const macrosHtml = state.proMode ? `
+        <div class="card" style="margin:12px 0;">
+          <div class="card-header">
+            <strong style="font-size:0.86rem;">${t('cook.nutrition')}</strong>
+            <span class="meta-pill">${t('cook.estCost')}: $${scored.cost.toFixed(2)}</span>
+          </div>
+          <div class="macro-bar-row">
+            <div class="macro-bar-label"><span>Protein</span><span>${scored.pro}g</span></div>
+            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.pro * 2)}%; background:#6DB374;"></div></div>
+          </div>
+          <div class="macro-bar-row">
+            <div class="macro-bar-label"><span>Carbs</span><span>${scored.carbs}g</span></div>
+            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.carbs * 1.2)}%; background:#7FAAB1;"></div></div>
+          </div>
+          <div class="macro-bar-row" style="margin-bottom:0;">
+            <div class="macro-bar-label"><span>Fat</span><span>${scored.fat}g</span></div>
+            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.fat * 2.5)}%; background:#E09152;"></div></div>
+          </div>
+        </div>
+      ` : `
+        <div class="card" style="margin:12px 0; background: rgba(241, 213, 190, 0.25);">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
+            <span>${scored.cal} kcal • ${scored.pro}g P</span>
+            <span>${t('cook.estCost')}: $${scored.cost.toFixed(2)}</span>
+          </div>
+          <div style="font-size:0.74rem; color:#8A4F22; margin-top:6px;">🔒 ${t('cook.macrosLocked')}</div>
+        </div>
+      `;
+
+      modal.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0 0 6px; font-size:1.2rem; line-height:1.2;">${scored.emoji} ${escapeHtml(title)}</h2>
+            <div class="recipe-meta" style="margin:0;">
+              <span class="meta-pill">⏱ ${scored.time}m</span>
+              <span class="meta-pill">${t('cook.equip.' + scored.equip)}</span>
+              <span class="meta-pill" style="background:var(--accent-sage);">${scored.matchPct}% ${t('cook.match')}</span>
+            </div>
+          </div>
+          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()">✕</button>
+        </div>
+
+        <h4 style="margin:12px 0 8px; font-size:0.88rem;">${t('cook.ingredients')} (${scored.ownedCount}/${scored.totalCount})</h4>
+        ${ingHtml}
+
+        ${macrosHtml}
+
+        <h4 style="margin:12px 0 8px; font-size:0.88rem;">${t('cook.steps')}</h4>
+        <ol style="margin:0 0 18px; padding-left:18px; font-size:0.86rem; line-height:1.5; color:var(--text-primary);">
+          ${steps.map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join("")}
+        </ol>
+
+        <button class="btn btn-sage" style="width:100%; padding:13px; font-size:0.95rem;" onclick="logCookedRecipe('${scored.id}')">
+          ✓ ${t('cook.cookedBtn')}
+        </button>
+      `;
+      openModal();
+    }
+
+    function logCookedRecipe(recipeId) {
+      const scored = scoreRecipes().find(r => r.id === recipeId);
+      if (!scored) return;
+
+      // Estimated savings compared to eating out ($9.50 baseline - home cost)
+      const saved = Math.max(2.5, Number((9.50 - scored.cost).toFixed(2)));
+      state.stats.savedDollars = Number((state.stats.savedDollars + saved).toFixed(2));
+      state.stats.mealsCooked += 1;
+      state.stats.rescuedItems += scored.rescuesSoon;
+
+      // Mark rescued "Use Soon" ingredients back to fresh/used
+      scored.ingredients.forEach(id => {
+        if (state.pantry[id] === "soon") {
+          state.pantry[id] = "fresh";
+        }
+      });
+
+      state.activity.unshift({
+        type: "cook",
+        labelEn: scored.en,
+        labelEs: scored.es,
+        amount: `+$${saved.toFixed(2)}`,
+        date: state.lang === "es" ? "Hoy" : "Today"
+      });
+      if (state.activity.length > 15) state.activity.pop();
+
+      saveState();
+      closeModal();
+      showToast(t("toasts.cooked"));
+      renderApp();
+    }
+
+    /* --- TAB 3: IMPACT & MEAL-PREP BUNDLER --- */
+    function renderRingSvg(pct, color) {
+      const r = 32;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (Math.min(100, Math.max(6, pct)) / 100) * circ;
+      return `
+        <svg width="78" height="78" viewBox="0 0 78 78">
+          <circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(46,61,63,0.08)" stroke-width="7"/>
+          <circle cx="39" cy="39" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+            stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
+            transform="rotate(-90 39 39)"/>
+        </svg>
+      `;
+    }
+
+    function renderImpactTab(container) {
+      const s = state.stats;
+      const bundle = computeBestMealPrepBundle();
+
+      let bundleHtml = "";
+      if (state.proMode && bundle) {
+        const sharedNames = bundle.sharedIds.map(id => {
+          const ing = getIngredientById(id);
+          return ing ? `${ing.emoji} ${state.lang === "es" ? ing.es : ing.en}` : id;
+        });
+
+        bundleHtml = `
+          <div style="margin-top:10px;">
+            ${bundle.recipes.map(r => `
+              <div class="bundle-item" onclick="openRecipeModal('${r.id}')">
+                <span style="font-weight:700; font-size:0.84rem;">${r.emoji} ${escapeHtml(state.lang === "es" ? r.es : r.en)}</span>
+                <span class="meta-pill" style="background:var(--accent-sage);">${r.matchPct}%</span>
+              </div>
+            `).join("")}
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+              <strong>${t('impact.sharedIngs')} (${sharedNames.length}):</strong> ${escapeHtml(sharedNames.join(" • "))}
+            </div>
+            <div style="font-size:0.78rem; font-weight:800; margin-top:6px; color:#2D5A34;">
+              ${t('impact.estBundleCost')}: $${bundle.totalCost.toFixed(2)}
+            </div>
+          </div>
+        `;
+      } else {
+        bundleHtml = `
+          <div style="margin-top:10px; padding:12px; border-radius:14px; background:rgba(241,213,190,0.3); text-align:center;">
+            <p style="margin:0 0 10px; font-size:0.78rem; color:#7C441B; font-weight:600;">🔒 ${t('impact.bundlerSub')}</p>
+            <button class="btn btn-peach" onclick="enableProQuick()">${t('impact.proUnlockBtn')}</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="impact-grid">
+          <div class="stat-card">
+            <div class="ring-wrap">
+              ${renderRingSvg(Math.min(100, s.savedDollars * 2), "#6DB374")}
+              <div class="ring-value">$${s.savedDollars.toFixed(0)}</div>
+            </div>
+            <div class="stat-label">${t('impact.saved')}</div>
+          </div>
+          <div class="stat-card">
+            <div class="ring-wrap">
+              ${renderRingSvg(Math.min(100, s.rescuedItems * 12), "#E09152")}
+              <div class="ring-value">${s.rescuedItems}</div>
+            </div>
+            <div class="stat-label">${t('impact.rescued')}</div>
+          </div>
+          <div class="stat-card">
+            <div class="ring-wrap">
+              ${renderRingSvg(Math.min(100, s.mealsCooked * 10), "#7FAAB1")}
+              <div class="ring-value">${s.mealsCooked}</div>
+            </div>
+            <div class="stat-label">${t('impact.cooked')}</div>
+          </div>
+          <div class="stat-card">
+            <div class="ring-wrap">
+              ${renderRingSvg(Math.min(100, s.wasteDollars * 5), "#C98574")}
+              <div class="ring-value">$${s.wasteDollars.toFixed(0)}</div>
+            </div>
+            <div class="stat-label">${t('impact.waste')}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong style="font-size:0.94rem;">📦 ${t('impact.bundlerTitle')}</strong>
+            <span class="pro-tag">PRO</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">${t('impact.bundlerSub')}</div>
+          ${bundleHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong style="font-size:0.94rem;">📝 ${t('impact.wasteFormTitle')}</strong>
+          </div>
+          <form onsubmit="submitWasteForm(event)">
+            <div class="form-group">
+              <label class="form-label">${t('impact.wasteItem')}</label>
+              <input class="form-input" id="wasteItemInput" required placeholder="e.g. Spinach / Bread" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${t('impact.wasteCost')}</label>
+                <input class="form-input" id="wasteCostInput" type="number" step="0.25" min="0.25" value="2.50" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${t('impact.wasteReason')}</label>
+                <select class="form-select" id="wasteReasonInput">
+                  <option value="expired">${t('impact.reasons.expired')}</option>
+                  <option value="spoiled">${t('impact.reasons.spoiled')}</option>
+                  <option value="leftovers">${t('impact.reasons.leftovers')}</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-surface" style="width:100%;">${t('impact.logWasteBtn')}</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong style="font-size:0.94rem;">🕒 ${t('impact.activityTitle')}</strong>
+          </div>
+          ${state.activity.length === 0 ? `<div class="section-hint">${t('impact.noActivity')}</div>` : `
+            ${state.activity.slice(0, 8).map(a => `
+              <div class="activity-item">
+                <div>
+                  <div style="font-weight:700;">${escapeHtml(state.lang === "es" ? a.labelEs : a.labelEn)}</div>
+                  <div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(a.date)}</div>
+                </div>
+                <span style="font-weight:800; color:${a.type === 'cook' ? '#43784A' : '#B55B44'};">${escapeHtml(a.amount)}</span>
+              </div>
+            `).join("")}
+          `}
+        </div>
+      `;
+    }
+
+    function submitWasteForm(e) {
+      e.preventDefault();
+      const item = document.getElementById("wasteItemInput").value.trim();
+      const cost = parseFloat(document.getElementById("wasteCostInput").value) || 0;
+      if (!item || cost <= 0) return;
+
+      state.stats.wasteDollars = Number((state.stats.wasteDollars + cost).toFixed(2));
+      state.activity.unshift({
+        type: "waste",
+        labelEn: `Waste: ${item}`,
+        labelEs: `Desperdicio: ${item}`,
+        amount: `-$${cost.toFixed(2)}`,
+        date: state.lang === "es" ? "Hoy" : "Today"
+      });
+      saveState();
+      showToast(t("toasts.wasteLogged"));
+      renderImpactTab(document.getElementById("mainContent"));
+    }
+
+    function enableProQuick() {
+      state.proMode = true;
+      saveState();
+      showToast(t("toasts.proOn"));
+      renderApp();
+    }
+
+    /* --- TAB 4: PRO / PLAN --- */
+    function renderPlanTab(container) {
+      const freeList = t("plan.freeFeatures");
+      const proList = t("plan.proFeatures");
+      const bizList = t("plan.bizPoints");
+
+      container.innerHTML = `
+        ${renderInstallCard()}
+        <div class="switch-card">
+          <div>
+            <div style="font-weight:800; font-size:0.98rem; display:flex; align-items:center; gap:6px;">
+              ✨ ${t('plan.demoTitle')}
+              <span class="pro-tag">${state.proMode ? 'ON' : 'OFF'}</span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-primary); opacity:0.82; margin-top:3px;">
+              ${t('plan.demoSub')}
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" ${state.proMode ? 'checked' : ''} onchange="toggleProMode(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="tier-grid">
+          <div class="tier-card">
+            <div style="font-weight:800; font-size:0.9rem;">${t('plan.freeTitle')}</div>
+            <div class="tier-price">${t('plan.freePrice')}</div>
+            <ul class="tier-list">
+              ${freeList.map(item => `<li><span>✓</span><span>${escapeHtml(item)}</span></li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="tier-card premium">
+            <div style="font-weight:800; font-size:0.9rem; display:flex; align-items:center; justify-content:space-between;">
+              ${t('plan.proTitle')}
+              <span class="pro-tag">PRO</span>
+            </div>
+            <div class="tier-price">${t('plan.proPrice')}</div>
+            <ul class="tier-list">
+              ${proList.map(item => `<li><span style="color:#5B8C61;">★</span><span>${escapeHtml(item)}</span></li>`).join("")}
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong style="font-size:0.94rem;">💡 ${t('plan.bizTitle')}</strong>
+          </div>
+          <ul class="tier-list" style="font-size:0.78rem;">
+            ${bizList.map(p => `<li style="margin-bottom:8px;"><span>•</span><span>${escapeHtml(p)}</span></li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <strong style="font-size:0.94rem;">🛠️ ${t('plan.utilitiesTitle')}</strong>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="exportPantryJson()">📋 ${t('plan.exportBtn')}</button>
+            <button class="btn btn-surface" style="flex:1;" onclick="openResetConfirmModal()">↺ ${t('plan.resetBtn')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleProMode(enabled) {
+      state.proMode = enabled;
+      if (!enabled && ["veg", "df", "gf"].includes(state.cookFilter)) {
+        state.cookFilter = "all";
+      }
+      saveState();
+      showToast(enabled ? t("toasts.proOn") : t("toasts.proOff"));
+      renderPlanTab(document.getElementById("mainContent"));
+    }
+
+    function exportPantryJson() {
+      const payload = JSON.stringify({
+        app: "Savora Offline",
+        exportedAt: new Date().toISOString(),
+        pantry: state.pantry,
+        quantities: state.qty,
+        customIngredients: state.customIngredients,
+        favorites: state.favorites,
+        stats: state.stats
+      }, null, 2);
+
+      // Use document.execCommand('copy') for reliable offline/iframe clipboard support
+      const ta = document.createElement("textarea");
+      ta.value = payload;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(t("toasts.exported"));
+      } catch (e) {
+        showToast("JSON ready in console");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openResetConfirmModal() {
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 8px;">${t('plan.confirmResetTitle')}</h3>
+        <p style="margin:0 0 16px; font-size:0.85rem; color:var(--text-muted);">${t('plan.confirmResetDesc')}</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-surface" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
+          <button class="btn btn-peach" style="flex:1;" onclick="confirmResetData()">${t('plan.confirmYes')}</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    function confirmResetData() {
+      const lang = state.lang;
+      state = getDefaultState();
+      state.lang = lang;
+      saveState();
+      closeModal();
+      showToast(t("toasts.resetDone"));
+      renderApp();
+    }
+
+    /* --- MODAL & HELPERS --- */
+    function openModal() {
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+
+    /* =========================================================================
+       8. SHELF TRACKER: AMOUNTS, UNITS, LOW-STOCK, REMOVE WITH UNDO
+       ========================================================================= */
+    function getUnit(id) {
+      const q = state.qty[id];
+      if (q && q.unit) return q.unit;
+      const ing = getIngredientById(id);
+      return (ing && ing.unit) || DEFAULT_UNITS[id] || "pcs";
+    }
+
+    function getQty(id) {
+      const q = state.qty[id] || {};
+      return {
+        n: typeof q.n === "number" ? q.n : 1,
+        unit: getUnit(id),
+        low: typeof q.low === "number" ? q.low : 0
+      };
+    }
+
+    function unitLabel(u) {
+      return (UNIT_LABELS[state.lang] && UNIT_LABELS[state.lang][u]) || u;
+    }
+
+    function fmtNum(n) {
+      return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+    }
+
+    function stepFor(unit) {
+      if (unit === "lb" || unit === "kg") return 0.5;
+      if (unit === "g") return 50;
+      return 1;
+    }
+
+    function isLow(id) {
+      const q = getQty(id);
+      return q.low > 0 && q.n <= q.low;
+    }
+
+    function ingName(id) {
+      const ing = getIngredientById(id);
+      if (!ing) return id;
+      return state.lang === "es" ? ing.es : ing.en;
+    }
+
+    // Re-render everything that shows stock, without resetting the current tab
+    function refreshStockViews() {
+      saveState();
+      updateHeaderAndNav();
+      renderShelf();
+      const main = document.getElementById("mainContent");
+      const keepScroll = main.scrollTop;
+      if (state.tab === "pantry") renderPantryTab(main);
+      else if (state.tab === "cook") renderCookTab(main);
+      else if (state.tab === "impact") renderImpactTab(main);
+      main.scrollTop = keepScroll;
+    }
+
+    function setQty(id, n) {
+      n = Math.round(Number(n) * 100) / 100;
+      if (!isFinite(n)) return;
+      if (n <= 0) {
+        removeItem(id);
+        return;
+      }
+      const q = getQty(id);
+      state.qty[id] = { n, unit: q.unit, low: q.low };
+      refreshStockViews();
+    }
+
+    function stepQty(event, id, dir) {
+      if (event) event.stopPropagation();
+      const q = getQty(id);
+      setQty(id, q.n + dir * stepFor(q.unit));
+    }
+
+    function removeItem(id, event) {
+      if (event) event.stopPropagation();
+      if (!state.pantry[id]) return;
+      const snapshot = { status: state.pantry[id], qty: state.qty[id] };
+      delete state.pantry[id];
+      delete state.qty[id];
+      refreshStockViews();
+      showToast(`${ingName(id)} ${t("shelf.removed")}`, t("shelf.undo"), () => {
+        state.pantry[id] = snapshot.status;
+        if (snapshot.qty) state.qty[id] = snapshot.qty;
+        refreshStockViews();
+      });
+    }
+
+    function toggleShelfCollapsed() {
+      state.shelfCollapsed = !state.shelfCollapsed;
+      saveState();
+      renderShelf();
+    }
+
+    function setShelfSort(mode) {
+      state.shelfSort = mode;
+      saveState();
+      renderShelf();
+    }
+
+    function getShelfItems() {
+      const rank = { soon: 0, fresh: 1, shelf: 2 };
+      const items = Object.keys(state.pantry)
+        .filter(id => getIngredientById(id))
+        .map(id => ({ id, ing: getIngredientById(id), status: state.pantry[id], q: getQty(id), low: isLow(id), name: ingName(id) }));
+
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      if (state.shelfSort === "name") items.sort(byName);
+      else if (state.shelfSort === "low") items.sort((a, b) => (b.low - a.low) || (a.q.n - b.q.n) || byName(a, b));
+      else items.sort((a, b) => (b.low - a.low) || ((rank[a.status] ?? 3) - (rank[b.status] ?? 3)) || byName(a, b));
+      return items;
+    }
+
+    function renderShelf() {
+      const el = document.getElementById("shelfBar");
+      if (!el) return;
+      const items = getShelfItems();
+      const lowCount = items.filter(i => i.low).length;
+      el.classList.toggle("collapsed", Boolean(state.shelfCollapsed));
+
+      const sortBtns = ["soon", "name", "low"].map(m => {
+        const label = m === "soon" ? t("shelf.sortSoon") : (m === "name" ? t("shelf.sortName") : t("shelf.sortLow"));
+        return `<button class="${state.shelfSort === m ? "active" : ""}" onclick="setShelfSort('${m}')">${label}</button>`;
+      }).join("");
+
+      const chips = items.map(i => `
+        <div class="shelf-chip ${i.low ? "low" : ""}" data-status="${i.status}" role="button" tabindex="0"
+             onclick="openQtyEditor('${i.id}')" onkeydown="if(event.key==='Enter')openQtyEditor('${i.id}')">
+          <span>${i.ing.emoji}</span>
+          <span>${escapeHtml(i.name)}</span>
+          <span class="qty-tag">${fmtNum(i.q.n)} ${escapeHtml(unitLabel(i.q.unit))}</span>
+          <button class="chip-x" aria-label="${t("shelf.remove")}: ${escapeHtml(i.name)}" onclick="removeItem('${i.id}', event)">✕</button>
+        </div>
+      `).join("");
+
+      const rows = items.map(i => `
+        <div class="shelf-row ${i.low ? "low" : ""}" data-status="${i.status}">
+          <div class="shelf-row-emoji" onclick="openQtyEditor('${i.id}')">${i.ing.emoji}</div>
+          <div class="shelf-row-name" onclick="openQtyEditor('${i.id}')">
+            ${escapeHtml(i.name)}
+            <small>${escapeHtml(unitLabel(i.q.unit))} · ${t("pantry." + i.status)}${i.low ? " · " + t("shelf.low") : ""}</small>
+          </div>
+          <div class="stepper">
+            <button aria-label="-" onclick="stepQty(event, '${i.id}', -1)">−</button>
+            <span>${fmtNum(i.q.n)}</span>
+            <button aria-label="+" onclick="stepQty(event, '${i.id}', 1)">+</button>
+          </div>
+          <button class="chip-x" aria-label="${t("shelf.remove")}: ${escapeHtml(i.name)}" onclick="removeItem('${i.id}', event)">✕</button>
+        </div>
+      `).join("");
+
+      el.innerHTML = `
+        <div class="shelf-head">
+          <button class="shelf-title-btn" onclick="if (window.innerWidth < 1080) toggleShelfCollapsed()" aria-expanded="${!state.shelfCollapsed}">
+            <svg class="shelf-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            🧺 ${t("shelf.title")}
+            <span class="shelf-count">${items.length}<span class="hide-xs"> ${t("shelf.items")}</span></span>
+            ${lowCount ? `<span class="shelf-low">${lowCount}<span class="hide-xs"> ${t("shelf.low")}</span><span class="show-xs">!</span></span>` : ""}
+          </button>
+          <div class="shelf-sort">${sortBtns}</div>
+        </div>
+        ${items.length === 0
+          ? `<div class="shelf-empty">${t("shelf.empty")}</div>`
+          : `<div class="shelf-strip">${chips}</div><div class="shelf-list">${rows}</div>`}
+      `;
+    }
+
+    /* --- Item editor sheet: amount, unit, freshness, low-stock warning --- */
+    function openQtyEditor(id, event) {
+      if (event) event.stopPropagation();
+      const ing = getIngredientById(id);
+      if (!ing || !state.pantry[id]) return;
+      const q = getQty(id);
+      const status = state.pantry[id];
+      const modal = document.getElementById("modalContent");
+      const units = UNIT_KEYS.includes(q.unit) ? UNIT_KEYS : [q.unit, ...UNIT_KEYS];
+
+      modal.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.5rem;">${ing.emoji}</span> ${escapeHtml(ingName(id))}
+          </h3>
+          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("shelf.done")}">✕</button>
+        </div>
+
+        <label class="form-label" style="margin-top:14px; text-align:center;">${t("shelf.amount")}</label>
+        <div class="qty-editor">
+          <button aria-label="-" onclick="edStep('${id}', -1)">−</button>
+          <input id="edQty" type="number" inputmode="decimal" min="0" step="any" value="${fmtNum(q.n)}" onchange="edSetN('${id}', this.value)" />
+          <button aria-label="+" onclick="edStep('${id}', 1)">+</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">${t("shelf.unit")}</label>
+            <select class="form-select" onchange="edUnit('${id}', this.value)">
+              ${units.map(u => `<option value="${u}" ${u === q.unit ? "selected" : ""}>${escapeHtml(unitLabel(u))}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${t("shelf.lowAt")} (0 = ${state.lang === 'es' ? 'apagado' : 'off'})</label>
+            <input class="form-input" type="number" inputmode="decimal" min="0" step="any" value="${fmtNum(q.low)}" onchange="edLow('${id}', this.value)" />
+          </div>
+        </div>
+
+        <label class="form-label">${t("shelf.freshness")}</label>
+        <div class="seg">
+          ${["fresh", "soon", "shelf"].map(s => {
+            const dot = s === "soon" ? "dot-soon" : (s === "shelf" ? "dot-shelf" : "dot-fresh");
+            return `<button data-v="${s}" class="${status === s ? "active" : ""}" onclick="edStatus('${id}', '${s}')"><span class="dot ${dot}"></span>${t("pantry." + s)}</button>`;
+          }).join("")}
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-peach" style="flex:1;" onclick="closeModal(); removeItem('${id}')">${t("shelf.remove")}</button>
+          <button class="btn btn-sage" style="flex:1;" onclick="closeModal()">${t("shelf.done")}</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    function edStep(id, dir) {
+      const q = getQty(id);
+      const next = q.n + dir * stepFor(q.unit);
+      if (next <= 0) { closeModal(); removeItem(id); return; }
+      setQty(id, next);
+      openQtyEditor(id);
+    }
+
+    function edSetN(id, val) {
+      const n = parseFloat(val);
+      if (!isFinite(n)) { openQtyEditor(id); return; }
+      if (n <= 0) { closeModal(); removeItem(id); return; }
+      setQty(id, n);
+      openQtyEditor(id);
+    }
+
+    function edUnit(id, unit) {
+      const q = getQty(id);
+      state.qty[id] = { n: q.n, unit, low: q.low };
+      refreshStockViews();
+    }
+
+    function edLow(id, val) {
+      const low = Math.max(0, parseFloat(val) || 0);
+      const q = getQty(id);
+      state.qty[id] = { n: q.n, unit: q.unit, low };
+      refreshStockViews();
+      openQtyEditor(id);
+    }
+
+    function edStatus(id, status) {
+      state.pantry[id] = status;
+      refreshStockViews();
+      openQtyEditor(id);
+    }
+
+    /* =========================================================================
+       9. INSTALLABLE APP (PWA): SERVICE WORKER + INSTALL FLOW
+       ========================================================================= */
+    let deferredInstallPrompt = null;
+
+    function isStandalone() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function isAppleTouchDevice() {
+      const ua = navigator.userAgent || "";
+      return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function renderInstallCard() {
+      if (isStandalone()) {
+        return `<div class="card" style="display:flex; align-items:center; gap:10px;"><span style="font-size:1.3rem;">📲</span><strong style="font-size:0.86rem;">${t("install.installed")}</strong></div>`;
+      }
+      return `
+        <div class="card" style="background: linear-gradient(135deg, rgba(199,222,201,0.55), rgba(166,201,206,0.45));">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-weight:800; font-size:0.98rem;">📲 ${t("install.cardTitle")}</div>
+              <div style="font-size:0.76rem; opacity:0.85; margin-top:3px;">${t("install.cardSub")}</div>
+            </div>
+            <button class="btn btn-primary" style="flex-shrink:0;" onclick="installApp()">${t("install.btn")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        if (state.tab === "plan") renderApp();
+        return;
+      }
+      openInstallHelp();
+    }
+
+    function openInstallHelp() {
+      const shareIcon = `<svg class="ios-share-glyph" viewBox="0 0 24 24" fill="none" stroke="#2E7CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><polyline points="8 7 12 3 16 7"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+      const ios = `
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">🍏 ${t("install.iosTitle")}</h3>
+        <ol class="install-steps">
+          <li>${t("install.iosStep1")}</li>
+          <li>${t("install.iosStep2")} ${shareIcon}</li>
+          <li>${t("install.iosStep3")}</li>
+          <li>${t("install.iosStep4")}</li>
+        </ol>`;
+      const desktop = `
+        <h3 style="margin:0 0 10px; font-size:1.05rem;">💻 ${t("install.desktopTitle")}</h3>
+        <ol class="install-steps">
+          <li>${t("install.desktopStep1")}</li>
+          <li>${t("install.desktopStep2")}</li>
+          <li>${t("install.desktopStep3")}</li>
+        </ol>`;
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <div class="sheet-handle"></div>
+        ${isAppleTouchDevice() ? ios + desktop : desktop + ios}
+        <button class="btn btn-sage" style="width:100%; padding:12px;" onclick="closeModal()">${t("install.gotIt")}</button>
+      `;
+      openModal();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (state.tab === "plan") renderApp();
+    });
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Initialize App on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
