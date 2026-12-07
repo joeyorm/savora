@@ -51,20 +51,18 @@ gh workflow run agent-testers.yml -f web_personas=all -f web_url=https://<user>.
 
 The `android_personas=none` / `ios_personas=none` flags are meant to skip the native-app testers; confirm in that repo's docs that `none` is accepted for them before running. Reports come back as screenshots and bug write-ups per persona; see that repo's README for `scripts/collect.sh` and the dashboard. Each tester costs roughly $0.15 to $0.55 in model usage.
 
-## Receiving feedback (owner setup, about 5 minutes)
+## Receiving feedback
 
-Users send anonymous feedback from the speech-bubble button in the header, the "Send Feedback" card in the Pro tab, and a thumbs up/down prompt after they mark a recipe as cooked. Until an inbox is connected, entries are saved on each device and sent automatically once it is.
+Users submit anonymous feedback inside the app (speech-bubble button in the header, the card in the Pro tab, and a thumbs up/down prompt after a recipe is marked cooked). The app posts the answers straight to the owner's Google Form in the background; users never see the form. Responses appear in the form's Responses tab and its linked Google Sheet.
 
-To collect everything in a Google Sheet:
+The form's question IDs live in `FEEDBACK_CONFIG` in `index.html`. Rules for editing the form:
 
-1. Go to forms.google.com and create a blank form named "Savora Feedback".
-2. Add 4 questions, all **Short answer** except Message, which is **Paragraph**: `Type`, `Rating`, `Message`, `Details`. Leave none of them required.
-3. In Settings, make sure "Collect email addresses" is off and "Restrict to users in your organization" is off, so anyone can submit without signing in.
-4. Click **Send**, choose the link tab, copy the link, and share it with whoever maintains the app.
-5. The maintainer reads the form's hidden field IDs from that link and fills in `FEEDBACK_CONFIG` in `index.html`.
-6. In the form's **Responses** tab, click "Link to Sheets" to get a spreadsheet with one row per piece of feedback.
+- Don't delete or retype existing questions: each has a hidden ID the app sends to.
+- Multiple-choice and checkbox option text must match `FEEDBACK_FREQUENCY` / `FEEDBACK_FEATURES` in `index.html` exactly, or Google silently drops the whole response.
+- New questions can be added at the end; the app ignores them until their ID is added to the config.
+- To store comments in their own column, add a Paragraph question named "Message", then put its entry ID in `fields.message`. Until then, comments are appended to the Type column ("idea: comment text").
 
-What each column holds: **Type** (bug, idea, recipe, other or general), **Rating** (1 to 5, from the faces, or 5 / 2 for a recipe thumbs up / down), **Message** (quick-pick tags in brackets plus any typed text), **Details** (app version, random entry ID, time and, if the user left the box ticked, device type, screen size, language and item counts). No names, emails or pantry contents are sent.
+Feedback written offline is saved on the device and submitted automatically when the connection returns.
 
 ## Data
 
