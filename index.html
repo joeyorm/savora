@@ -1694,6 +1694,26 @@
       border-radius: 50%; animation: scanspin 0.9s linear infinite;
     }
     @keyframes scanspin { to { transform: rotate(360deg); } }
+    .scan-progress {
+      height: 12px; margin: 16px auto 8px; max-width: 340px;
+      border-radius: var(--radius-pill); background: rgba(91, 140, 97, 0.16); overflow: hidden;
+    }
+    .scan-progress-fill {
+      height: 100%; width: 0; border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-sage-deep), #7FB087);
+      transition: width 0.25s linear;
+    }
+    .scan-progress-fill.slow {
+      background: repeating-linear-gradient(45deg, var(--accent-sage-deep) 0 10px, #7FB087 10px 20px);
+      background-size: 28px 28px;
+      animation: scanslow 1s linear infinite;
+    }
+    @keyframes scanslow { to { background-position: 28px 0; } }
+    .scan-progress-meta {
+      display: flex; justify-content: space-between; max-width: 340px; margin: 0 auto 14px;
+      font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+    }
+    .scan-progress-meta strong { color: var(--accent-sage-deep); font-variant-numeric: tabular-nums; }
     .scan-found-title { margin: 0 0 4px; font-size: 1.02rem; }
     .scan-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 46vh; overflow-y: auto; }
     .scan-row {
@@ -2988,6 +3008,8 @@
         shelfSort: "soon",
         feedbackQueue: [],
         scanLog: [], // timestamps of photo scans, for the weekly limit
+        scanTimes: [], // this device's last scan durations (ms), for the progress bar
+        scanAvgMs: 0, // average scan time reported by the script
         deviceId: "", // random, anonymous; only used by the scanner's per-device limit
         customIngredients: [],
         favorites: [],
@@ -4338,7 +4360,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "2.5.2";
+    const APP_VERSION = "2.6.1";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -4758,6 +4780,8 @@
       url: "https://script.google.com/macros/s/AKfycby827N0A-eZTBz9VRlg6HevsahkGIvqz75noOnGwEw6ULfWCyqQ-sShtXZ2cLSROgt7nw/exec", // Apps Script web app URL (…/exec). Empty = scanner shows "not set up yet".
       freePerWeek: 3,
       proPerWeek: 10,
+      timeoutMs: 75000, // give up and show "busy" after this long
+      defaultEstimateMs: 15000, // first-ever scan, before any real timings exist
       maxSide: 1024 // photos are shrunk to this many pixels on the long side before sending
     };
     const WEEK_MS = 7 * 24 * 3600 * 1000;
@@ -4776,6 +4800,11 @@
         goPro: "See Pro",
         working: "Looking at your photo…",
         workingSub: "This can take up to 30 seconds. Keep the app open.",
+        stages: { shrink: "Preparing photo", send: "Sending to the scanner", read: "Reading your food", match: "Matching to Savora items", busy: "The AI is busy, still working", done: "Done" },
+        etaAbout: "Usually takes about {s} seconds",
+        etaLeft: "About {s} seconds left",
+        etaLong: "Taking longer than usual ({s}s so far). Google's AI is busy; it will finish or stop on its own.",
+        errSlow: "Google's AI is too busy right now and didn't answer in time. This didn't use up a scan. Try again in a few minutes.",
         foundTitle: "Found {n} items",
         foundSub: "Untick anything that's wrong, then add the rest.",
         already: "already on shelf",
@@ -4808,6 +4837,11 @@
         goPro: "Ver Pro",
         working: "Mirando tu foto…",
         workingSub: "Puede tardar hasta 30 segundos. Mantén la app abierta.",
+        stages: { shrink: "Preparando la foto", send: "Enviando al escáner", read: "Leyendo tus alimentos", match: "Buscando en Savora", busy: "La IA está ocupada, sigue trabajando", done: "Listo" },
+        etaAbout: "Suele tardar unos {s} segundos",
+        etaLeft: "Quedan unos {s} segundos",
+        etaLong: "Está tardando más de lo normal ({s} s hasta ahora). La IA de Google está ocupada; terminará o se detendrá sola.",
+        errSlow: "La IA de Google está muy ocupada y no respondió a tiempo. No se gastó ningún escaneo. Inténtalo en unos minutos.",
         foundTitle: "Encontré {n} alimentos",
         foundSub: "Desmarca lo que esté mal y añade el resto.",
         already: "ya en la despensa",
@@ -4944,40 +4978,149 @@
 
       scanSheet(`
         <div class="scan-state">
-          <div class="scan-spinner" aria-hidden="true"></div>
           <h4>${t("scan.working")}</h4>
-          <p>${t("scan.workingSub")}</p>
+          <div class="scan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scanProgress">
+            <div class="scan-progress-fill" id="scanProgressFill"></div>
+          </div>
+          <div class="scan-progress-meta">
+            <span id="scanProgressStage">${t("scan.stages.shrink")}</span>
+            <strong id="scanProgressPct">0%</strong>
+          </div>
+          <p id="scanProgressEta">${t("scan.workingSub")}</p>
         </div>
       `);
+      scanProgressStart();
+      refreshScanEstimate(); // asks the script how long scans have been taking for everyone lately
 
       let image;
-      try { image = await shrinkPhoto(file); } catch (e) { return scanError("scan.errImage"); }
+      try { image = await shrinkPhoto(file); } catch (e) { scanProgressStop(); return scanError("scan.errImage"); }
+      scanProgress.shrunk = true;
+      scanProgress.sentAt = Date.now();
 
       const catalog = getAllIngredients().map(i => ({ id: i.id, name: i.en || i.es }));
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeout = setTimeout(() => ctrl && ctrl.abort(), SCANNER_CONFIG.timeoutMs);
       let data;
       try {
         const res = await fetch(SCANNER_CONFIG.url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" }, // keeps it a "simple" request so Apps Script accepts it
-          body: JSON.stringify({ image, mime: "image/jpeg", catalog, device: scannerDeviceId(), lang: state.lang })
+          body: JSON.stringify({ image, mime: "image/jpeg", catalog, device: scannerDeviceId(), lang: state.lang }),
+          signal: ctrl ? ctrl.signal : undefined
         });
         data = await res.json();
       } catch (e) {
+        clearTimeout(timeout);
+        scanProgressStop();
+        if (e && e.name === "AbortError") return scanError("scan.errSlow");
         return scanError(navigator.onLine ? "scan.errGeneric" : "scan.errOffline");
       }
+      clearTimeout(timeout);
+      if (data && data.avgMs) saveScanEstimate(data.avgMs);
 
       if (!data || !data.ok) {
+        scanProgressStop();
         const map = { busy: "scan.errBusy", weekly_limit: "scan.errWeekly", not_configured: "scan.errSetup" };
         return scanError(map[data && data.error] || "scan.errGeneric");
       }
 
       state.scanLog = recentScans().concat(Date.now());
+      saveScanEstimate(null, Date.now() - scanProgress.sentAt); // this device's own measured time
       saveState();
 
       scanFound = (data.items || [])
         .filter((id, i, arr) => arr.indexOf(id) === i && getIngredientById(id))
         .map(id => ({ id, have: Boolean(state.pantry[id]), on: !state.pantry[id] }));
+      await scanProgressFinish();
       renderScanResults();
+    }
+
+    /* Progress bar driven by real timings.
+       The script measures how long Gemini actually takes and reports a running average;
+       this device also remembers its own last scans. The bar fills against that expected time,
+       shows the seconds left, and if a scan runs past it, says so and counts the seconds
+       instead of freezing at a fake percentage. */
+    const scanProgress = { timer: null, start: 0, sentAt: 0, shrunk: false, pct: 0 };
+
+    function scanEstimateMs() {
+      const mine = (state.scanTimes || []).slice(-5);
+      const own = mine.length ? mine.reduce((a, b) => a + b, 0) / mine.length : 0;
+      const server = state.scanAvgMs || 0;
+      const est = own && server ? (own + server) / 2 : (own || server || SCANNER_CONFIG.defaultEstimateMs);
+      return Math.min(Math.max(est, 4000), 60000);
+    }
+
+    function saveScanEstimate(serverAvg, ownMs) {
+      if (serverAvg) state.scanAvgMs = Math.round(serverAvg);
+      if (ownMs) state.scanTimes = (state.scanTimes || []).concat(Math.round(ownMs)).slice(-5);
+    }
+
+    async function refreshScanEstimate() {
+      try {
+        const r = await fetch(SCANNER_CONFIG.url + "?stats=1");
+        const d = await r.json();
+        if (d && d.avgMs) { saveScanEstimate(d.avgMs); saveState(); }
+      } catch (e) { /* keep the stored estimate */ }
+    }
+
+    function scanProgressPaint() {
+      const fill = document.getElementById("scanProgressFill");
+      if (!fill) return;
+      const now = Date.now();
+      let pct, stage, eta;
+      if (!scanProgress.shrunk) {
+        pct = Math.min(9, (now - scanProgress.start) / 150);
+        stage = "shrink";
+        eta = tf("scan.etaAbout", { s: Math.ceil(scanEstimateMs() / 1000) });
+      } else {
+        const est = scanEstimateMs();
+        const waited = now - scanProgress.sentAt;
+        if (waited <= est) {
+          pct = 10 + 82 * (waited / est); // straight line: the bar moves at the real expected speed
+          const left = Math.max(1, Math.ceil((est - waited) / 1000));
+          eta = tf("scan.etaLeft", { s: left });
+          stage = pct < 20 ? "send" : pct < 70 ? "read" : "match";
+        } else {
+          // Past the usual time: creep toward 99 and be honest about it.
+          const over = waited - est;
+          pct = 92 + 7 * (1 - Math.exp(-over / 20000));
+          eta = tf("scan.etaLong", { s: Math.round(waited / 1000) });
+          stage = "busy";
+        }
+      }
+      scanProgress.pct = Math.max(scanProgress.pct, pct);
+      const shown = Math.floor(scanProgress.pct);
+      fill.style.width = shown + "%";
+      fill.classList.toggle("slow", stage === "busy");
+      document.getElementById("scanProgressPct").textContent = shown + "%";
+      document.getElementById("scanProgress").setAttribute("aria-valuenow", shown);
+      document.getElementById("scanProgressStage").textContent = t("scan.stages." + stage);
+      document.getElementById("scanProgressEta").textContent = eta;
+    }
+
+    function scanProgressStart() {
+      scanProgressStop();
+      Object.assign(scanProgress, { start: Date.now(), sentAt: 0, shrunk: false, pct: 0 });
+      scanProgressPaint();
+      scanProgress.timer = setInterval(scanProgressPaint, 250);
+    }
+
+    function scanProgressStop() {
+      if (scanProgress.timer) clearInterval(scanProgress.timer);
+      scanProgress.timer = null;
+    }
+
+    function scanProgressFinish() {
+      scanProgressStop();
+      const fill = document.getElementById("scanProgressFill");
+      if (fill) {
+        fill.classList.remove("slow");
+        fill.style.width = "100%";
+        document.getElementById("scanProgressPct").textContent = "100%";
+        document.getElementById("scanProgressStage").textContent = t("scan.stages.done");
+        document.getElementById("scanProgressEta").textContent = "";
+      }
+      return new Promise(r => setTimeout(r, 450));
     }
 
     function renderScanResults() {

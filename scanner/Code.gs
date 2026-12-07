@@ -16,7 +16,14 @@
  * The key never leaves this script. Photos are sent to Gemini and not stored here.
  */
 
-var FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+var FALLBACK_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest"
+];
+var TIME_BUDGET_MS = 55000; // stop trying more models after this, so the app is never left hanging
 
 function doPost(e) {
   try {
@@ -56,8 +63,10 @@ function doPost(e) {
     // Try the chosen model first, then fallbacks, so a retired model name doesn't break scanning.
     var models = [props.getProperty("GEMINI_MODEL")].concat(FALLBACK_MODELS)
       .filter(function (m, i, arr) { return m && arr.indexOf(m) === i; });
-    var res, code, detail = "";
+    var res, code, details = [];
+    var started = Date.now();
     for (var m = 0; m < models.length; m++) {
+      if (m > 0 && Date.now() - started > TIME_BUDGET_MS) break;
       res = UrlFetchApp.fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/" + models[m] + ":generateContent",
         {
@@ -70,13 +79,20 @@ function doPost(e) {
       );
       code = res.getResponseCode();
       if (code === 200) break;
-      detail = models[m] + " " + code + ": " + errorMessage(res.getContentText());
-      console.error(detail);
+      details.push(models[m] + " " + code + ": " + errorMessage(res.getContentText()).slice(0, 90));
+      console.error(details[details.length - 1]);
       if (code === 401 || code === 403) break; // a key problem won't improve with another model
     }
 
-    if (code === 429 || code >= 500) return reply({ ok: false, error: "busy", detail: detail });
-    if (code !== 200) return reply({ ok: false, error: "ai_error", detail: detail });
+    var avgMs = Number(props.getProperty("avg_ms") || 0);
+    var detail = details.join(" | ");
+    if (code === 429 || code >= 500) return reply({ ok: false, error: "busy", detail: detail, avgMs: avgMs });
+    if (code !== 200) return reply({ ok: false, error: "ai_error", detail: detail, avgMs: avgMs });
+
+    // Running average of how long a successful scan takes, so the app can show real wait times.
+    var took = Date.now() - started;
+    avgMs = avgMs ? Math.round(avgMs * 0.7 + took * 0.3) : took;
+    props.setProperty("avg_ms", String(avgMs));
 
     var data = JSON.parse(res.getContentText());
     var text = data.candidates && data.candidates[0] && data.candidates[0].content &&
@@ -93,7 +109,7 @@ function doPost(e) {
     });
 
     recordDeviceScan(props, device); // only successful scans count toward the weekly limit
-    return reply({ ok: true, items: found });
+    return reply({ ok: true, items: found, avgMs: avgMs, model: models[m] });
   } catch (err) {
     console.error(err);
     return reply({ ok: false, error: "server_error" });
@@ -102,8 +118,13 @@ function doPost(e) {
 
 // Lets you open the web app URL in a browser to check it is alive.
 function doGet() {
-  var ready = Boolean(PropertiesService.getScriptProperties().getProperty("GEMINI_KEY"));
-  return reply({ ok: true, service: "savora-scanner", ready: ready });
+  var props = PropertiesService.getScriptProperties();
+  return reply({
+    ok: true,
+    service: "savora-scanner",
+    ready: Boolean(props.getProperty("GEMINI_KEY")),
+    avgMs: Number(props.getProperty("avg_ms") || 0)
+  });
 }
 
 /** Returns an error code when a limit is reached, otherwise counts the attempt for today and returns "". */
