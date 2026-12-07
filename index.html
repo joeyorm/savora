@@ -4360,7 +4360,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "2.6.1";
+    const APP_VERSION = "2.6.2";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -4782,6 +4782,7 @@
       proPerWeek: 10,
       timeoutMs: 75000, // give up and show "busy" after this long
       defaultEstimateMs: 15000, // first-ever scan, before any real timings exist
+      overheadMs: 7000, // upload + Google script start-up, on top of the AI time the script measures
       maxSide: 1024 // photos are shrunk to this many pixels on the long side before sending
     };
     const WEEK_MS = 7 * 24 * 3600 * 1000;
@@ -4803,6 +4804,7 @@
         stages: { shrink: "Preparing photo", send: "Sending to the scanner", read: "Reading your food", match: "Matching to Savora items", busy: "The AI is busy, still working", done: "Done" },
         etaAbout: "Usually takes about {s} seconds",
         etaLeft: "About {s} seconds left",
+        etaLeftOne: "About 1 second left",
         etaLong: "Taking longer than usual ({s}s so far). Google's AI is busy; it will finish or stop on its own.",
         errSlow: "Google's AI is too busy right now and didn't answer in time. This didn't use up a scan. Try again in a few minutes.",
         foundTitle: "Found {n} items",
@@ -4840,6 +4842,7 @@
         stages: { shrink: "Preparando la foto", send: "Enviando al escáner", read: "Leyendo tus alimentos", match: "Buscando en Savora", busy: "La IA está ocupada, sigue trabajando", done: "Listo" },
         etaAbout: "Suele tardar unos {s} segundos",
         etaLeft: "Quedan unos {s} segundos",
+        etaLeftOne: "Queda 1 segundo",
         etaLong: "Está tardando más de lo normal ({s} s hasta ahora). La IA de Google está ocupada; terminará o se detendrá sola.",
         errSlow: "La IA de Google está muy ocupada y no respondió a tiempo. No se gastó ningún escaneo. Inténtalo en unos minutos.",
         foundTitle: "Encontré {n} alimentos",
@@ -4996,6 +4999,7 @@
       try { image = await shrinkPhoto(file); } catch (e) { scanProgressStop(); return scanError("scan.errImage"); }
       scanProgress.shrunk = true;
       scanProgress.sentAt = Date.now();
+      scanProgress.est = scanEstimateMs(); // locked in, so a late-arriving estimate can't make the bar jump
 
       const catalog = getAllIngredients().map(i => ({ id: i.id, name: i.en || i.es }));
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -5040,13 +5044,15 @@
        this device also remembers its own last scans. The bar fills against that expected time,
        shows the seconds left, and if a scan runs past it, says so and counts the seconds
        instead of freezing at a fake percentage. */
-    const scanProgress = { timer: null, start: 0, sentAt: 0, shrunk: false, pct: 0 };
+    const scanProgress = { timer: null, start: 0, sentAt: 0, shrunk: false, pct: 0, est: 0 };
 
     function scanEstimateMs() {
       const mine = (state.scanTimes || []).slice(-5);
       const own = mine.length ? mine.reduce((a, b) => a + b, 0) / mine.length : 0;
       const server = state.scanAvgMs || 0;
-      const est = own && server ? (own + server) / 2 : (own || server || SCANNER_CONFIG.defaultEstimateMs);
+      // The script only sees the AI's part of the wait; this phone's own timings are the full wait, so they count most.
+      const serverFull = server ? server + SCANNER_CONFIG.overheadMs : 0;
+      const est = own && serverFull ? own * 0.7 + serverFull * 0.3 : (own || serverFull || SCANNER_CONFIG.defaultEstimateMs);
       return Math.min(Math.max(est, 4000), 60000);
     }
 
@@ -5073,12 +5079,12 @@
         stage = "shrink";
         eta = tf("scan.etaAbout", { s: Math.ceil(scanEstimateMs() / 1000) });
       } else {
-        const est = scanEstimateMs();
+        const est = scanProgress.est || scanEstimateMs();
         const waited = now - scanProgress.sentAt;
         if (waited <= est) {
           pct = 10 + 82 * (waited / est); // straight line: the bar moves at the real expected speed
           const left = Math.max(1, Math.ceil((est - waited) / 1000));
-          eta = tf("scan.etaLeft", { s: left });
+          eta = left === 1 ? t("scan.etaLeftOne") : tf("scan.etaLeft", { s: left });
           stage = pct < 20 ? "send" : pct < 70 ? "read" : "match";
         } else {
           // Past the usual time: creep toward 99 and be honest about it.
@@ -5100,7 +5106,7 @@
 
     function scanProgressStart() {
       scanProgressStop();
-      Object.assign(scanProgress, { start: Date.now(), sentAt: 0, shrunk: false, pct: 0 });
+      Object.assign(scanProgress, { start: Date.now(), sentAt: 0, shrunk: false, pct: 0, est: 0 });
       scanProgressPaint();
       scanProgress.timer = setInterval(scanProgressPaint, 250);
     }
