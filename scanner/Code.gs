@@ -16,7 +16,7 @@
  * The key never leaves this script. Photos are sent to Gemini and not stored here.
  */
 
-var FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash"];
+var FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest", "gemini-2.5-flash"];
 
 function doPost(e) {
   try {
@@ -29,7 +29,8 @@ function doPost(e) {
     if (!req.image || !catalog.length) return reply({ ok: false, error: "bad_request" });
     if (req.image.length > 4 * 1024 * 1024) return reply({ ok: false, error: "too_big" });
 
-    var limit = checkLimits(props, String(req.device || "unknown").slice(0, 64));
+    var device = String(req.device || "unknown").slice(0, 64);
+    var limit = checkLimits(props, device);
     if (limit) return reply({ ok: false, error: limit });
 
     var ids = catalog.map(function (c) { return String(c.id); });
@@ -71,10 +72,10 @@ function doPost(e) {
       if (code === 200) break;
       detail = models[m] + " " + code + ": " + errorMessage(res.getContentText());
       console.error(detail);
-      if (code !== 404 && code !== 400 && code !== 429) break; // auth or server errors won't improve with another model
+      if (code === 401 || code === 403) break; // a key problem won't improve with another model
     }
 
-    if (code === 429) return reply({ ok: false, error: "busy", detail: detail });
+    if (code === 429 || code >= 500) return reply({ ok: false, error: "busy", detail: detail });
     if (code !== 200) return reply({ ok: false, error: "ai_error", detail: detail });
 
     var data = JSON.parse(res.getContentText());
@@ -91,6 +92,7 @@ function doPost(e) {
       return true;
     });
 
+    recordDeviceScan(props, device); // only successful scans count toward the weekly limit
     return reply({ ok: true, items: found });
   } catch (err) {
     console.error(err);
@@ -104,7 +106,7 @@ function doGet() {
   return reply({ ok: true, service: "savora-scanner", ready: ready });
 }
 
-/** Returns an error code when a limit is reached, otherwise records the scan and returns "". */
+/** Returns an error code when a limit is reached, otherwise counts the attempt for today and returns "". */
 function checkLimits(props, device) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -124,11 +126,23 @@ function checkLimits(props, device) {
     });
     if (stamps.length >= weekly) return "weekly_limit";
 
-    stamps.push(now);
     props.setProperty(devKey, JSON.stringify(stamps));
     props.setProperty(dayKey, String(dayCount + 1));
     cleanupOldDays(props, today);
     return "";
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function recordDeviceScan(props, device) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var devKey = "dev_" + device;
+    var stamps = JSON.parse(props.getProperty(devKey) || "[]");
+    stamps.push(Date.now());
+    props.setProperty(devKey, JSON.stringify(stamps));
   } finally {
     lock.releaseLock();
   }
