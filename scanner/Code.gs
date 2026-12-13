@@ -84,6 +84,9 @@ function doPost(e) {
       if (code === 401 || code === 403) break; // a key problem won't improve with another model
     }
 
+    // A busy or overloaded AI (429 / 5xx) doesn't use up the shared daily allowance.
+    if (code !== 429 && code < 500) countDailyScan(props);
+
     var avgMs = Number(props.getProperty("avg_ms") || 0);
     var detail = details.join(" | ");
     if (code === 429 || code >= 500) return reply({ ok: false, error: "busy", detail: detail, avgMs: avgMs });
@@ -127,7 +130,7 @@ function doGet() {
   });
 }
 
-/** Returns an error code when a limit is reached, otherwise counts the attempt for today and returns "". */
+/** Returns an error code when a limit is reached, otherwise "". The daily count is added after Gemini answers. */
 function checkLimits(props, device) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -148,9 +151,23 @@ function checkLimits(props, device) {
     if (stamps.length >= weekly) return "weekly_limit";
 
     props.setProperty(devKey, JSON.stringify(stamps));
-    props.setProperty(dayKey, String(dayCount + 1));
     cleanupOldDays(props, today);
     return "";
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function todayKey() {
+  return "day_" + Utilities.formatDate(new Date(), "UTC", "yyyy-MM-dd");
+}
+
+function countDailyScan(props) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var key = todayKey();
+    props.setProperty(key, String(Number(props.getProperty(key) || 0) + 1));
   } finally {
     lock.releaseLock();
   }

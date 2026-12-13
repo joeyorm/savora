@@ -1,15 +1,20 @@
 # Savora
 
-Offline, zero-waste pantry tracker and recipe matcher. It is a Progressive Web App (PWA): one codebase that installs on iPhone, iPad, Android, Windows and macOS and runs with no internet connection after the first visit.
+Zero-waste pantry tracker and recipe matcher. It is a Progressive Web App (PWA): one codebase that installs on iPhone, iPad, Android, Windows and macOS.
 
 ## What's in the folder
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole app (UI, data, logic) |
+| `index.html` | App shell, ingredient and recipe data, pantry, scanner, feedback |
+| `features.js` | Dark mode, My Shelf, shelf life, allergens, recipes, TheMealDB, favorites |
+| `calories.js` | Daily calorie counter, food table and week, month and year history |
+| `sacora.js` | Sacora the chef: sprite animations, welcome screen, guided tour, small reactions |
+| `features.css` | Design layer: glass surfaces, toolbar, cards, sheets, tour |
 | `manifest.webmanifest` | App name, colors and icons used when installing |
-| `sw.js` | Service worker that caches the app for offline use |
+| `sw.js` | Service worker that caches the app files |
 | `icons/` | Home-screen, desktop and favicon icons |
+| `icons/sacora-happy.png`, `icons/sacora-moody.png` | Sacora sprite sheets, 4x4 cells of 160 px. The top row of the moody sheet is not used |
 
 ## Run it locally
 
@@ -17,7 +22,7 @@ Offline, zero-waste pantry tracker and recipe matcher. It is a Progressive Web A
 python -m http.server 5173 --directory savora
 ```
 
-Then open http://localhost:5173. Opening `index.html` by double-click also works, but install and offline mode need it served over http(s).
+Then open http://localhost:5173. Opening `index.html` by double-click also works, but install and caching need it served over http(s).
 
 ## Put it online (needed for iPhone install)
 
@@ -53,7 +58,7 @@ The `android_personas=none` / `ios_personas=none` flags are meant to skip the na
 
 ## Receiving feedback
 
-Users submit anonymous feedback inside the app (speech-bubble button in the header, the card in the Pro tab, and a thumbs up/down prompt after a recipe is marked cooked). The app posts the answers straight to the owner's Google Form in the background; users never see the form. Responses appear in the form's Responses tab and its linked Google Sheet.
+Users submit anonymous feedback inside the app (Preferences button in the header, the card in the Pro tab, and a thumbs up/down prompt after a recipe is marked cooked). The app posts the answers straight to the owner's Google Form in the background; users never see the form. Responses appear in the form's Responses tab and its linked Google Sheet.
 
 The form's question IDs live in `FEEDBACK_CONFIG` in `index.html`. Rules for editing the form:
 
@@ -78,6 +83,12 @@ Setup:
 
 Limits: free users get 3 scans per rolling 7 days, Pro gets 10 (`SCANNER_CONFIG` in `index.html`). The script also caps each device at 10 a week and everyone together at 60 a day; change those with the Script Properties `WEEKLY_DEVICE` and `DAILY_CAP`. The script tries `GEMINI_MODEL` first if set, then a fallback list of Flash models, so a retired model name does not break scanning. After editing the script, use Deploy, Manage deployments, edit, New version, so the URL stays the same.
 
+## Recipes, shelf life and allergens
+
+The Cook tab mixes the built-in offline catalog with recipes from the free [TheMealDB](https://www.themealdb.com) API (test key `1`). Fetched recipes are cached on the device. For a commercial release, check TheMealDB's terms: the test key is meant for development and education.
+
+Shelf-life days (`SHELF_LIFE_DAYS`) and allergen flags (`ALLERGEN_IDS`, `ALLERGEN_WORDS`) in `features.js` are estimates. They are not food-safety or medical advice.
+
 ## Data
 
-Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). Pantry data never leaves the device; the only things sent out are feedback a user chooses to submit and photos a user chooses to scan (to Google Gemini, through the owner's script, with a random device ID for the weekly limit). Pro tab, "Export Pantry JSON" copies a backup to the clipboard.
+Everything is stored in the browser's localStorage on the device (key `savora_offline_state_v1`). The pantry is never uploaded. To find matching recipes, the Cook tab sends the names of up to five stocked ingredients (and any recipe search of 3+ letters) to TheMealDB. The only other things sent out are feedback a user chooses to submit and photos a user chooses to scan (to Google Gemini, through the owner's script, with a random device ID for the weekly limit). Pro tab, "Export Pantry JSON" copies a backup to the clipboard.

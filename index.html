@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Savora — Zero-Waste Pantry & Recipe App</title>
-  <meta name="description" content="Offline zero-waste pantry tracker and recipe matcher." />
-  <meta name="theme-color" content="#A6C9CE" />
+  <meta name="description" content="Zero-waste pantry tracker and recipe matcher." />
+  <meta name="theme-color" content="#D7EDE3" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -13,38 +15,88 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Savora" />
+  <script>
+    (function () {
+      var t; try { t = localStorage.getItem("savora_theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="color-scheme"]').content = t;
+      document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#19302B" : "#D7EDE3";
+    })();
+  </script>
   <style>
     /* =========================================================================
-       SAVORA — YUKA-CHIC PASTEL TACTILE DESIGN SYSTEM (100% OFFLINE CSS)
+       SAVORA — SUNLIT GLASS & SAGE DESIGN SYSTEM (NO EXTERNAL CSS)
        ========================================================================= */
     :root {
-      /* Core Palette derived from reference */
-      --bg-canvas: #F7F1E9;        /* Warm Cream */
-      --bg-surface: #FCF9F5;       /* Soft Alabaster */
-      --bg-elevated: #FFFFFF;      /* Pure Soft Highlight */
-      --accent-blue: #A6C9CE;      /* Pastel Slate Blue */
-      --accent-blue-deep: #7FAAB1; /* Deeper Slate Blue for active text/borders */
-      --accent-sage: #C7DEC9;      /* Botanical Sage */
-      --accent-sage-deep: #5B8C61; /* Deeper Sage for high contrast text */
-      --accent-peach: #F1D5BE;     /* Peach Sand */
-      --accent-peach-deep: #B57444;/* Deeper Peach for legible alerts */
-      --text-primary: #2E3D3F;     /* Deep Forest Slate */
-      --text-muted: #667A7C;       /* Soft Slate */
-      --border-soft: rgba(46, 61, 63, 0.08);
+      color-scheme: light;
+      /* canvas and frosted surfaces */
+      --canvas-base: #FBF8F3;
+      --canvas-bg: radial-gradient(circle at 16% 6%, #CAE9DD 0%, transparent 62%), radial-gradient(circle at 92% 88%, #FCE4D2 0%, transparent 55%), #FBF8F3;
+      --glass-card: rgba(255,255,255,0.72); --glass-card-strong: rgba(255,255,255,0.86); --glass-dock: rgba(255,255,255,0.84); --glass-subtle: rgba(255,255,255,0.50);
+      --glass-border: rgba(255,255,255,0.88); --glass-line: rgba(24,58,49,0.08);
+      --sheet-solid: #FBFAF6; --sheet-bg: rgba(251,250,246,0.95);
+      --glass-shadow: 0 10px 30px rgba(24,58,49,0.06), 0 2px 6px rgba(24,58,49,0.03), inset 0 1px 0 rgba(255,255,255,0.95);
+      --glass-shadow-sm: 0 4px 14px rgba(24,58,49,0.05), inset 0 1px 0 rgba(255,255,255,0.9);
+      --dock-shadow: 0 12px 32px rgba(24,58,49,0.12), 0 2px 6px rgba(24,58,49,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
+      --brand-grad: linear-gradient(180deg, #3D9B84, #2B7E6A); --brand-shadow: 0 8px 18px rgba(43,126,106,0.24);
+      --coral-grad: linear-gradient(180deg, #E88761, #D46C45); --coral-solid: #C85B33; --coral-soft: #FDE9DD; --coral-soft-ink: #8F3D1F; --coral-ink: #FFFFFF;
+      --ring-a: #3D9B84; --ring-b: #E88761; --star: #C47A0A;
+      --tone-mint: linear-gradient(135deg, rgba(220,243,234,0.85), rgba(255,255,255,0.78));
+      --tone-sand: linear-gradient(135deg, rgba(249,238,224,0.88), rgba(255,255,255,0.78));
+      --tone-peach: linear-gradient(135deg, rgba(253,232,218,0.88), rgba(255,255,255,0.78));
+      --med-dairy: linear-gradient(145deg, #FBF6EC, #EFE5D4); --med-proteins: linear-gradient(145deg, #FDECE0, #F7D4BC); --med-produce: linear-gradient(145deg, #DFF4EA, #C2E8D8);
+      --med-grains: linear-gradient(145deg, #F6EEDB, #E7D8B9); --med-canned: linear-gradient(145deg, #E1F1F5, #C6E2EA); --med-condiments: linear-gradient(145deg, #FBEAE8, #F2D3D0);
 
-      /* Tactile Neumorphic-Lite Shadows */
-      --shadow-card: 0 8px 24px rgba(46, 61, 63, 0.06), 0 2px 6px rgba(46, 61, 63, 0.03);
-      --shadow-soft: 0 4px 14px rgba(46, 61, 63, 0.05);
-      --shadow-pill: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 3px 8px rgba(46, 61, 63, 0.06);
+      --bg-canvas: #FBF8F3; --bg-surface: var(--glass-card); --bg-subtle: #EFEDE6;
+      --border-soft: rgba(24,58,49,0.08); --border-strong: rgba(24,58,49,0.16);
+      --text-primary: #172B25; --text-secondary: #496058;
+      --brand: #2B7E6A; --brand-ink: #FFFFFF; --brand-soft: rgba(61,155,132,0.14); --brand-soft-ink: #1C5E4E;
+      --ok: #2B7E6A; --ok-soft: #E0F3EC; --ok-ink: #1C5E4E;
+      --warn: #C8631B; --warn-soft: #FDECDD; --warn-ink: #8B3F0B;
+      --danger: #C53A30; --danger-soft: #FDE7E5; --danger-ink: #8F221A;
+      --info: #2F6E80; --info-soft: #E1F0F4; --info-ink: #1E4E5C;
+      --shadow-card: var(--glass-shadow);
+      --shadow-soft: var(--glass-shadow-sm);
 
       /* Radii */
-      --radius-xl: 24px;
-      --radius-lg: 20px;
+      --radius-xl: 22px;
+      --radius-lg: 18px;
       --radius-md: 14px;
       --radius-pill: 999px;
 
-      /* Typography */
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      /* Typography: system fonts only, so it works offline */
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas-base: #111615;
+      --canvas-bg: radial-gradient(circle at 16% 6%, #1C3A33 0%, transparent 62%), radial-gradient(circle at 92% 88%, #2B1F1A 0%, transparent 55%), #111615;
+      --glass-card: rgba(28,37,34,0.74); --glass-card-strong: rgba(34,45,41,0.88); --glass-dock: rgba(26,35,32,0.86); --glass-subtle: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.10); --glass-line: rgba(255,255,255,0.08);
+      --sheet-solid: #1C2522; --sheet-bg: rgba(28,37,34,0.95);
+      --glass-shadow: 0 12px 30px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.07);
+      --glass-shadow-sm: 0 4px 14px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+      --dock-shadow: 0 14px 36px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.09);
+      --brand-grad: linear-gradient(180deg, #6FD0B8, #4FB89E); --brand-shadow: 0 8px 20px rgba(79,184,158,0.25);
+      --coral-grad: linear-gradient(180deg, #F39B78, #DF7B55); --coral-solid: #EB8A64; --coral-soft: rgba(243,155,120,0.18); --coral-soft-ink: #FFC2A9; --coral-ink: #1F0F09;
+      --ring-a: #6FD0B8; --ring-b: #F39B78; --star: #F4C152;
+      --tone-mint: linear-gradient(135deg, rgba(35,62,54,0.82), rgba(28,37,34,0.78));
+      --tone-sand: linear-gradient(135deg, rgba(58,49,40,0.82), rgba(28,37,34,0.78));
+      --tone-peach: linear-gradient(135deg, rgba(64,42,35,0.82), rgba(28,37,34,0.78));
+      --med-dairy: linear-gradient(145deg, #2D2C26, #22211C); --med-proteins: linear-gradient(145deg, #3D271E, #2D1D16); --med-produce: linear-gradient(145deg, #1D3930, #162B24);
+      --med-grains: linear-gradient(145deg, #373123, #282419); --med-canned: linear-gradient(145deg, #1B333A, #14262B); --med-condiments: linear-gradient(145deg, #3A2426, #2A1A1C);
+
+      --bg-canvas: #111615; --bg-surface: var(--glass-card); --bg-subtle: #222C29;
+      --border-soft: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.18);
+      --text-primary: #F0F5F3; --text-secondary: #A1B4AC;
+      --brand: #5EC4AB; --brand-ink: #0D1D19; --brand-soft: rgba(111,208,184,0.16); --brand-soft-ink: #9EE5D3;
+      --ok: #6FD0B8; --ok-soft: rgba(111,208,184,0.16); --ok-ink: #9EE5D3;
+      --warn: #F4A964; --warn-soft: rgba(244,169,100,0.16); --warn-ink: #FAD0A7;
+      --danger: #F2867D; --danger-soft: rgba(242,134,125,0.18); --danger-ink: #FFB9B3;
+      --info: #7EC7D9; --info-soft: rgba(126,199,217,0.16); --info-ink: #B7E6F2;
     }
 
     * {
@@ -56,7 +108,7 @@
       margin: 0;
       padding: 0;
       font-family: var(--font-sans);
-      background-color: #EAE1D5;
+      background-color: var(--bg-subtle);
       color: var(--text-primary);
       min-height: 100vh;
       display: flex;
@@ -86,27 +138,21 @@
         max-height: 920px;
         border-radius: 32px;
         overflow: hidden;
-        border: 4px solid rgba(252, 249, 245, 0.9);
+        border: 4px solid var(--bg-surface);
       }
     }
 
     /* Organic Wave Header */
     .app-header {
       position: relative;
-      background: linear-gradient(155deg, #B3D4D9 0%, var(--accent-blue) 60%, #9BBEC4 100%);
-      padding: 18px 20px 28px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
       color: var(--text-primary);
       flex-shrink: 0;
     }
 
-    .header-wave {
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      width: 100%;
-      height: 22px;
-      pointer-events: none;
-    }
+    
 
     .header-top {
       display: flex;
@@ -136,16 +182,9 @@
 
     .brand-title {
       font-size: 1.25rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--text-primary);
-      opacity: 0.78;
-      font-weight: 600;
     }
 
     .header-controls {
@@ -155,47 +194,14 @@
     }
 
     /* Bilingual Toggle Pill */
-    .lang-toggle {
-      display: flex;
-      background: rgba(252, 249, 245, 0.65);
-      border-radius: var(--radius-pill);
-      padding: 3px;
-      backdrop-filter: blur(6px);
-      box-shadow: var(--shadow-soft);
-    }
+    
 
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    
 
-    .lang-btn.active {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      box-shadow: 0 2px 6px rgba(46, 61, 63, 0.12);
-    }
+    
 
     /* Stocked Counter Pill */
-    .stock-pill {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: var(--radius-pill);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: var(--shadow-soft);
-      white-space: nowrap;
-    }
+    
 
     .dot {
       width: 8px;
@@ -204,9 +210,9 @@
       display: inline-block;
       flex-shrink: 0;
     }
-    .dot-fresh { background-color: #6DB374; }
-    .dot-soon { background-color: #E09152; }
-    .dot-shelf { background-color: #6B9FA8; }
+    .dot-fresh { background-color: var(--ok); }
+    .dot-soon { background-color: var(--warn); }
+    .dot-shelf { background-color: var(--info); }
 
     /* Main Scrollable Content */
     .app-main {
@@ -220,7 +226,7 @@
       width: 5px;
     }
     .app-main::-webkit-scrollbar-thumb {
-      background: rgba(46, 61, 63, 0.15);
+      background: var(--border-strong);
       border-radius: 10px;
     }
 
@@ -234,14 +240,14 @@
 
     .section-title {
       font-size: 0.95rem;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -0.01em;
       margin: 0;
     }
 
     .section-hint {
-      font-size: 0.74rem;
-      color: var(--text-muted);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
       font-weight: 500;
     }
 
@@ -275,53 +281,21 @@
     }
 
     .search-box input::placeholder {
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     /* Buttons */
-    .btn {
-      border: none;
-      border-radius: var(--radius-lg);
-      padding: 10px 16px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
+    
 
-    .btn:active {
-      transform: scale(0.96);
-    }
+    
 
-    .btn-primary {
-      background: var(--accent-blue);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-soft);
-    }
+    
 
-    .btn-sage {
-      background: var(--accent-sage);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-soft);
-    }
+    
 
-    .btn-peach {
-      background: var(--accent-peach);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-soft);
-    }
+    
 
-    .btn-surface {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-soft);
-    }
+    
 
     /* Horizontal Scrollable Chips */
     .chip-strip {
@@ -336,11 +310,11 @@
     .chip {
       border: 1px solid var(--border-soft);
       background: var(--bg-surface);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       padding: 8px 13px;
       border-radius: var(--radius-pill);
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -350,26 +324,12 @@
       box-shadow: 0 2px 6px rgba(46, 61, 63, 0.03);
     }
 
-    .chip.active {
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      border-color: var(--text-primary);
-    }
-
-    .chip.preset {
-      background: rgba(166, 201, 206, 0.28);
-      color: var(--text-primary);
-      border-color: rgba(166, 201, 206, 0.5);
-    }
-
-    .chip.preset:hover {
-      background: rgba(166, 201, 206, 0.45);
-    }
+    .chip.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 
     .chip.pro-locked {
-      background: rgba(241, 213, 190, 0.35);
-      color: var(--accent-peach-deep);
-      border-color: rgba(241, 213, 190, 0.8);
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn-soft);
     }
 
     /* Pantry Grid */
@@ -401,17 +361,17 @@
     }
 
     .ing-card.stocked {
-      background: var(--bg-elevated);
-      border-color: var(--accent-sage);
+      background: var(--bg-surface);
+      border-color: var(--brand-soft);
       box-shadow: var(--shadow-card);
     }
 
     .ing-card.stocked[data-status="soon"] {
-      border-color: var(--accent-peach);
+      border-color: var(--warn-soft);
     }
 
     .ing-card.stocked[data-status="shelf"] {
-      border-color: var(--accent-blue);
+      border-color: var(--info-soft);
     }
 
     .ing-badge {
@@ -428,19 +388,19 @@
     }
 
     .ing-card.stocked .ing-badge {
-      background: rgba(199, 222, 201, 0.35);
+      background: var(--brand-soft);
       transform: translateY(-1px);
     }
     .ing-card.stocked[data-status="soon"] .ing-badge {
-      background: rgba(241, 213, 190, 0.45);
+      background: var(--warn-soft);
     }
     .ing-card.stocked[data-status="shelf"] .ing-badge {
-      background: rgba(166, 201, 206, 0.35);
+      background: var(--info-soft);
     }
 
     .ing-name {
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.2;
       color: var(--text-primary);
       margin-bottom: 4px;
@@ -455,8 +415,8 @@
       border: none;
       border-radius: var(--radius-pill);
       padding: 3px 8px;
-      font-size: 0.65rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -465,36 +425,15 @@
       color: var(--text-primary);
     }
 
-    .status-pill-btn.fresh { background: rgba(199, 222, 201, 0.55); color: #2D5A34; }
-    .status-pill-btn.soon { background: rgba(241, 213, 190, 0.75); color: #8A4F22; }
-    .status-pill-btn.shelf { background: rgba(166, 201, 206, 0.55); color: #2B565E; }
+    .status-pill-btn.fresh { background: var(--brand-soft); color: var(--ok-ink); }
+    .status-pill-btn.soon { background: var(--warn-soft); color: var(--warn-ink); }
+    .status-pill-btn.shelf { background: var(--info-soft); color: var(--info-ink); }
 
-    .ing-unstocked-hint {
-      font-size: 0.64rem;
-      color: var(--text-muted);
-      opacity: 0.7;
-      font-weight: 600;
-    }
+    
 
     /* Legend Bar */
-    .legend-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-surface);
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      border: 1px solid var(--border-soft);
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-    }
+    
+    
 
     /* Recipe Cards */
     .recipe-list {
@@ -527,12 +466,7 @@
       overflow: hidden;
     }
 
-    .recipe-banner-emoji {
-      font-size: 3rem;
-      position: relative;
-      z-index: 2;
-      filter: drop-shadow(0 6px 10px rgba(46, 61, 63, 0.12));
-    }
+    
 
     .match-badge {
       position: absolute;
@@ -540,25 +474,25 @@
       left: 12px;
       padding: 5px 11px;
       border-radius: var(--radius-pill);
-      font-size: 0.74rem;
-      font-weight: 800;
+      font-size: 0.75rem;
+      font-weight: 600;
       z-index: 3;
       box-shadow: 0 4px 10px rgba(46, 61, 63, 0.1);
     }
-    .match-100 { background: var(--accent-sage); color: #244A2A; }
-    .match-mid { background: var(--accent-peach); color: #7C441B; }
-    .match-low { background: var(--bg-surface); color: var(--text-muted); }
+    .match-100 { background: var(--ok-soft); color: var(--ok-ink); }
+    .match-mid { background: var(--warn-soft); color: var(--warn-ink); }
+    .match-low { background: var(--bg-subtle); color: var(--text-secondary); }
 
     .rescue-badge {
       position: absolute;
       bottom: 10px;
       left: 12px;
-      background: rgba(252, 249, 245, 0.94);
-      color: #9A5523;
+      background: var(--bg-surface);
+      color: var(--warn-ink);
       padding: 4px 9px;
       border-radius: var(--radius-pill);
-      font-size: 0.68rem;
-      font-weight: 800;
+      font-size: 0.75rem;
+      font-weight: 600;
       z-index: 3;
       display: inline-flex;
       align-items: center;
@@ -574,7 +508,7 @@
       height: 34px;
       border-radius: 50%;
       border: none;
-      background: rgba(252, 249, 245, 0.92);
+      background: var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -589,7 +523,7 @@
 
     .recipe-title {
       font-size: 1.02rem;
-      font-weight: 800;
+      font-weight: 700;
       margin: 0 0 6px;
       line-height: 1.25;
     }
@@ -603,67 +537,32 @@
     }
 
     .meta-pill {
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       padding: 4px 9px;
       border-radius: var(--radius-pill);
       background: var(--bg-canvas);
       color: var(--text-primary);
     }
 
-    .meta-pill.macro {
-      background: rgba(166, 201, 206, 0.28);
-    }
+    
 
     .missing-line {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       line-height: 1.35;
     }
 
     /* Impact Dashboard Cards & Rings */
-    .impact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    
 
-    .stat-card {
-      background: var(--bg-surface);
-      border-radius: var(--radius-xl);
-      padding: 16px 14px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--border-soft);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
+    
 
-    .ring-wrap {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      margin-bottom: 8px;
-    }
+    
 
-    .ring-value {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
+    
 
-    .stat-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+    
 
     /* Generic Card Container */
     .card {
@@ -684,27 +583,16 @@
     }
 
     .pro-tag {
-      background: var(--accent-peach);
-      color: #7D461C;
-      font-size: 0.66rem;
-      font-weight: 800;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      font-size: 0.75rem;
+      font-weight: 600;
       padding: 3px 8px;
       border-radius: var(--radius-pill);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
-    /* Meal Prep Bundle List */
-    .bundle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: var(--bg-canvas);
-      border-radius: var(--radius-md);
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
 
     /* Form Controls */
     .form-group {
@@ -714,8 +602,8 @@
     .form-label {
       display: block;
       font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 4px;
     }
 
@@ -739,7 +627,7 @@
 
     /* Pro Mode Switch */
     .switch-card {
-      background: linear-gradient(135deg, rgba(241, 213, 190, 0.55), rgba(166, 201, 206, 0.45));
+      background: var(--brand-soft);
       border-radius: var(--radius-xl);
       padding: 16px;
       display: flex;
@@ -747,7 +635,6 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
     }
 
     .toggle-switch {
@@ -766,7 +653,7 @@
     .slider {
       position: absolute;
       inset: 0;
-      background: rgba(46, 61, 63, 0.22);
+      background: var(--border-strong);
       border-radius: 30px;
       cursor: pointer;
       transition: 0.22s;
@@ -786,7 +673,7 @@
     }
 
     .toggle-switch input:checked + .slider {
-      background: #5B8C61;
+      background: var(--brand);
     }
 
     .toggle-switch input:checked + .slider:before {
@@ -809,14 +696,11 @@
       box-shadow: var(--shadow-soft);
     }
 
-    .tier-card.premium {
-      border-color: var(--accent-peach);
-      background: linear-gradient(180deg, #FFFDF9 0%, rgba(241, 213, 190, 0.22) 100%);
-    }
+    .tier-card.premium { border-color: var(--brand); }
 
     .tier-price {
       font-size: 1.2rem;
-      font-weight: 800;
+      font-weight: 700;
       margin: 4px 0 10px;
     }
 
@@ -824,7 +708,7 @@
       list-style: none;
       padding: 0;
       margin: 0;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       line-height: 1.45;
       color: var(--text-primary);
     }
@@ -844,7 +728,7 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 460px;
-      background: rgba(252, 249, 245, 0.94);
+      background: var(--bg-surface);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-soft);
       display: grid;
@@ -871,18 +755,15 @@
       gap: 4px;
       padding: 6px 4px;
       border-radius: var(--radius-md);
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.75rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
-    .nav-btn.active {
-      color: var(--text-primary);
-      background: rgba(166, 201, 206, 0.32);
-    }
+    .nav-btn.active { color: var(--brand-soft-ink); background: var(--brand-soft); }
 
     .nav-btn svg {
       width: 21px;
@@ -930,7 +811,7 @@
     .sheet-handle {
       width: 42px;
       height: 5px;
-      background: rgba(46, 61, 63, 0.18);
+      background: var(--border-strong);
       border-radius: 10px;
       margin: 0 auto 14px;
     }
@@ -951,9 +832,9 @@
       margin-top: 5px;
       padding: 6px 9px;
       border-radius: 10px;
-      background: rgba(241, 213, 190, 0.45);
+      background: var(--warn-soft);
       font-size: 0.75rem;
-      color: #6B3C18;
+      color: var(--warn-ink);
       font-weight: 600;
     }
 
@@ -965,12 +846,12 @@
       display: flex;
       justify-content: space-between;
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 600;
       margin-bottom: 4px;
     }
     .macro-track {
       height: 8px;
-      background: rgba(46, 61, 63, 0.08);
+      background: var(--border-soft);
       border-radius: 99px;
       overflow: hidden;
     }
@@ -980,15 +861,6 @@
     }
 
     /* Activity Feed */
-    .activity-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border-soft);
-      font-size: 0.8rem;
-    }
-    .activity-item:last-child { border-bottom: none; }
 
     /* Toast Notification */
     .toast {
@@ -1017,7 +889,7 @@
     .empty-state {
       text-align: center;
       padding: 36px 20px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-size: 0.88rem;
     }
 
@@ -1034,7 +906,7 @@
     }
 
     .app-header {
-      padding-top: calc(18px + env(safe-area-inset-top));
+      padding-top: calc(12px + env(safe-area-inset-top));
       padding-left: calc(20px + env(safe-area-inset-left));
       padding-right: calc(20px + env(safe-area-inset-right));
     }
@@ -1056,200 +928,80 @@
     .search-box input, .form-input, .form-select { font-size: 16px; }
 
     /* ---------- Shelf bar (phone: collapsible strip under the header) ---------- */
-    .shelfbar {
-      flex-shrink: 0;
-      background: var(--bg-canvas);
-      border-bottom: 1px solid var(--border-soft);
-      padding: 4px 16px 8px;
-      padding-left: calc(16px + env(safe-area-inset-left));
-      padding-right: calc(16px + env(safe-area-inset-right));
-    }
+    
 
-    .shelf-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    
 
-    .shelf-title-btn {
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 0;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 800;
-    }
+    
 
-    .shelf-count {
-      background: var(--accent-sage);
-      color: #2F5A34;
-      border-radius: var(--radius-pill);
-      padding: 2px 8px;
-      font-size: 0.72rem;
-    }
+    
 
     .shelf-low {
-      background: var(--accent-peach);
-      color: #7A4520;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
       border-radius: var(--radius-pill);
       padding: 2px 8px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
     }
 
-    .shelf-caret {
-      transition: transform 0.2s ease;
-      opacity: 0.6;
-    }
-    .shelfbar.collapsed .shelf-caret { transform: rotate(-90deg); }
+    
+    
 
-    .shelf-sort {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .shelf-title-btn { white-space: nowrap; min-width: 0; }
-    .show-xs { display: none; }
+    
+    
+    
     @media (max-width: 430px) {
       .hide-xs { display: none; }
-      .show-xs { display: inline; }
-      .shelf-sort button { padding: 4px 7px; }
+      
+      
     }
 
-    .shelf-sort button {
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-    .shelf-sort button.active {
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      border-color: var(--text-primary);
-    }
+    
+    
 
-    .shelf-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 2px 4px;
-      scrollbar-width: none;
-      scroll-snap-type: x proximity;
-    }
-    .shelf-strip::-webkit-scrollbar { display: none; }
-    .shelfbar.collapsed .shelf-strip,
-    .shelfbar.collapsed .shelf-list,
-    .shelfbar.collapsed .shelf-sort { display: none; }
+    
+    
+    
 
-    .shelf-chip {
-      flex-shrink: 0;
-      scroll-snap-align: start;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-elevated);
-      border: 2px solid var(--accent-sage);
-      border-radius: var(--radius-pill);
-      padding: 4px 4px 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      box-shadow: var(--shadow-soft);
-      cursor: pointer;
-      font-family: inherit;
-      white-space: nowrap;
-    }
-    .shelf-chip[data-status="soon"] { border-color: var(--accent-peach); }
-    .shelf-chip[data-status="shelf"] { border-color: var(--accent-blue); }
-    .shelf-chip.low { background: #FFF6EE; }
+    
+    
+    
+    
 
-    .qty-tag {
-      background: var(--bg-canvas);
-      border-radius: var(--radius-pill);
-      padding: 2px 7px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-    .low .qty-tag { background: var(--accent-peach); color: #6B3C18; }
+    
+    
 
     .chip-x {
       width: 26px;
       height: 26px;
       border-radius: 50%;
       border: none;
-      background: rgba(46, 61, 63, 0.07);
-      color: var(--text-muted);
+      background: var(--border-soft);
+      color: var(--text-secondary);
       font-size: 0.8rem;
-      font-weight: 800;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .chip-x:hover { background: var(--accent-peach); color: #6B3C18; }
+    .chip-x:hover { background: var(--warn-soft); color: var(--warn-ink); }
 
-    .shelf-empty {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      padding: 6px 2px 4px;
-    }
+    
 
     /* The full list is the desktop/iPad sidebar version; hidden on phones */
-    .shelf-list { display: none; }
+    
 
-    .shelf-row {
-      display: grid;
-      grid-template-columns: 34px 1fr auto 28px;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 8px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border-left: 4px solid var(--accent-sage);
-      margin-bottom: 7px;
-    }
-    .shelf-row[data-status="soon"] { border-left-color: var(--accent-peach); }
-    .shelf-row[data-status="shelf"] { border-left-color: var(--accent-blue); }
-    .shelf-row.low { background: #FFF6EE; }
+    
+    
+    
+    
 
-    .shelf-row-emoji {
-      font-size: 1.2rem;
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background: var(--bg-canvas);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
+    
 
-    .shelf-row-name {
-      font-size: 0.8rem;
-      font-weight: 700;
-      line-height: 1.15;
-      cursor: pointer;
-      min-width: 0;
-    }
-    .shelf-row-name small {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    
+    
 
     .stepper {
       display: flex;
@@ -1263,9 +1015,9 @@
       height: 26px;
       border-radius: 50%;
       border: none;
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       color: var(--text-primary);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(46, 61, 63, 0.1);
@@ -1276,7 +1028,7 @@
       min-width: 30px;
       text-align: center;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     /* Big stepper inside the item sheet */
@@ -1292,10 +1044,10 @@
       height: 52px;
       border-radius: 50%;
       border: none;
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       box-shadow: var(--shadow-card);
       font-size: 1.5rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-primary);
       cursor: pointer;
       font-family: inherit;
@@ -1304,7 +1056,7 @@
       width: 96px;
       text-align: center;
       font-size: 1.8rem;
-      font-weight: 800;
+      font-weight: 700;
       border: none;
       background: var(--bg-surface);
       border-radius: var(--radius-md);
@@ -1326,7 +1078,7 @@
       padding: 9px 4px;
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-primary);
       cursor: pointer;
       display: flex;
@@ -1334,36 +1086,23 @@
       justify-content: center;
       gap: 5px;
     }
-    .seg button.active[data-v="fresh"] { border-color: #6DB374; background: rgba(199, 222, 201, 0.45); }
-    .seg button.active[data-v="soon"] { border-color: #E09152; background: rgba(241, 213, 190, 0.55); }
-    .seg button.active[data-v="shelf"] { border-color: #6B9FA8; background: rgba(166, 201, 206, 0.4); }
+    .seg button.active[data-v="fresh"] { border-color: var(--ok); background: var(--brand-soft); }
+    .seg button.active[data-v="soon"] { border-color: var(--warn); background: var(--warn-soft); }
+    .seg button.active[data-v="shelf"] { border-color: var(--info); background: var(--info-soft); }
 
     /* Quantity tag on stocked pantry cards */
-    .card-qty {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      border-radius: var(--radius-pill);
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      cursor: pointer;
-      border: none;
-      font-family: inherit;
-    }
-    .card-qty.low { background: var(--accent-peach-deep); }
+    
+    
 
     /* Toast with an action (Undo) */
     .toast { display: flex; align-items: center; gap: 12px; }
     .toast.has-action { pointer-events: auto; }
     .toast button {
       border: none;
-      background: var(--accent-sage);
-      color: var(--text-primary);
+      background: var(--brand);
+      color: var(--brand-ink);
       font-family: inherit;
-      font-weight: 800;
+      font-weight: 600;
       font-size: 0.78rem;
       padding: 5px 11px;
       border-radius: var(--radius-pill);
@@ -1409,7 +1148,7 @@
         align-items: start;
       }
       .app-main { padding-left: 24px; padding-right: 24px; }
-      .shelfbar { padding-left: 24px; padding-right: 24px; }
+      
       .bottom-nav {
         left: 50%;
         transform: translateX(-50%);
@@ -1431,58 +1170,12 @@
     }
 
     /* ---------- Desktop and iPad landscape: shelf becomes a sidebar ---------- */
-    @media (min-width: 1080px) {
-      .app-shell { max-width: 1320px; }
-      .app-body {
-        flex-direction: row;
-      }
-      .app-main { flex: 1; min-width: 0; }
-      .shelfbar {
-        order: 2;
-        width: 330px;
-        flex-shrink: 0;
-        border-bottom: none;
-        border-left: 1px solid var(--border-soft);
-        background: var(--bg-surface);
-        overflow-y: auto;
-        padding: 12px 16px 110px;
-      }
-      .shelf-strip { display: none; }
-      .shelf-list { display: block; margin-top: 8px; }
-      .shelfbar.collapsed .shelf-list { display: block; }
-      .shelfbar.collapsed .shelf-sort { display: flex; }
-      .shelf-caret { display: none; }
-      .shelf-head { flex-wrap: wrap; row-gap: 4px; }
-      .shelf-title-btn { cursor: default; }
-      .bottom-nav { left: calc(50% - 165px); }
-    }
+    
 
     /* ---------- Feedback ---------- */
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(252, 249, 245, 0.65);
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--text-primary);
-      flex-shrink: 0;
-      position: relative;
-    }
-    .icon-btn svg { width: 18px; height: 18px; }
-    .icon-btn .badge-dot {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-peach-deep);
-    }
+    
+    
+    
     .fb-types {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1496,91 +1189,55 @@
       padding: 9px 8px;
       font-family: inherit;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-primary);
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .fb-types button.active { border-color: var(--accent-sage-deep); background: rgba(199, 222, 201, 0.5); }
-    .fb-stars { display: flex; gap: 4px; margin-bottom: 12px; }
-    .fb-stars button {
-      border: none;
-      background: transparent;
-      font-size: 1.7rem;
-      line-height: 1;
-      color: rgba(46, 61, 63, 0.18);
-      cursor: pointer;
-      padding: 2px;
-    }
-    .fb-stars button.on { color: #E0A33A; }
+    .fb-types button.active { border-color: var(--brand); background: var(--brand-soft); }
+    
+    
+    
     textarea.form-input { resize: vertical; min-height: 96px; line-height: 1.45; }
     .fb-check {
       display: flex;
       gap: 8px;
       align-items: flex-start;
-      font-size: 0.74rem;
-      color: var(--text-muted);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
       line-height: 1.35;
       cursor: pointer;
     }
-    .fb-check input { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent-sage-deep); }
+    .fb-check input { margin-top: 2px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--brand); }
     .fb-pending {
       margin-top: 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #8A4F22;
-      background: rgba(241, 213, 190, 0.5);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--warn-ink);
+      background: var(--warn-soft);
       padding: 6px 10px;
       border-radius: var(--radius-md);
     }
     @media (max-width: 380px) {
       .header-controls { gap: 6px; }
-      .stock-pill { padding: 6px 8px; }
+      
     }
 
-    .fb-anon { font-size: 0.76rem; color: var(--accent-sage-deep); font-weight: 700; }
-    .fb-faces {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .fb-faces button {
-      border: 2px solid transparent;
-      background: var(--bg-surface);
-      border-radius: var(--radius-md);
-      padding: 8px 2px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-family: inherit;
-      color: var(--text-muted);
-      transition: transform 0.12s ease;
-    }
-    .fb-faces button:active { transform: scale(0.94); }
-    .fb-face { font-size: 1.7rem; line-height: 1; filter: grayscale(0.55); opacity: 0.8; }
-    .fb-face-label { font-size: 0.62rem; font-weight: 700; }
-    .fb-faces button.on { border-color: var(--accent-sage-deep); background: rgba(199, 222, 201, 0.5); color: var(--text-primary); }
-    .fb-faces button.on .fb-face { filter: none; opacity: 1; transform: scale(1.12); }
-    .fb-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .fb-tags button {
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      border-radius: var(--radius-pill);
-      padding: 7px 11px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      cursor: pointer;
-    }
-    .fb-tags button.on { background: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary); }
+    .fb-anon { font-size: 0.76rem; color: var(--brand); font-weight: 600; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     .fb-types { grid-template-columns: repeat(4, 1fr); }
-    .fb-types button { flex-direction: column; gap: 2px; font-size: 0.7rem; padding: 8px 4px; text-align: center; }
+    .fb-types button { flex-direction: column; gap: 2px; font-size: 0.75rem; padding: 8px 4px; text-align: center; }
     .fb-send { width: 100%; padding: 13px; font-size: 0.95rem; margin-top: 14px; }
 
     .recipe-pulse {
@@ -1588,7 +1245,7 @@
       left: 50%;
       bottom: calc(88px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(140px);
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       color: var(--text-primary);
       border-radius: var(--radius-pill);
       box-shadow: 0 10px 30px rgba(46, 61, 63, 0.22);
@@ -1613,16 +1270,16 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .recipe-pulse .pulse-x { background: transparent; font-size: 0.8rem; color: var(--text-muted); width: 30px; }
+    .recipe-pulse .pulse-x { background: transparent; font-size: 0.8rem; color: var(--text-secondary); width: 30px; }
     @media (min-width: 768px) { .recipe-pulse { bottom: 96px; } }
 
     /* ---------- Feedback v3 (professional form) ---------- */
     .fb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .fb-head h3 { margin: 0 0 4px; font-size: 1.12rem; letter-spacing: -0.01em; }
-    .fb-head p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+    .fb-head p { margin: 0; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; }
     .fb-form { margin-top: 14px; }
     .fb-form fieldset { border: none; margin: 0 0 16px; padding: 0; }
-    .fb-form legend { font-size: 0.8rem; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; padding: 0; }
+    .fb-form legend { font-size: 0.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; padding: 0; }
     .fb-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .fb-scale button {
       height: 44px;
@@ -1631,12 +1288,12 @@
       background: var(--bg-surface);
       font-family: inherit;
       font-size: 1rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text-primary);
       cursor: pointer;
     }
     .fb-scale button.on { background: var(--text-primary); color: var(--bg-surface); border-color: var(--text-primary); }
-    .fb-scale-ends { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; margin-top: 5px; }
+    .fb-scale-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; margin-top: 5px; }
     .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .fb-chips button {
       border: 1.5px solid var(--border-soft);
@@ -1645,23 +1302,23 @@
       padding: 8px 12px;
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-primary);
       cursor: pointer;
     }
-    .fb-chips button.on { background: rgba(199, 222, 201, 0.55); border-color: var(--accent-sage-deep); color: #2D5A34; }
+    .fb-chips button.on { background: var(--brand-soft); border-color: var(--brand); color: var(--ok-ink); }
     .fb-chips button.check.on::before { content: "✓ "; }
     .fb-done { text-align: center; padding: 18px 6px 4px; }
     .fb-done-icon {
       width: 64px; height: 64px; margin: 0 auto 14px;
       border-radius: 50%;
-      background: var(--accent-sage);
-      color: #2D5A34;
+      background: var(--brand-soft);
+      color: var(--ok-ink);
       display: flex; align-items: center; justify-content: center;
     }
     .fb-done-icon svg { width: 32px; height: 32px; }
     .fb-done h3 { margin: 0 0 6px; font-size: 1.2rem; }
-    .fb-done p { margin: 0 auto 18px; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; max-width: 340px; }
+    .fb-done p { margin: 0 auto 18px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; max-width: 340px; }
 
     /* ---------- Photo scanner ---------- */
     .scan-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -1669,51 +1326,51 @@
     .scan-drop {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 26px 16px;
-      border: 2px dashed var(--accent-sage-deep);
+      border: 2px dashed var(--brand);
       border-radius: var(--radius-md);
-      background: rgba(199, 222, 201, 0.25);
+      background: var(--brand-soft);
       cursor: pointer; text-align: center;
     }
     .scan-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
     .scan-drop strong { font-size: 0.98rem; color: var(--text-primary); }
     .scan-cam {
       width: 56px; height: 56px; border-radius: 50%;
-      background: var(--accent-sage-deep); color: #fff;
+      background: var(--brand); color: var(--brand-ink);
       display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
     }
     .scan-cam svg { width: 26px; height: 26px; }
-    .scan-left { font-size: 0.76rem; font-weight: 700; color: var(--accent-sage-deep); }
-    .scan-tip { font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; margin: 10px 2px 0; }
+    .scan-left { font-size: 0.76rem; font-weight: 600; color: var(--brand); }
+    .scan-tip { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 10px 2px 0; }
     .scan-state { text-align: center; padding: 14px 6px 4px; }
     .scan-state h4 { margin: 0 0 6px; font-size: 1.05rem; }
-    .scan-state p { margin: 0 auto 14px; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; max-width: 340px; }
+    .scan-state p { margin: 0 auto 14px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; max-width: 340px; }
     .scan-icon { font-size: 2rem; margin-bottom: 8px; }
     .scan-spinner {
       width: 44px; height: 44px; margin: 6px auto 14px;
-      border: 4px solid rgba(91, 140, 97, 0.2); border-top-color: var(--accent-sage-deep);
+      border: 4px solid var(--brand-soft); border-top-color: var(--brand);
       border-radius: 50%; animation: scanspin 0.9s linear infinite;
     }
     @keyframes scanspin { to { transform: rotate(360deg); } }
     .scan-progress {
       height: 12px; margin: 16px auto 8px; max-width: 340px;
-      border-radius: var(--radius-pill); background: rgba(91, 140, 97, 0.16); overflow: hidden;
+      border-radius: var(--radius-pill); background: var(--brand-soft); overflow: hidden;
     }
     .scan-progress-fill {
       height: 100%; width: 0; border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent-sage-deep), #7FB087);
+      background: linear-gradient(90deg, var(--brand), var(--ok));
       transition: width 0.25s linear;
     }
     .scan-progress-fill.slow {
-      background: repeating-linear-gradient(45deg, var(--accent-sage-deep) 0 10px, #7FB087 10px 20px);
+      background: repeating-linear-gradient(45deg, var(--brand) 0 10px, var(--ok) 10px 20px);
       background-size: 28px 28px;
       animation: scanslow 1s linear infinite;
     }
     @keyframes scanslow { to { background-position: 28px 0; } }
     .scan-progress-meta {
       display: flex; justify-content: space-between; max-width: 340px; margin: 0 auto 14px;
-      font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+      font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
     }
-    .scan-progress-meta strong { color: var(--accent-sage-deep); font-variant-numeric: tabular-nums; }
+    .scan-progress-meta strong { color: var(--brand); font-variant-numeric: tabular-nums; }
     .scan-found-title { margin: 0 0 4px; font-size: 1.02rem; }
     .scan-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 46vh; overflow-y: auto; }
     .scan-row {
@@ -1721,24 +1378,25 @@
       padding: 10px 12px; border-radius: var(--radius-md);
       background: var(--bg-surface); border: 1px solid var(--border-soft); cursor: pointer;
     }
-    .scan-row input { width: 18px; height: 18px; accent-color: var(--accent-sage-deep); flex-shrink: 0; }
+    .scan-row input { width: 18px; height: 18px; accent-color: var(--brand); flex-shrink: 0; }
     .scan-row.have { opacity: 0.6; cursor: default; }
     .scan-emoji { font-size: 1.25rem; }
     .scan-name { flex: 1; font-weight: 700; font-size: 0.9rem; }
-    .scan-have { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; }
+    .scan-have { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
     .fb-send[disabled] { opacity: 0.5; cursor: not-allowed; }
   </style>
+  <link rel="stylesheet" href="features.css" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <!-- HEADER WITH ORGANIC WAVE -->
+    <!-- HEADER -->
     <header class="app-header">
       <div class="header-top">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
             <!-- Custom Minimalist Botanical Leaf Bowl SVG -->
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E3D3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3C7.5 3 5 6.5 5 10.5c0 4 3 7.5 7 9.5 4-2 7-5.5 7-9.5C19 6.5 16.5 3 12 3z" fill="#C7DEC9" stroke="#2E3D3F"/>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3C7.5 3 5 6.5 5 10.5c0 4 3 7.5 7 9.5 4-2 7-5.5 7-9.5C19 6.5 16.5 3 12 3z" style="fill: var(--brand-soft)" stroke="currentColor"/>
               <path d="M12 7v11" />
               <path d="M12 12l3-2.5" />
               <path d="M12 14.5l-3-2.5" />
@@ -1746,36 +1404,22 @@
           </div>
           <div>
             <div class="brand-title">Savora</div>
-            <div class="brand-sub" id="brandSub">Zero-Waste Offline Pantry</div>
           </div>
         </div>
 
         <div class="header-controls">
-          <div class="stock-pill" id="headerStockPill">
-            <span class="dot dot-fresh"></span>
-            <span id="stockedCountText">0</span>
-          </div>
-          <button class="icon-btn" id="headerFeedbackBtn" onclick="openFeedbackModal()" aria-label="Send Feedback" title="Send Feedback">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+          <button class="settings-btn" id="settingsBtn" onclick="openSettings()" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+            <span class="badge-dot" hidden></span>
           </button>
-          <div class="lang-toggle" role="group" aria-label="Language">
-            <button class="lang-btn active" id="btnLangEN" onclick="setLanguage('en')">EN</button>
-            <button class="lang-btn" id="btnLangES" onclick="setLanguage('es')">ES</button>
-          </div>
         </div>
       </div>
 
-      <!-- Organic Soft Wave Divider -->
-      <svg class="header-wave" viewBox="0 0 460 24" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,12 C110,26 230,-4 350,12 C400,19 435,16 460,10 L460,24 L0,24 Z" fill="#F7F1E9"></path>
-      </svg>
     </header>
 
     <div class="app-body">
-      <!-- SHELF TRACKER: strip on phones, sidebar on iPad landscape / desktop -->
-      <aside class="shelfbar" id="shelfBar" aria-label="My Shelf"></aside>
       <!-- MAIN CONTENT CONTAINER -->
-      <main class="app-main" id="mainContent"></main>
+      <main class="app-main" id="mainContent" tabindex="-1"></main>
     </div>
 
     <!-- BOTTOM NAVIGATION BAR -->
@@ -1784,24 +1428,30 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="7" x2="9" y2="7.01"/><line x1="15" y1="7" x2="15" y2="7.01"/></svg>
         <span id="navPantry">Pantry</span>
       </button>
+      <button class="nav-btn" data-tab="shelf" onclick="switchTab('shelf')">
+        <svg viewBox="0 0 24 24"><path d="M5 10h14l-1.5 9a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M3 10h18"/><path d="M8 10l3-6"/><path d="M16 10l-3-6"/></svg>
+        <span id="navShelf">My Shelf</span>
+        <span class="nav-badge" id="shelfBadge" hidden></span>
+      </button>
       <button class="nav-btn" data-tab="cook" onclick="switchTab('cook')">
         <svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v1a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-1a1 1 0 0 1 1-1z"/><path d="M8 7c0-1.5 1-2.5 1-4"/><path d="M12 7c0-1.5 1-2.5 1-4"/><path d="M16 7c0-1.5 1-2.5 1-4"/></svg>
         <span id="navCook">Cook</span>
       </button>
-      <button class="nav-btn" data-tab="impact" onclick="switchTab('impact')">
-        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M21.2 8A10 10 0 0 0 16 2.8V8h5.2z"/></svg>
-        <span id="navImpact">Impact</span>
+      <button class="nav-btn" data-tab="fav" onclick="switchTab('fav')">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="navFav">Favorites</span>
+        <span class="nav-badge" id="favBadge" hidden></span>
       </button>
-      <button class="nav-btn" data-tab="plan" onclick="switchTab('plan')">
-        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span id="navPlan">Pro</span>
+      <button class="nav-btn" data-tab="impact" onclick="switchTab('impact')">
+        <svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.8 0-3.4-2-5.6-3.6-7.4C13.9 6 13 4.4 13 2c-3.5 2-5.2 5-4.8 8-1.2-.4-2-1.4-2.2-2.6C4.8 9 4.500 11 4.500 15.2 4.500 19.300 8 22 12 22z"/></svg>
+        <span id="navImpact">Calories</span>
       </button>
     </nav>
   </div>
 
   <!-- MODAL / BOTTOM SHEET -->
   <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-sheet" id="modalContent"></div>
+    <div class="modal-sheet" id="modalContent" role="dialog" aria-modal="true" tabindex="-1"></div>
   </div>
 
   <!-- TOAST MESSAGE -->
@@ -1816,17 +1466,11 @@
        ========================================================================= */
     const I18N = {
       en: {
-        brandSub: "Zero-Waste Offline Pantry",
         stocked: "stocked",
         nav: { pantry: "Pantry", cook: "Cook", impact: "Impact", plan: "Pro" },
         pantry: {
           searchPlaceholder: "Search ingredients...",
           addBtn: "+ Add",
-          quickKits: "Quick Preset Kits",
-          kitStarter: "Starter Pantry",
-          kitShelf: "Shelf-Stable / Minimal Gear",
-          kitProtein: "High-Protein",
-          kitClear: "Clear",
           tapHint: "Tap to stock • Tap dot for freshness",
           fresh: "Fresh",
           soon: "Use Soon",
@@ -1875,89 +1519,62 @@
           smartSwap: "Smart Swap",
           swapLocked: "Unlock Pro to see local ingredient swaps",
           macrosLocked: "Unlock Pro for full macro breakdown bars",
-          cookedBtn: "Cooked This! (+Save)",
           estCost: "Est. Cost",
           noRecipes: "No recipes match these filters. Try stocking more items or clearing filters.",
           equip: { nocook: "No-Cook / Micro", onepan: "1-Pan" }
         },
-        impact: {
-          saved: "Est. $ Saved",
-          rescued: "Items Rescued",
-          cooked: "Meals Cooked",
-          waste: "Waste Logged",
-          bundlerTitle: "Auto Meal-Prep Bundler",
-          bundlerSub: "Local overlap optimizer finds 3 recipes sharing the most ingredients.",
-          sharedIngs: "Shared ingredients",
-          estBundleCost: "Est. 3-meal cost",
-          proUnlockBtn: "Enable Demo Pro Mode",
-          wasteFormTitle: "Log Food Waste",
-          wasteItem: "Item tossed",
-          wasteCost: "Est. cost ($)",
-          wasteReason: "Reason",
-          reasons: { expired: "Expired", spoiled: "Spoiled", leftovers: "Uneaten Leftovers" },
-          logWasteBtn: "Log Waste",
-          activityTitle: "Recent Activity",
-          noActivity: "Cook a recipe or log an item to start tracking your impact."
-        },
         plan: {
-          demoTitle: "Demo Pro Mode",
-          demoSub: "Toggle ON to showcase all Premium features live in class.",
+          demoTitle: "Savora Pro preview",
+          on: "On",
+          off: "Off",
+          demoSub: "Turn on to try the Pro features. No payment needed.",
           freeTitle: "Free",
           freePrice: "$0 / mo",
           proTitle: "Savora Pro",
           proPrice: "$3.99 / mo",
           freeFeatures: [
-            "Visual tap-to-stock pantry (48+ items)",
+            "Visual pantry with 85+ items & amount tracking",
             "Instant % recipe matching",
             "Equipment & time filters",
-            "Favorites & basic waste log"
+            "Favorites & calorie log"
           ],
           proFeatures: [
             "Smart Local Ingredient Swaps",
-            "Auto Meal-Prep Overlap Bundler",
             "Full Calorie & Macro Bars",
-            "Dietary Filters (Veg, DF, GF)",
-            "Advanced Savings Dashboard"
-          ],
-          bizTitle: "Zero-API Business Model",
-          bizPoints: [
-            "$0 Server & AI Costs: 100% on-device matching engine & local storage means near-100% gross margin.",
-            "Offline Reliability: Works anywhere—dorms, grocery aisles, or deployment with zero signal.",
-            "Privacy-First: User pantry data never leaves the device.",
-            "Revenue: Freemium ($3.99/mo), light Free-tier banners & local supermarket partnerships."
+            "Dietary Filters (Veg, DF, GF)"
           ],
           utilitiesTitle: "Data Tools",
           exportBtn: "Export Pantry JSON",
+          importBtn: "Import JSON",
+          importTitle: "Restore a backup",
+          importWarn: "This replaces the pantry, favorites and calorie history on this device.",
+          importFile: "Choose a backup file",
+          importPaste: "Or paste the copied JSON",
           resetBtn: "Start Fresh",
           confirmResetTitle: "Start fresh?",
-          confirmResetDesc: "This empties your shelf, favorites and impact stats on this device. It can't be undone.",
+          confirmResetDesc: "This erases your pantry, favorites, calorie log and stats on this device, and starts the welcome tour again. It can't be undone.",
           confirmYes: "Yes, Reset"
         },
         toasts: {
-          kitLoaded: "Preset kit loaded!",
           cleared: "Pantry cleared",
           addedCustom: "Added to your pantry!",
-          cooked: "Meal logged! Savings & impact updated.",
-          wasteLogged: "Waste entry logged.",
           exported: "Pantry & state JSON copied to clipboard!",
+          downloaded: "Backup file downloaded",
+          exportFailed: "Couldn't export. Nothing was copied or saved.",
+          imported: "Backup restored",
+          importBad: "That isn't a Savora backup. Nothing was changed.",
           resetDone: "All cleared. Fresh start.",
-          proOn: "Demo Pro Mode Activated!",
+          proOn: "Pro preview on",
           proOff: "Switched to Free Tier",
-          proNeeded: "Enable Demo Pro Mode in the Pro tab to unlock."
+          proNeeded: "Turn on the Pro preview in Pro and settings to unlock."
         }
       },
       es: {
-        brandSub: "Despensa Offline Cero Desperdicio",
         stocked: "en casa",
         nav: { pantry: "Despensa", cook: "Recetas", impact: "Ahorro", plan: "Plan" },
         pantry: {
           searchPlaceholder: "Buscar ingredientes...",
           addBtn: "+ Añadir",
-          quickKits: "Kits Rápidos",
-          kitStarter: "Despensa Básica",
-          kitShelf: "No Perecederos / Básico",
-          kitProtein: "Alta Proteína",
-          kitClear: "Limpiar",
           tapHint: "Toca para marcar • Toca el punto para frescura",
           fresh: "Fresco",
           soon: "Usar Pronto",
@@ -2006,75 +1623,54 @@
           smartSwap: "Sustituto Local",
           swapLocked: "Activa Pro para ver sustitutos locales",
           macrosLocked: "Activa Pro para ver barras de macros",
-          cookedBtn: "¡La Cociné! (+Ahorro)",
           estCost: "Costo Est.",
           noRecipes: "No hay recetas con estos filtros. Añade más ingredientes o quita filtros.",
           equip: { nocook: "Sin Cocción / Micro", onepan: "1 Sartén" }
         },
-        impact: {
-          saved: "Ahorro Est.",
-          rescued: "Rescatados",
-          cooked: "Cocinadas",
-          waste: "Desperdicio",
-          bundlerTitle: "Planificador Meal-Prep",
-          bundlerSub: "Algoritmo local que agrupa 3 recetas que comparten más ingredientes.",
-          sharedIngs: "Ingredientes compartidos",
-          estBundleCost: "Costo est. (3 comidas)",
-          proUnlockBtn: "Activar Modo Demo Pro",
-          wasteFormTitle: "Registrar Desperdicio",
-          wasteItem: "Alimento desechado",
-          wasteCost: "Costo est. ($)",
-          wasteReason: "Motivo",
-          reasons: { expired: "Vencido", spoiled: "Dañado", leftovers: "Sobras no comidas" },
-          logWasteBtn: "Registrar",
-          activityTitle: "Actividad Reciente",
-          noActivity: "Cocina una receta o registra un gasto para ver tu impacto."
-        },
         plan: {
-          demoTitle: "Modo Demo Pro",
-          demoSub: "Actívalo para mostrar todas las funciones Premium en vivo en clase.",
+          demoTitle: "Vista previa de Savora Pro",
+          on: "Activa",
+          off: "Apagada",
+          demoSub: "Actívalo para probar las funciones Pro. Sin pagos.",
           freeTitle: "Gratis",
           freePrice: "$0 / mes",
           proTitle: "Savora Pro",
           proPrice: "$3.99 / mes",
           freeFeatures: [
-            "Despensa visual (48+ alimentos)",
+            "Despensa visual con 85+ alimentos y cantidades",
             "Cálculo instantáneo de % de recetas",
             "Filtros de equipo y tiempo",
-            "Favoritas y registro de desperdicio"
+            "Favoritas y registro de calorías"
           ],
           proFeatures: [
             "Sustitutos Inteligentes Locales",
-            "Planificador Meal-Prep Automático",
             "Desglose Completo de Macros",
-            "Filtros Dietéticos (Veg, Sin Lácteos, GF)",
-            "Panel Avanzado de Ahorros"
-          ],
-          bizTitle: "Modelo de Negocio Cero-API",
-          bizPoints: [
-            "$0 Costos de IA y Servidores: Todo corre 100% local en el teléfono con margen cercano al 100%.",
-            "Funciona Sin Internet: Ideal para el supermercado, universidad o viajes sin señal.",
-            "Privacidad Total: Tus datos nunca salen del dispositivo.",
-            "Ingresos: Freemium ($3.99/mes), anuncios discretos en versión gratis y alianzas con supermercados."
+            "Filtros Dietéticos (Veg, Sin Lácteos, GF)"
           ],
           utilitiesTitle: "Herramientas de Datos",
           exportBtn: "Exportar JSON",
+          importBtn: "Importar JSON",
+          importTitle: "Restaurar una copia",
+          importWarn: "Esto reemplaza la despensa, los favoritos y el historial de calorías de este dispositivo.",
+          importFile: "Elige un archivo de copia",
+          importPaste: "O pega el JSON copiado",
           resetBtn: "Empezar de Cero",
           confirmResetTitle: "¿Empezar de cero?",
-          confirmResetDesc: "Esto vacía tu alacena, favoritas y estadísticas en este equipo. No se puede deshacer.",
+          confirmResetDesc: "Esto borra tu despensa, favoritos, registro de calorías y estadísticas en este equipo, y vuelve a mostrar la bienvenida. No se puede deshacer.",
           confirmYes: "Sí, Reiniciar"
         },
         toasts: {
-          kitLoaded: "¡Kit cargado en despensa!",
           cleared: "Despensa limpiada",
           addedCustom: "¡Añadido a tu despensa!",
-          cooked: "¡Receta registrada! Ahorro actualizado.",
-          wasteLogged: "Desperdicio registrado.",
           exported: "¡JSON copiado al portapapeles!",
+          downloaded: "Archivo de copia descargado",
+          exportFailed: "No se pudo exportar. No se copió ni guardó nada.",
+          imported: "Copia restaurada",
+          importBad: "Eso no es una copia de Savora. No se cambió nada.",
           resetDone: "Todo borrado. Empiezas de cero.",
-          proOn: "¡Modo Demo Pro Activado!",
+          proOn: "Vista previa Pro activada",
           proOff: "Cambiado a versión Gratis",
-          proNeeded: "Activa el Modo Demo Pro en la pestaña Plan."
+          proNeeded: "Activa la vista previa en Pro y ajustes."
         }
       }
     };
@@ -2914,14 +2510,14 @@
       },
       install: {
         cardTitle: "Install Savora",
-        cardSub: "Put it on your home screen or desktop. Works fully offline once installed.",
+        cardSub: "Put it on your home screen or desktop.",
         btn: "Install App",
         installed: "Installed. You're running the app version.",
         iosTitle: "Add Savora to your iPhone or iPad",
         iosStep1: "Open this page in Safari.",
         iosStep2: "Tap the Share button",
         iosStep3: "Scroll down and tap \"Add to Home Screen\", then \"Add\".",
-        iosStep4: "Open Savora from your home screen. It runs full-screen and offline.",
+        iosStep4: "Open Savora from your home screen. It runs full-screen.",
         desktopTitle: "Install on your computer",
         desktopStep1: "Open this page in Chrome or Edge.",
         desktopStep2: "Click the install icon at the right end of the address bar, or open the browser menu and choose \"Install Savora\".",
@@ -2950,14 +2546,14 @@
       },
       install: {
         cardTitle: "Instalar Savora",
-        cardSub: "Ponla en tu pantalla de inicio o escritorio. Funciona sin internet una vez instalada.",
+        cardSub: "Ponla en tu pantalla de inicio o escritorio.",
         btn: "Instalar App",
         installed: "Instalada. Estás usando la versión app.",
         iosTitle: "Añadir Savora a tu iPhone o iPad",
         iosStep1: "Abre esta página en Safari.",
         iosStep2: "Toca el botón Compartir",
         iosStep3: "Baja y toca \"Agregar a inicio\" y luego \"Agregar\".",
-        iosStep4: "Abre Savora desde tu pantalla de inicio. Corre en pantalla completa y sin internet.",
+        iosStep4: "Abre Savora desde tu pantalla de inicio. Corre en pantalla completa.",
         desktopTitle: "Instalar en tu computadora",
         desktopStep1: "Abre esta página en Chrome o Edge.",
         desktopStep2: "Haz clic en el ícono de instalar al final de la barra de direcciones, o en el menú del navegador elige \"Instalar Savora\".",
@@ -2965,14 +2561,13 @@
         gotIt: "Entendido"
       }
     });
-    I18N.en.plan.freeFeatures[0] = "Visual pantry with 85+ items & amount tracking";
-    I18N.es.plan.freeFeatures[0] = "Despensa visual con 85+ alimentos y cantidades";
 
     /* =========================================================================
        5. STATE & LOCALSTORAGE PERSISTENCE
        ========================================================================= */
     const STORAGE_KEY = "savora_offline_state_v1";
 
+    // The old demo pantry, kept only so clearLegacyDemoSeed can recognize and remove it
     const PRESET_KITS = {
       starter: {
         canned_tuna: "shelf", eggs: "fresh", black_beans: "shelf", white_rice: "shelf",
@@ -3013,6 +2608,9 @@
         deviceId: "", // random, anonymous; only used by the scanner's per-device limit
         customIngredients: [],
         favorites: [],
+        foodLog: [], // { id, day, name, kcal per serving, servings }
+        myFoods: [], // foods the user typed in with their own calories
+        calorieGoal: 2000,
         pantrySearch: "",
         pantryCat: "all",
         cookSearch: "",
@@ -3024,7 +2622,9 @@
           wasteDollars: 0
         },
         activity: [],
-        demoSeedCleared: true
+        demoSeedCleared: true,
+        tutorialDone: false, // the welcome screen and tour show until this is true
+        lastExpiryNudgeDay: 0
       };
     }
 
@@ -3062,6 +2662,8 @@
         const merged = { ...getDefaultState(), ...parsed };
         if (!merged.qty || typeof merged.qty !== "object") merged.qty = {};
         merged.demoSeedCleared = Boolean(parsed.demoSeedCleared);
+        // People who already use the app don't get the first-run tour
+        if (typeof parsed.tutorialDone !== "boolean") merged.tutorialDone = Object.keys(parsed.pantry || {}).length > 0 || (parsed.foodLog || []).length > 0;
         return clearLegacyDemoSeed(merged);
       } catch (e) {
         return getDefaultState();
@@ -3099,73 +2701,7 @@
        ========================================================================= */
 
     // Scores every recipe by % pantry match + boosts recipes rescuing "Use Soon" items
-    function scoreRecipes() {
-      return RECIPES_DB.map(recipe => {
-        const total = recipe.ingredients.length;
-        let owned = 0;
-        let rescuesSoon = 0;
-        const missingIds = [];
 
-        recipe.ingredients.forEach(ingId => {
-          const status = state.pantry[ingId];
-          if (status) {
-            owned++;
-            if (status === "soon") rescuesSoon++;
-          } else {
-            missingIds.push(ingId);
-          }
-        });
-
-        const matchPct = Math.round((owned / total) * 100);
-        // Weighted sort score: match % + 12 pts per "Use Soon" ingredient rescued
-        const weightedScore = matchPct + (rescuesSoon * 12);
-
-        return {
-          ...recipe,
-          ownedCount: owned,
-          totalCount: total,
-          matchPct,
-          rescuesSoon,
-          missingIds,
-          weightedScore
-        };
-      }).sort((a, b) => b.weightedScore - a.weightedScore || a.time - b.time);
-    }
-
-    // Local Overlap Optimizer: Finds the best 3-recipe meal-prep bundle maximizing shared ingredients & pantry match
-    function computeBestMealPrepBundle() {
-      const scored = scoreRecipes().slice(0, 12); // top 12 candidates for fast O(n^3) local check
-      let bestBundle = null;
-      let bestScore = -1;
-
-      for (let i = 0; i < scored.length; i++) {
-        for (let j = i + 1; j < scored.length; j++) {
-          for (let k = j + 1; k < scored.length; k++) {
-            const trio = [scored[i], scored[j], scored[k]];
-            const freq = {};
-            trio.forEach(r => {
-              r.ingredients.forEach(id => {
-                freq[id] = (freq[id] || 0) + 1;
-              });
-            });
-            const shared = Object.keys(freq).filter(id => freq[id] >= 2);
-            const avgMatch = (trio[0].matchPct + trio[1].matchPct + trio[2].matchPct) / 3;
-            const bundleScore = (shared.length * 18) + avgMatch;
-
-            if (bundleScore > bestScore) {
-              bestScore = bundleScore;
-              bestBundle = {
-                recipes: trio,
-                sharedIds: shared,
-                totalCost: trio.reduce((s, r) => s + r.cost, 0),
-                avgMatch: Math.round(avgMatch)
-              };
-            }
-          }
-        }
-      }
-      return bestBundle;
-    }
 
     /* =========================================================================
        7. UI RENDERERS & INTERACTIONS
@@ -3189,7 +2725,7 @@
       el.classList.toggle("has-action", Boolean(actionFn));
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), actionFn ? 6000 : 2300);
+      window._toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), actionFn ? 4000 : 2300);
     }
 
     function setLanguage(lang) {
@@ -3205,116 +2741,31 @@
       document.getElementById("mainContent").scrollTop = 0;
     }
 
-    function updateHeaderAndNav() {
-      document.getElementById("brandSub").textContent = t("brandSub");
-      const count = Object.keys(state.pantry).length;
-      document.getElementById("stockedCountText").textContent = `${count} ${t("stocked")}`;
 
-      document.getElementById("btnLangEN").classList.toggle("active", state.lang === "en");
-      document.getElementById("btnLangES").classList.toggle("active", state.lang === "es");
-
-      const fbBtn = document.getElementById("headerFeedbackBtn");
-      if (fbBtn) {
-        fbBtn.setAttribute("aria-label", t("feedback.open"));
-        fbBtn.title = t("feedback.open");
-        const waiting = Array.isArray(state.feedbackQueue) && state.feedbackQueue.length > 0;
-        const dot = fbBtn.querySelector(".badge-dot");
-        if (waiting && !dot) fbBtn.insertAdjacentHTML("beforeend", '<span class="badge-dot"></span>');
-        if (!waiting && dot) dot.remove();
-      }
-      document.getElementById("navPantry").textContent = t("nav.pantry");
-      document.getElementById("navCook").textContent = t("nav.cook");
-      document.getElementById("navImpact").textContent = t("nav.impact");
-      document.getElementById("navPlan").textContent = t("nav.plan");
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === state.tab);
-      });
-    }
-
-    function renderApp() {
-      updateHeaderAndNav();
-      renderShelf();
-      const main = document.getElementById("mainContent");
-      if (state.tab === "pantry") renderPantryTab(main);
-      else if (state.tab === "cook") renderCookTab(main);
-      else if (state.tab === "impact") renderImpactTab(main);
-      else if (state.tab === "plan") renderPlanTab(main);
-    }
 
     /* --- TAB 1: PANTRY --- */
-    function renderPantryTab(container) {
-      const cats = ["all", "proteins", "grains", "canned", "produce", "dairy", "condiments"];
-      const allIngs = getAllIngredients();
-      const q = state.pantrySearch.trim().toLowerCase();
+    function pantryResultsHtml() {
+      const filtered = pantryList();
 
-      const filtered = allIngs.filter(item => {
-        const matchCat = state.pantryCat === "all" || item.cat === state.pantryCat;
-        const matchQ = !q || normText(item.en + " " + item.es).includes(normText(q));
-        return matchCat && matchQ;
-      });
-
-      container.innerHTML = `
-        <div class="search-row">
-          <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667A7C" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="pantrySearchInput" placeholder="${t('pantry.searchPlaceholder')}" value="${escapeHtml(state.pantrySearch)}" oninput="onPantrySearch(this.value)" />
-          </div>
-          <button class="btn btn-surface scan-btn" onclick="openScanModal()" aria-label="${t('scan.title')}">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span class="hide-xs">${t('scan.btn')}</span>
-          </button>
-          <button class="btn btn-primary" onclick="openAddIngredientModal()">${t('pantry.addBtn')}</button>
-        </div>
-
-        <div class="section-row" style="margin-top:6px;">
-          <h2 class="section-title">${t('pantry.quickKits')}</h2>
-        </div>
-        <div class="chip-strip">
-          <button class="chip preset" onclick="applyKit('starter')">✨ ${t('pantry.kitStarter')}</button>
-          <button class="chip preset" onclick="applyKit('shelf')">🥫 ${t('pantry.kitShelf')}</button>
-          <button class="chip preset" onclick="applyKit('protein')">💪 ${t('pantry.kitProtein')}</button>
-          <button class="chip" onclick="clearPantry()">✕ ${t('pantry.kitClear')}</button>
-        </div>
-
-        <div class="chip-strip" style="margin-top:2px;">
-          ${cats.map(c => `
-            <button class="chip ${state.pantryCat === c ? 'active' : ''}" onclick="setPantryCat('${c}')">${t('categories.' + c)}</button>
-          `).join("")}
-        </div>
-
-        <div class="legend-bar">
-          <span class="legend-item"><span class="dot dot-fresh"></span> ${t('pantry.fresh')}</span>
-          <span class="legend-item"><span class="dot dot-soon"></span> ${t('pantry.soon')}</span>
-          <span class="legend-item"><span class="dot dot-shelf"></span> ${t('pantry.shelf')}</span>
-        </div>
-
+      return `
         <div class="section-row" style="margin: 4px 2px 6px;">
-          <span class="section-hint">${t('pantry.tapHint')}</span>
+          <span class="section-hint">${t('pantry.stockHint')}</span>
           <span class="section-hint"><strong>${filtered.length}</strong></span>
         </div>
-
         ${filtered.length === 0 ? `<div class="empty-state">${t('pantry.emptySearch')}</div>` : `
           <div class="pantry-grid">
             ${filtered.map(item => {
               const status = state.pantry[item.id];
               const isStocked = Boolean(status);
               const label = state.lang === "es" ? item.es : item.en;
-              const statusLabel = status ? t('pantry.' + status) : "";
-              const dotClass = status === "soon" ? "dot-soon" : (status === "shelf" ? "dot-shelf" : "dot-fresh");
 
               return `
-                <div class="ing-card ${isStocked ? 'stocked' : ''}" data-status="${status || ''}" onclick="toggleIngredient('${item.id}')">
-                  ${isStocked ? `<button class="card-qty ${isLow(item.id) ? 'low' : ''}" onclick="openQtyEditor('${item.id}', event)" aria-label="${t('shelf.amount')}">${fmtNum(getQty(item.id).n)} ${escapeHtml(unitLabel(getQty(item.id).unit))}</button>` : ''}
-                  <div class="ing-badge">${item.emoji}</div>
-                  <div class="ing-name">${escapeHtml(label)}</div>
-                  ${isStocked ? `
-                    <button class="status-pill-btn ${status}" onclick="cycleStatus(event, '${item.id}')" title="Change freshness">
-                      <span class="dot ${dotClass}"></span>
-                      ${statusLabel}
-                    </button>
-                  ` : `<span class="ing-unstocked-hint">${t('pantry.tapToStock')}</span>`}
-                </div>
+                <button type="button" id="ing-${item.id}" class="ing-card ${isStocked ? 'stocked' : ''}" data-status="${status || ''}" data-cat="${escapeHtml(item.cat || '')}" onclick="${isStocked ? 'openQtyEditor' : 'toggleIngredient'}('${item.id}')">
+                  ${isPinned(item.id) ? `<span class="pin-mark tile-pin" aria-label="${t('pin.saved')}">★</span>` : ''}
+                  <span class="ing-badge" aria-hidden="true">${escapeHtml(item.emoji)}</span>
+                  <span class="ing-name">${escapeHtml(label)}</span>
+                  ${isStocked ? `<span class="ing-stock ${status} ${isLow(item.id) ? 'low' : ''}">${escapeHtml(stockLine(item.id))}</span>` : ''}
+                </button>
               `;
             }).join("")}
           </div>
@@ -3322,11 +2773,36 @@
       `;
     }
 
+    function updatePantryResults() {
+      const results = document.getElementById("pantryResults");
+      if (results) results.innerHTML = pantryResultsHtml();
+    }
+
+    function renderPantryTab(container) {
+      const cats = ["all", "proteins", "grains", "canned", "produce", "dairy", "condiments"];
+      container.innerHTML = `
+        <div class="search-row">
+          ${searchBoxHtml("pantrySearchInput", state.pantrySearch, t('pantry.searchPlaceholder'), "onPantrySearch")}
+          <button class="btn btn-secondary scan-btn" onclick="openScanModal()" aria-label="${t('scan.title')}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="hide-xs">${t('scan.btn')}</span>
+          </button>
+          <button class="btn btn-primary" onclick="openAddIngredientModal()">${t('pantry.addBtn')}</button>
+        </div>
+
+        <div class="chip-strip" style="margin-top:2px;">
+          ${cats.map(c => `
+            <button class="chip ${state.pantryCat === c ? 'active' : ''}" onclick="setPantryCat('${c}')">${t('categories.' + c)}</button>
+          `).join("")}
+        </div>
+        ${filterBarHtml("pantry")}
+        <div id="pantryResults">${pantryResultsHtml()}</div>
+      `;
+    }
+
     function onPantrySearch(val) {
       state.pantrySearch = val;
-      renderPantryTab(document.getElementById("mainContent"));
-      const inp = document.getElementById("pantrySearchInput");
-      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+      updatePantryResults();
     }
 
     function setPantryCat(cat) {
@@ -3345,30 +2821,8 @@
       refreshStockViews();
     }
 
-    function cycleStatus(event, id) {
-      event.stopPropagation();
-      const order = ["fresh", "soon", "shelf"];
-      const current = state.pantry[id] || "fresh";
-      const next = order[(order.indexOf(current) + 1) % order.length];
-      state.pantry[id] = next;
-      refreshStockViews();
-    }
 
-    function applyKit(kitName) {
-      state.pantry = { ...PRESET_KITS[kitName] };
-      state.qty = {};
-      saveState();
-      showToast(t("toasts.kitLoaded"));
-      renderApp();
-    }
 
-    function clearPantry() {
-      state.pantry = {};
-      state.qty = {};
-      saveState();
-      showToast(t("toasts.cleared"));
-      renderApp();
-    }
 
     function openAddIngredientModal() {
       const modal = document.getElementById("modalContent");
@@ -3379,7 +2833,7 @@
         <form onsubmit="submitCustomIngredient(event)">
           <div class="form-group">
             <label class="form-label">${t('pantry.itemName')}</label>
-            <input class="form-input" id="customName" required maxlength="32" placeholder="e.g. Sardines / Plantains" />
+            <input class="form-input" id="customName" required maxlength="32" placeholder="${t('pantry.customPlaceholder')}" />
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -3413,9 +2867,19 @@
               <option value="shelf">${t('pantry.shelf')}</option>
             </select>
           </div>
+          <div class="form-group">
+            <label class="form-label" for="customDate">${t('pantry.useBy')}</label>
+            <input class="form-input" id="customDate" type="date" />
+            <div class="filter-hint">${t('pantry.useByHint')}</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customKcal">${t('pantry.totalKcal')}</label>
+            <input class="form-input" id="customKcal" type="number" inputmode="numeric" min="0" max="20000" step="1" />
+            <div class="filter-hint">${t('pantry.totalKcalHint')}</div>
+          </div>
           <div style="display:flex; gap:8px; margin-top:14px;">
-            <button type="button" class="btn btn-surface" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
-            <button type="submit" class="btn btn-sage" style="flex:2;">${t('pantry.saveItem')}</button>
+            <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
+            <button type="submit" class="btn btn-primary" style="flex:2;">${t('pantry.saveItem')}</button>
           </div>
         </form>
       `;
@@ -3433,7 +2897,13 @@
       if (!name) return;
 
       const id = "custom_" + Date.now();
-      state.customIngredients.push({ id, en: name, es: name, cat, emoji, defaultStatus: status, unit });
+      const kcal = Math.min(20000, Math.round(Number(document.getElementById("customKcal").value) || 0));
+      const days = daysUntil(document.getElementById("customDate").value);
+      const item = { id, en: name, es: name, cat, emoji, defaultStatus: status, unit };
+      if (kcal > 0) item.kcal = kcal;
+      if (days > 0) item.life = Math.min(days, 3650);
+      state.customIngredients.push(item);
+      if (days !== null) state.expiry[id] = { d: todayNum() + Math.max(-365, Math.min(3650, days)), added: Date.now() };
       state.pantry[id] = status;
       state.qty[id] = { n, unit, low: 0 };
       saveState();
@@ -3443,430 +2913,22 @@
     }
 
     /* --- TAB 2: COOK / RECIPES --- */
-    function renderCookTab(container) {
-      const scored = scoreRecipes();
-      const q = state.cookSearch.trim().toLowerCase();
 
-      const baseFilters = ["all", "ready", "nocook", "onepan", "quick", "protein", "fav"];
-      const proFilters = ["veg", "df", "gf"];
 
-      const filtered = scored.filter(r => {
-        if (q && !normText(r.en + " " + r.es).includes(normText(q))) return false;
-
-        switch (state.cookFilter) {
-          case "ready": return r.matchPct === 100;
-          case "nocook": return r.equip === "nocook";
-          case "onepan": return r.equip === "onepan";
-          case "quick": return r.time <= 15;
-          case "protein": return r.pro >= 25;
-          case "fav": return state.favorites.includes(r.id);
-          case "veg": return r.tags.includes("veg");
-          case "df": return r.tags.includes("df");
-          case "gf": return r.tags.includes("gf");
-          default: return true;
-        }
-      });
-
-      container.innerHTML = `
-        <div class="search-row">
-          <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667A7C" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="cookSearchInput" placeholder="${t('cook.searchPlaceholder')}" value="${escapeHtml(state.cookSearch)}" oninput="onCookSearch(this.value)" />
-          </div>
-        </div>
-
-        <div class="chip-strip">
-          ${baseFilters.map(f => `
-            <button class="chip ${state.cookFilter === f ? 'active' : ''}" onclick="setCookFilter('${f}')">${t('cook.filters.' + f)}</button>
-          `).join("")}
-          ${proFilters.map(f => `
-            <button class="chip ${state.cookFilter === f ? 'active' : (state.proMode ? '' : 'pro-locked')}" onclick="setCookFilter('${f}', true)">
-              ${state.proMode ? '' : '🔒 '}${t('cook.filters.' + f)}
-            </button>
-          `).join("")}
-        </div>
-
-        ${filtered.length === 0 ? `<div class="empty-state">${t('cook.noRecipes')}</div>` : `
-          <div class="recipe-list">
-            ${filtered.map(r => {
-              const title = state.lang === "es" ? r.es : r.en;
-              const isFav = state.favorites.includes(r.id);
-              const badgeClass = r.matchPct === 100 ? "match-100" : (r.matchPct >= 60 ? "match-mid" : "match-low");
-              const badgeText = r.matchPct === 100 ? `✓ ${t('cook.ready')}` : `${r.matchPct}% ${t('cook.match')}`;
-              const missingNames = r.missingIds.map(id => {
-                const ing = getIngredientById(id);
-                return ing ? (state.lang === "es" ? ing.es : ing.en) : id;
-              });
-
-              return `
-                <article class="recipe-card" onclick="openRecipeModal('${r.id}')">
-                  <div class="recipe-banner" style="background: linear-gradient(135deg, ${r.palette[0]} 0%, ${r.palette[1]} 100%);">
-                    <!-- Organic pastel geometric accent -->
-                    <svg style="position:absolute; inset:0; width:100%; height:100%; opacity:0.35;" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-                      <circle cx="340" cy="20" r="70" fill="#FCF9F5" />
-                      <path d="M0,90 Q120,40 240,95 T400,80 L400,120 L0,120 Z" fill="#FCF9F5" />
-                    </svg>
-                    <span class="match-badge ${badgeClass}">${badgeText}</span>
-                    ${r.rescuesSoon > 0 ? `<span class="rescue-badge"><span class="dot dot-soon"></span> ${t('cook.rescuesSoon')} (${r.rescuesSoon})</span>` : ''}
-                    <button class="fav-btn" onclick="toggleFavorite(event, '${r.id}')" aria-label="Favorite">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? '#D96B52' : 'none'}" stroke="${isFav ? '#D96B52' : '#2E3D3F'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                    </button>
-                    <div class="recipe-banner-emoji">${r.emoji}</div>
-                  </div>
-                  <div class="recipe-body">
-                    <h3 class="recipe-title">${escapeHtml(title)}</h3>
-                    <div class="recipe-meta">
-                      <span class="meta-pill">⏱ ${r.time}m</span>
-                      <span class="meta-pill">${t('cook.equip.' + r.equip)}</span>
-                      <span class="meta-pill macro">${r.cal} kcal • ${r.pro}g P</span>
-                    </div>
-                    <div class="missing-line">
-                      ${missingNames.length === 0
-                        ? `<strong style="color:#43784A;">✓ ${t('cook.allOwned')}</strong>`
-                        : `<strong>${t('cook.missing')}:</strong> ${escapeHtml(missingNames.join(", "))}`}
-                    </div>
-                  </div>
-                </article>
-              `;
-            }).join("")}
-          </div>
-        `}
-      `;
-    }
-
-    function onCookSearch(val) {
-      state.cookSearch = val;
-      renderCookTab(document.getElementById("mainContent"));
-      const inp = document.getElementById("cookSearchInput");
-      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
-    }
-
-    function setCookFilter(f, requiresPro = false) {
-      if (requiresPro && !state.proMode) {
-        showToast(t("toasts.proNeeded"));
-        return;
-      }
-      state.cookFilter = f;
-      saveState();
-      renderCookTab(document.getElementById("mainContent"));
-    }
-
-    function toggleFavorite(event, id) {
-      event.stopPropagation();
-      const idx = state.favorites.indexOf(id);
-      if (idx >= 0) state.favorites.splice(idx, 1);
-      else state.favorites.push(id);
-      saveState();
-      renderCookTab(document.getElementById("mainContent"));
-    }
-
-    function openRecipeModal(recipeId) {
-      const scored = scoreRecipes().find(r => r.id === recipeId);
-      if (!scored) return;
-
-      const title = state.lang === "es" ? scored.es : scored.en;
-      const steps = scored.steps[state.lang];
-      const modal = document.getElementById("modalContent");
-
-      const ingHtml = scored.ingredients.map(id => {
-        const ing = getIngredientById(id);
-        const name = ing ? (state.lang === "es" ? ing.es : ing.en) : id;
-        const ownedStatus = state.pantry[id];
-        const swap = SUBSTITUTIONS_DB[id];
-
-        return `
-          <div class="check-row">
-            <div style="flex:1;">
-              <div style="display:flex; align-items:center; gap:7px; font-weight:700;">
-                <span>${ing ? ing.emoji : "🍽️"}</span>
-                <span>${escapeHtml(name)}</span>
-                ${ownedStatus === "soon" ? `<span class="status-pill-btn soon" style="margin:0;">${t('pantry.soon')}</span>` : ''}
-              </div>
-              ${ownedStatus ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px; ${isLow(id) ? 'color:#B57444; font-weight:700;' : ''}">${t('shelf.youHave')} ${fmtNum(getQty(id).n)} ${escapeHtml(unitLabel(getQty(id).unit))}${isLow(id) ? ' · ' + t('shelf.low') : ''}</div>` : ''}
-              ${!ownedStatus && swap ? (
-                state.proMode
-                  ? `<div class="swap-box">✨ ${t('cook.smartSwap')}: ${escapeHtml(swap[state.lang])}</div>`
-                  : `<div class="swap-box" style="opacity:0.78;">🔒 ${t('cook.swapLocked')}</div>`
-              ) : ''}
-            </div>
-            <span style="font-weight:800; color:${ownedStatus ? '#43784A' : '#B57444'};">
-              ${ownedStatus ? '✓' : '●'}
-            </span>
-          </div>
-        `;
-      }).join("");
-
-      const macrosHtml = state.proMode ? `
-        <div class="card" style="margin:12px 0;">
-          <div class="card-header">
-            <strong style="font-size:0.86rem;">${t('cook.nutrition')}</strong>
-            <span class="meta-pill">${t('cook.estCost')}: $${scored.cost.toFixed(2)}</span>
-          </div>
-          <div class="macro-bar-row">
-            <div class="macro-bar-label"><span>Protein</span><span>${scored.pro}g</span></div>
-            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.pro * 2)}%; background:#6DB374;"></div></div>
-          </div>
-          <div class="macro-bar-row">
-            <div class="macro-bar-label"><span>Carbs</span><span>${scored.carbs}g</span></div>
-            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.carbs * 1.2)}%; background:#7FAAB1;"></div></div>
-          </div>
-          <div class="macro-bar-row" style="margin-bottom:0;">
-            <div class="macro-bar-label"><span>Fat</span><span>${scored.fat}g</span></div>
-            <div class="macro-track"><div class="macro-fill" style="width:${Math.min(100, scored.fat * 2.5)}%; background:#E09152;"></div></div>
-          </div>
-        </div>
-      ` : `
-        <div class="card" style="margin:12px 0; background: rgba(241, 213, 190, 0.25);">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-            <span>${scored.cal} kcal • ${scored.pro}g P</span>
-            <span>${t('cook.estCost')}: $${scored.cost.toFixed(2)}</span>
-          </div>
-          <div style="font-size:0.74rem; color:#8A4F22; margin-top:6px;">🔒 ${t('cook.macrosLocked')}</div>
-        </div>
-      `;
-
-      modal.innerHTML = `
-        <div class="sheet-handle"></div>
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
-          <div>
-            <h2 style="margin:0 0 6px; font-size:1.2rem; line-height:1.2;">${scored.emoji} ${escapeHtml(title)}</h2>
-            <div class="recipe-meta" style="margin:0;">
-              <span class="meta-pill">⏱ ${scored.time}m</span>
-              <span class="meta-pill">${t('cook.equip.' + scored.equip)}</span>
-              <span class="meta-pill" style="background:var(--accent-sage);">${scored.matchPct}% ${t('cook.match')}</span>
-            </div>
-          </div>
-          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()">✕</button>
-        </div>
-
-        <h4 style="margin:12px 0 8px; font-size:0.88rem;">${t('cook.ingredients')} (${scored.ownedCount}/${scored.totalCount})</h4>
-        ${ingHtml}
-
-        ${macrosHtml}
-
-        <h4 style="margin:12px 0 8px; font-size:0.88rem;">${t('cook.steps')}</h4>
-        <ol style="margin:0 0 18px; padding-left:18px; font-size:0.86rem; line-height:1.5; color:var(--text-primary);">
-          ${steps.map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join("")}
-        </ol>
-
-        <button class="btn btn-sage" style="width:100%; padding:13px; font-size:0.95rem;" onclick="logCookedRecipe('${scored.id}')">
-          ✓ ${t('cook.cookedBtn')}
-        </button>
-      `;
-      openModal();
-    }
-
-    function logCookedRecipe(recipeId) {
-      const scored = scoreRecipes().find(r => r.id === recipeId);
-      if (!scored) return;
-
-      // Estimated savings compared to eating out ($9.50 baseline - home cost)
-      const saved = Math.max(2.5, Number((9.50 - scored.cost).toFixed(2)));
-      state.stats.savedDollars = Number((state.stats.savedDollars + saved).toFixed(2));
-      state.stats.mealsCooked += 1;
-      state.stats.rescuedItems += scored.rescuesSoon;
-
-      // Mark rescued "Use Soon" ingredients back to fresh/used
-      scored.ingredients.forEach(id => {
-        if (state.pantry[id] === "soon") {
-          state.pantry[id] = "fresh";
-        }
-      });
-
-      state.activity.unshift({
-        type: "cook",
-        labelEn: scored.en,
-        labelEs: scored.es,
-        amount: `+$${saved.toFixed(2)}`,
-        date: state.lang === "es" ? "Hoy" : "Today"
-      });
-      if (state.activity.length > 15) state.activity.pop();
-
-      saveState();
-      closeModal();
-      showToast(t("toasts.cooked"));
-      renderApp();
-      setTimeout(() => askRecipeThumbs(scored), 900);
-    }
-
-    /* --- TAB 3: IMPACT & MEAL-PREP BUNDLER --- */
-    function renderRingSvg(pct, color) {
-      const r = 32;
-      const circ = 2 * Math.PI * r;
-      const offset = circ - (Math.min(100, Math.max(6, pct)) / 100) * circ;
-      return `
-        <svg width="78" height="78" viewBox="0 0 78 78">
-          <circle cx="39" cy="39" r="${r}" fill="none" stroke="rgba(46,61,63,0.08)" stroke-width="7"/>
-          <circle cx="39" cy="39" r="${r}" fill="none" stroke="${color}" stroke-width="7"
-            stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"
-            transform="rotate(-90 39 39)"/>
-        </svg>
-      `;
-    }
-
-    function renderImpactTab(container) {
-      const s = state.stats;
-      const bundle = computeBestMealPrepBundle();
-
-      let bundleHtml = "";
-      if (state.proMode && bundle) {
-        const sharedNames = bundle.sharedIds.map(id => {
-          const ing = getIngredientById(id);
-          return ing ? `${ing.emoji} ${state.lang === "es" ? ing.es : ing.en}` : id;
-        });
-
-        bundleHtml = `
-          <div style="margin-top:10px;">
-            ${bundle.recipes.map(r => `
-              <div class="bundle-item" onclick="openRecipeModal('${r.id}')">
-                <span style="font-weight:700; font-size:0.84rem;">${r.emoji} ${escapeHtml(state.lang === "es" ? r.es : r.en)}</span>
-                <span class="meta-pill" style="background:var(--accent-sage);">${r.matchPct}%</span>
-              </div>
-            `).join("")}
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
-              <strong>${t('impact.sharedIngs')} (${sharedNames.length}):</strong> ${escapeHtml(sharedNames.join(" • "))}
-            </div>
-            <div style="font-size:0.78rem; font-weight:800; margin-top:6px; color:#2D5A34;">
-              ${t('impact.estBundleCost')}: $${bundle.totalCost.toFixed(2)}
-            </div>
-          </div>
-        `;
-      } else {
-        bundleHtml = `
-          <div style="margin-top:10px; padding:12px; border-radius:14px; background:rgba(241,213,190,0.3); text-align:center;">
-            <p style="margin:0 0 10px; font-size:0.78rem; color:#7C441B; font-weight:600;">🔒 ${t('impact.bundlerSub')}</p>
-            <button class="btn btn-peach" onclick="enableProQuick()">${t('impact.proUnlockBtn')}</button>
-          </div>
-        `;
-      }
-
-      container.innerHTML = `
-        <div class="impact-grid">
-          <div class="stat-card">
-            <div class="ring-wrap">
-              ${renderRingSvg(Math.min(100, s.savedDollars * 2), "#6DB374")}
-              <div class="ring-value">$${s.savedDollars.toFixed(0)}</div>
-            </div>
-            <div class="stat-label">${t('impact.saved')}</div>
-          </div>
-          <div class="stat-card">
-            <div class="ring-wrap">
-              ${renderRingSvg(Math.min(100, s.rescuedItems * 12), "#E09152")}
-              <div class="ring-value">${s.rescuedItems}</div>
-            </div>
-            <div class="stat-label">${t('impact.rescued')}</div>
-          </div>
-          <div class="stat-card">
-            <div class="ring-wrap">
-              ${renderRingSvg(Math.min(100, s.mealsCooked * 10), "#7FAAB1")}
-              <div class="ring-value">${s.mealsCooked}</div>
-            </div>
-            <div class="stat-label">${t('impact.cooked')}</div>
-          </div>
-          <div class="stat-card">
-            <div class="ring-wrap">
-              ${renderRingSvg(Math.min(100, s.wasteDollars * 5), "#C98574")}
-              <div class="ring-value">$${s.wasteDollars.toFixed(0)}</div>
-            </div>
-            <div class="stat-label">${t('impact.waste')}</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <strong style="font-size:0.94rem;">📦 ${t('impact.bundlerTitle')}</strong>
-            <span class="pro-tag">PRO</span>
-          </div>
-          <div style="font-size:0.76rem; color:var(--text-muted);">${t('impact.bundlerSub')}</div>
-          ${bundleHtml}
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <strong style="font-size:0.94rem;">📝 ${t('impact.wasteFormTitle')}</strong>
-          </div>
-          <form onsubmit="submitWasteForm(event)">
-            <div class="form-group">
-              <label class="form-label">${t('impact.wasteItem')}</label>
-              <input class="form-input" id="wasteItemInput" required placeholder="e.g. Spinach / Bread" />
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">${t('impact.wasteCost')}</label>
-                <input class="form-input" id="wasteCostInput" type="number" step="0.25" min="0.25" value="2.50" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">${t('impact.wasteReason')}</label>
-                <select class="form-select" id="wasteReasonInput">
-                  <option value="expired">${t('impact.reasons.expired')}</option>
-                  <option value="spoiled">${t('impact.reasons.spoiled')}</option>
-                  <option value="leftovers">${t('impact.reasons.leftovers')}</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-surface" style="width:100%;">${t('impact.logWasteBtn')}</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <strong style="font-size:0.94rem;">🕒 ${t('impact.activityTitle')}</strong>
-          </div>
-          ${state.activity.length === 0 ? `<div class="section-hint">${t('impact.noActivity')}</div>` : `
-            ${state.activity.slice(0, 8).map(a => `
-              <div class="activity-item">
-                <div>
-                  <div style="font-weight:700;">${escapeHtml(state.lang === "es" ? a.labelEs : a.labelEn)}</div>
-                  <div style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(a.date)}</div>
-                </div>
-                <span style="font-weight:800; color:${a.type === 'cook' ? '#43784A' : '#B55B44'};">${escapeHtml(a.amount)}</span>
-              </div>
-            `).join("")}
-          `}
-        </div>
-      `;
-    }
-
-    function submitWasteForm(e) {
-      e.preventDefault();
-      const item = document.getElementById("wasteItemInput").value.trim();
-      const cost = parseFloat(document.getElementById("wasteCostInput").value) || 0;
-      if (!item || cost <= 0) return;
-
-      state.stats.wasteDollars = Number((state.stats.wasteDollars + cost).toFixed(2));
-      state.activity.unshift({
-        type: "waste",
-        labelEn: `Waste: ${item}`,
-        labelEs: `Desperdicio: ${item}`,
-        amount: `-$${cost.toFixed(2)}`,
-        date: state.lang === "es" ? "Hoy" : "Today"
-      });
-      saveState();
-      showToast(t("toasts.wasteLogged"));
-      renderImpactTab(document.getElementById("mainContent"));
-    }
-
-    function enableProQuick() {
-      state.proMode = true;
-      saveState();
-      showToast(t("toasts.proOn"));
-      renderApp();
-    }
 
     /* --- TAB 4: PRO / PLAN --- */
     function renderPlanTab(container) {
       const freeList = t("plan.freeFeatures");
       const proList = t("plan.proFeatures");
-      const bizList = t("plan.bizPoints");
 
       container.innerHTML = `
         ${renderInstallCard()}
         ${renderFeedbackCard()}
         <div class="switch-card">
           <div>
-            <div style="font-weight:800; font-size:0.98rem; display:flex; align-items:center; gap:6px;">
+            <div style="font-weight:700; font-size:0.98rem; display:flex; align-items:center; gap:6px;">
               ✨ ${t('plan.demoTitle')}
-              <span class="pro-tag">${state.proMode ? 'ON' : 'OFF'}</span>
+              <span class="pro-tag">${t(state.proMode ? 'plan.on' : 'plan.off')}</span>
             </div>
             <div style="font-size:0.75rem; color:var(--text-primary); opacity:0.82; margin-top:3px;">
               ${t('plan.demoSub')}
@@ -3880,7 +2942,7 @@
 
         <div class="tier-grid">
           <div class="tier-card">
-            <div style="font-weight:800; font-size:0.9rem;">${t('plan.freeTitle')}</div>
+            <div style="font-weight:700; font-size:0.9rem;">${t('plan.freeTitle')}</div>
             <div class="tier-price">${t('plan.freePrice')}</div>
             <ul class="tier-list">
               ${freeList.map(item => `<li><span>✓</span><span>${escapeHtml(item)}</span></li>`).join("")}
@@ -3888,24 +2950,15 @@
           </div>
 
           <div class="tier-card premium">
-            <div style="font-weight:800; font-size:0.9rem; display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-weight:700; font-size:0.9rem; display:flex; align-items:center; justify-content:space-between;">
               ${t('plan.proTitle')}
               <span class="pro-tag">PRO</span>
             </div>
             <div class="tier-price">${t('plan.proPrice')}</div>
             <ul class="tier-list">
-              ${proList.map(item => `<li><span style="color:#5B8C61;">★</span><span>${escapeHtml(item)}</span></li>`).join("")}
+              ${proList.map(item => `<li><span style="color:var(--brand);">★</span><span>${escapeHtml(item)}</span></li>`).join("")}
             </ul>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <strong style="font-size:0.94rem;">💡 ${t('plan.bizTitle')}</strong>
-          </div>
-          <ul class="tier-list" style="font-size:0.78rem;">
-            ${bizList.map(p => `<li style="margin-bottom:8px;"><span>•</span><span>${escapeHtml(p)}</span></li>`).join("")}
-          </ul>
         </div>
 
         <div class="card">
@@ -3914,7 +2967,10 @@
           </div>
           <div style="display:flex; gap:8px;">
             <button class="btn btn-primary" style="flex:1;" onclick="exportPantryJson()">📋 ${t('plan.exportBtn')}</button>
-            <button class="btn btn-surface" style="flex:1;" onclick="openResetConfirmModal()">↺ ${t('plan.resetBtn')}</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="openImportModal()">📥 ${t('plan.importBtn')}</button>
+          </div>
+          <div style="display:flex; margin-top:8px;">
+            <button class="btn btn-danger-ghost" style="flex:1;" onclick="openResetConfirmModal()">↺ ${t('plan.resetBtn')}</button>
           </div>
         </div>
       `;
@@ -3926,35 +2982,130 @@
         state.cookFilter = "all";
       }
       saveState();
-      showToast(enabled ? t("toasts.proOn") : t("toasts.proOff"));
       renderPlanTab(document.getElementById("mainContent"));
+      if (enabled) return celebratePro();
+      hideSacoraToast();
+      showToast(t("toasts.proOff"));
     }
 
-    function exportPantryJson() {
+    async function exportPantryJson() {
       const payload = JSON.stringify({
         app: "Savora Offline",
         exportedAt: new Date().toISOString(),
         pantry: state.pantry,
         quantities: state.qty,
         customIngredients: state.customIngredients,
+        expiry: state.expiry,
         favorites: state.favorites,
-        stats: state.stats
+        favoriteRecipes: state.favRecipes,
+        foodLog: state.foodLog,
+        myFoods: state.myFoods,
+        pinned: state.pinned,
+        calorieGoal: state.calorieGoal,
+        stats: state.stats,
+        activity: state.activity
       }, null, 2);
 
-      // Use document.execCommand('copy') for reliable offline/iframe clipboard support
-      const ta = document.createElement("textarea");
-      ta.value = payload;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
       try {
-        document.execCommand("copy");
+        await navigator.clipboard.writeText(payload);
         showToast(t("toasts.exported"));
+        return;
+      } catch (e) { /* no clipboard access: save a file instead */ }
+      try {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+        link.download = "savora-backup-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        showToast(t("toasts.downloaded"));
       } catch (e) {
-        showToast("JSON ready in console");
+        showToast(t("toasts.exportFailed"));
       }
-      document.body.removeChild(ta);
+    }
+
+    /* Turns a backup into clean state fields, or returns null if it isn't a Savora backup.
+       Only known fields are copied, and ids and text are restricted because they end up in the page. */
+    function parseBackup(text) {
+      let data;
+      try { data = JSON.parse(text); } catch (e) { return null; }
+      const isObj = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+      if (!isObj(data) || data.app !== "Savora Offline" || !isObj(data.pantry)) return null;
+      for (const k of ["quantities", "expiry", "favoriteRecipes", "stats"]) if (k in data && !isObj(data[k])) return null;
+      for (const k of ["customIngredients", "favorites", "foodLog", "myFoods", "activity", "pinned"]) if (k in data && !Array.isArray(data[k])) return null;
+
+      const str = (v, max = 200) => String(v == null ? "" : v).replace(/[<>]/g, "").slice(0, max);
+      const num = (v, fallback = 0) => (v !== null && isFinite(v) ? Number(v) : fallback);
+      const okId = id => typeof id === "string" && /^[A-Za-z0-9_-]{1,60}$/.test(id) && !(id in Object.prototype);
+      const entries = obj => Object.entries(obj || {}).filter(([id, v]) => okId(id) && v !== null);
+      const list = v => (v || []).filter(isObj);
+      const cats = ["proteins", "grains", "canned", "produce", "dairy", "condiments"];
+      const statuses = ["fresh", "soon", "shelf", "expired"];
+
+      const custom = list(data.customIngredients).filter(c => okId(c.id) && c.id.startsWith("custom_")).map(c => ({
+        id: c.id, en: str(c.en, 60), es: str(c.es, 60), cat: cats.includes(c.cat) ? c.cat : "condiments",
+        emoji: str(c.emoji, 8), unit: str(c.unit, 12), ...(num(c.kcal) > 0 ? { kcal: num(c.kcal) } : {}), ...(num(c.life) > 0 ? { life: num(c.life) } : {}), defaultStatus: statuses.includes(c.defaultStatus) ? c.defaultStatus : "fresh"
+      }));
+      const known = new Set([...BASE_INGREDIENTS, ...custom].map(i => i.id));
+      const pantry = Object.fromEntries(entries(data.pantry).filter(([id, v]) => known.has(id) && statuses.includes(v)));
+      const recipes = entries(data.favoriteRecipes).filter(([id, r]) => /^mdb_\d+$/.test(id) && isObj(r) && Array.isArray(r.list)).map(([id, r]) => {
+        const rows = list(r.list).map(i => ({ id: str(i.id, 80), name: str(i.name, 80), measure: str(i.measure, 60), staple: Boolean(i.staple) }));
+        const steps = (Array.isArray(r.steps && r.steps.en) ? r.steps.en : []).map(x => str(x, 2000));
+        return [id, {
+          id, source: "mealdb", en: str(r.en), es: str(r.es), emoji: "🍽️", palette: ["#C7DEC9", "#A6C9CE"],
+          img: /^https:\/\/www\.themealdb\.com\/images\/[^"'<>\s]+$/.test(r.img) ? r.img : "",
+          area: str(r.area, 40), category: str(r.category, 40),
+          tags: ["Vegetarian", "Vegan"].includes(r.category) ? ["veg"] : [],
+          ingredients: [...new Set(rows.filter(i => !i.staple).map(i => i.id))],
+          list: rows, steps: { en: steps, es: steps }
+        }];
+      });
+      const goal = num(data.calorieGoal, 2000);
+
+      return {
+        pantry,
+        qty: Object.fromEntries(entries(data.quantities).filter(([id, q]) => known.has(id) && isObj(q)).map(([id, q]) => [id, { n: num(q.n, 1), unit: str(q.unit, 12), low: num(q.low) }])),
+        customIngredients: custom,
+        expiry: Object.fromEntries(entries(data.expiry).filter(([id, e]) => pantry[id] && isObj(e) && isFinite(e.d)).map(([id, e]) => [id, { d: num(e.d), added: num(e.added, Date.now()), ...(e.rescued ? { rescued: true } : {}) }])),
+        favorites: (data.favorites || []).filter(okId),
+        favRecipes: Object.fromEntries(recipes),
+        pinned: (data.pinned || []).filter(okId),
+        foodLog: list(data.foodLog).filter(e => isFinite(e.id) && isFinite(e.day) && isFinite(e.kcal)).map(e => ({ id: num(e.id), day: num(e.day), name: str(e.name, 120), kcal: num(e.kcal), servings: num(e.servings, 1) })),
+        myFoods: list(data.myFoods).filter(f => isFinite(f.kcal)).slice(0, 100).map(f => ({ name: str(f.name, 120), kcal: num(f.kcal) })),
+        calorieGoal: goal >= 800 && goal <= 6000 ? goal : 2000,
+        stats: Object.fromEntries(Object.keys(getDefaultState().stats).map(k => [k, num((data.stats || {})[k])])),
+        activity: list(data.activity).slice(0, 50).map(a => ({ type: a.type === "cook" ? "cook" : "waste", labelEn: str(a.labelEn), labelEs: str(a.labelEs), amount: str(a.amount, 20), date: str(a.date, 30) }))
+      };
+    }
+
+    function openImportModal() {
+      document.getElementById("modalContent").innerHTML = `
+        <div class="sheet-handle"></div>
+        <h3 style="margin:0 0 4px; font-size:1.1rem;">${t("plan.importTitle")}</h3>
+        <div class="section-hint" style="margin-bottom:12px;">${t("plan.importWarn")}</div>
+        <div class="form-group"><label class="form-label" for="importFile">${t("plan.importFile")}</label><input class="form-input" id="importFile" type="file" accept=".json,application/json" onchange="onImportFile(this)" /></div>
+        <div class="form-group"><label class="form-label" for="importText">${t("plan.importPaste")}</label><textarea class="form-input" id="importText" rows="4" autocomplete="off"></textarea></div>
+        <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="importBackup(document.getElementById('importText').value)">${t("plan.importBtn")}</button>`;
+      openModal();
+    }
+
+    function onImportFile(input) {
+      const file = input.files && input.files[0];
+      if (file) file.text().then(text => { document.getElementById("importText").value = text; });
+    }
+
+    function importBackup(text) {
+      const data = parseBackup(text);
+      if (!data) return showToast(t("toasts.importBad"));
+      const keep = { lang: state.lang, proMode: state.proMode, deviceId: state.deviceId, scanLog: state.scanLog, scanTimes: state.scanTimes, feedbackQueue: state.feedbackQueue, tutorialDone: true, lastExpiryNudgeDay: state.lastExpiryNudgeDay };
+      resetViews();
+      state = { ...getDefaultState(), ...keep, ...data };
+      syncShelf();
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(t("toasts.imported"));
     }
 
     function openResetConfirmModal() {
@@ -3962,33 +3113,75 @@
       modal.innerHTML = `
         <div class="sheet-handle"></div>
         <h3 style="margin:0 0 8px;">${t('plan.confirmResetTitle')}</h3>
-        <p style="margin:0 0 16px; font-size:0.85rem; color:var(--text-muted);">${t('plan.confirmResetDesc')}</p>
+        <p style="margin:0 0 16px; font-size:0.85rem; color:var(--text-secondary);">${t('plan.confirmResetDesc')}</p>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-surface" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
-          <button class="btn btn-peach" style="flex:1;" onclick="confirmResetData()">${t('plan.confirmYes')}</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
+          <button class="btn btn-danger-ghost" style="flex:1;" onclick="confirmResetData()">${t('plan.confirmYes')}</button>
         </div>
       `;
       openModal();
+    }
+
+    // Everything held outside `state`: saved online recipes and the on-screen filters
+    function resetViews() {
+      localStorage.removeItem(MEALDB_CACHE_KEY);
+      Object.keys(mealCache).forEach(id => delete mealCache[id]);
+      mealFetchedFor = null;
+      Object.keys(FILTERS).forEach(resetFilter);
+      foodQuery = "";
+      foodDay = null;
+      calView = "today";
+      histRange = "week";
+      histOffset = 0;
+      histDay = null;
     }
 
     function confirmResetData() {
       const lang = state.lang;
       state = getDefaultState();
       state.lang = lang;
-      saveState();
+      resetViews();
+      saveState(); // tutorialDone is false again
       closeModal();
-      showToast(t("toasts.resetDone"));
       renderApp();
+      showToast(t("toasts.resetDone"));
+      showWelcome();
     }
 
     /* --- MODAL & HELPERS --- */
+    let modalOpener = null; // what had focus before the sheet opened
+
+    // While a sheet is open the page behind it can't be tapped, tabbed to or read by a screen reader
+    function setPageInert(on) {
+      for (const sel of [".app-header", "#mainContent", ".bottom-nav"]) document.querySelector(sel).inert = on;
+    }
+
     function openModal() {
-      document.getElementById("modalBackdrop").classList.add("open");
+      const backdrop = document.getElementById("modalBackdrop");
+      const sheet = document.getElementById("modalContent");
+      if (!backdrop.classList.contains("open")) modalOpener = document.activeElement;
+      backdrop.classList.add("open");
+      setPageInert(true);
+      const title = sheet.querySelector("h2, h3, h4");
+      sheet.setAttribute("aria-label", title ? title.textContent.trim() : "Savora");
+      // focus the sheet, not a field, so the iPhone keyboard doesn't jump up
+      if (!sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
     }
 
     function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
+      cancelScan();
+      const backdrop = document.getElementById("modalBackdrop");
+      if (!backdrop.classList.contains("open")) return;
+      backdrop.classList.remove("open");
+      setPageInert(false);
+      // the opener may have been redrawn while the sheet was up: look for its replacement
+      let back = modalOpener;
+      if (back && !back.isConnected) back = back.id ? document.getElementById(back.id) : null;
+      (back && back !== document.body ? back : document.getElementById("mainContent")).focus({ preventScroll: true });
+      modalOpener = null;
     }
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
     function closeModalOnBackdrop(e) {
       if (e.target.id === "modalBackdrop") closeModal();
@@ -4004,7 +3197,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
 
@@ -4027,8 +3221,14 @@
       };
     }
 
-    function unitLabel(u) {
-      return (UNIT_LABELS[state.lang] && UNIT_LABELS[state.lang][u]) || u;
+    const ONE_UNIT = {
+      en: { pcs: "pc", cans: "can", jars: "jar", bottles: "bottle", bags: "bag", boxes: "box", packs: "pack", bunches: "bunch", slices: "slice", sticks: "stick", scoops: "scoop", cups: "cup" },
+      es: { pcs: "ud", cans: "lata", jars: "frasco", bottles: "botella", bags: "bolsa", boxes: "caja", packs: "paquete", bunches: "manojo", slices: "rebanada", sticks: "barra", scoops: "medida", cups: "taza" }
+    };
+
+    // Pass the amount to get the singular form for exactly one
+    function unitLabel(u, n) {
+      return (n === 1 && ONE_UNIT[state.lang][u]) || (UNIT_LABELS[state.lang] && UNIT_LABELS[state.lang][u]) || u;
     }
 
     function fmtNum(n) {
@@ -4053,17 +3253,6 @@
     }
 
     // Re-render everything that shows stock, without resetting the current tab
-    function refreshStockViews() {
-      saveState();
-      updateHeaderAndNav();
-      renderShelf();
-      const main = document.getElementById("mainContent");
-      const keepScroll = main.scrollTop;
-      if (state.tab === "pantry") renderPantryTab(main);
-      else if (state.tab === "cook") renderCookTab(main);
-      else if (state.tab === "impact") renderImpactTab(main);
-      main.scrollTop = keepScroll;
-    }
 
     function setQty(id, n) {
       n = Math.round(Number(n) * 100) / 100;
@@ -4083,190 +3272,16 @@
       setQty(id, q.n + dir * stepFor(q.unit));
     }
 
-    function removeItem(id, event) {
-      if (event) event.stopPropagation();
-      if (!state.pantry[id]) return;
-      const snapshot = { status: state.pantry[id], qty: state.qty[id] };
-      delete state.pantry[id];
-      delete state.qty[id];
-      refreshStockViews();
-      showToast(`${ingName(id)} ${t("shelf.removed")}`, t("shelf.undo"), () => {
-        state.pantry[id] = snapshot.status;
-        if (snapshot.qty) state.qty[id] = snapshot.qty;
-        refreshStockViews();
-      });
-    }
 
-    function toggleShelfCollapsed() {
-      state.shelfCollapsed = !state.shelfCollapsed;
-      saveState();
-      renderShelf();
-    }
 
-    function setShelfSort(mode) {
-      state.shelfSort = mode;
-      saveState();
-      renderShelf();
-    }
 
-    function getShelfItems() {
-      const rank = { soon: 0, fresh: 1, shelf: 2 };
-      const items = Object.keys(state.pantry)
-        .filter(id => getIngredientById(id))
-        .map(id => ({ id, ing: getIngredientById(id), status: state.pantry[id], q: getQty(id), low: isLow(id), name: ingName(id) }));
 
-      const byName = (a, b) => a.name.localeCompare(b.name);
-      if (state.shelfSort === "name") items.sort(byName);
-      else if (state.shelfSort === "low") items.sort((a, b) => (b.low - a.low) || (a.q.n - b.q.n) || byName(a, b));
-      else items.sort((a, b) => (b.low - a.low) || ((rank[a.status] ?? 3) - (rank[b.status] ?? 3)) || byName(a, b));
-      return items;
-    }
 
-    function renderShelf() {
-      const el = document.getElementById("shelfBar");
-      if (!el) return;
-      const items = getShelfItems();
-      const lowCount = items.filter(i => i.low).length;
-      el.classList.toggle("collapsed", Boolean(state.shelfCollapsed));
-      el.setAttribute("aria-label", t("shelf.title"));
 
-      const sortBtns = ["soon", "name", "low"].map(m => {
-        const label = m === "soon" ? t("shelf.sortSoon") : (m === "name" ? t("shelf.sortName") : t("shelf.sortLow"));
-        return `<button class="${state.shelfSort === m ? "active" : ""}" onclick="setShelfSort('${m}')">${label}</button>`;
-      }).join("");
 
-      const chips = items.map(i => `
-        <div class="shelf-chip ${i.low ? "low" : ""}" data-status="${i.status}" role="button" tabindex="0"
-             onclick="openQtyEditor('${i.id}')" onkeydown="if(event.key==='Enter')openQtyEditor('${i.id}')">
-          <span>${i.ing.emoji}</span>
-          <span>${escapeHtml(i.name)}</span>
-          <span class="qty-tag">${fmtNum(i.q.n)} ${escapeHtml(unitLabel(i.q.unit))}</span>
-          <button class="chip-x" aria-label="${t("shelf.remove")}: ${escapeHtml(i.name)}" onclick="removeItem('${i.id}', event)">✕</button>
-        </div>
-      `).join("");
 
-      const rows = items.map(i => `
-        <div class="shelf-row ${i.low ? "low" : ""}" data-status="${i.status}">
-          <div class="shelf-row-emoji" onclick="openQtyEditor('${i.id}')">${i.ing.emoji}</div>
-          <div class="shelf-row-name" onclick="openQtyEditor('${i.id}')">
-            ${escapeHtml(i.name)}
-            <small>${escapeHtml(unitLabel(i.q.unit))} · ${t("pantry." + i.status)}${i.low ? " · " + t("shelf.low") : ""}</small>
-          </div>
-          <div class="stepper">
-            <button aria-label="-" onclick="stepQty(event, '${i.id}', -1)">−</button>
-            <span>${fmtNum(i.q.n)}</span>
-            <button aria-label="+" onclick="stepQty(event, '${i.id}', 1)">+</button>
-          </div>
-          <button class="chip-x" aria-label="${t("shelf.remove")}: ${escapeHtml(i.name)}" onclick="removeItem('${i.id}', event)">✕</button>
-        </div>
-      `).join("");
 
-      el.innerHTML = `
-        <div class="shelf-head">
-          <button class="shelf-title-btn" onclick="if (window.innerWidth < 1080) toggleShelfCollapsed()" aria-expanded="${!state.shelfCollapsed}">
-            <svg class="shelf-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            🧺 ${t("shelf.title")}
-            <span class="shelf-count">${items.length}<span class="hide-xs"> ${t("shelf.items")}</span></span>
-            ${lowCount ? `<span class="shelf-low">${lowCount}<span class="hide-xs"> ${t("shelf.low")}</span><span class="show-xs">!</span></span>` : ""}
-          </button>
-          <div class="shelf-sort">${sortBtns}</div>
-        </div>
-        ${items.length === 0
-          ? `<div class="shelf-empty">${t("shelf.empty")}</div>`
-          : `<div class="shelf-strip">${chips}</div><div class="shelf-list">${rows}</div>`}
-      `;
-    }
 
-    /* --- Item editor sheet: amount, unit, freshness, low-stock warning --- */
-    function openQtyEditor(id, event) {
-      if (event) event.stopPropagation();
-      const ing = getIngredientById(id);
-      if (!ing || !state.pantry[id]) return;
-      const q = getQty(id);
-      const status = state.pantry[id];
-      const modal = document.getElementById("modalContent");
-      const units = UNIT_KEYS.includes(q.unit) ? UNIT_KEYS : [q.unit, ...UNIT_KEYS];
-
-      modal.innerHTML = `
-        <div class="sheet-handle"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <h3 style="margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
-            <span style="font-size:1.5rem;">${ing.emoji}</span> ${escapeHtml(ingName(id))}
-          </h3>
-          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("shelf.done")}">✕</button>
-        </div>
-
-        <label class="form-label" style="margin-top:14px; text-align:center;">${t("shelf.amount")}</label>
-        <div class="qty-editor">
-          <button aria-label="-" onclick="edStep('${id}', -1)">−</button>
-          <input id="edQty" type="number" inputmode="decimal" min="0" step="any" value="${fmtNum(q.n)}" onchange="edSetN('${id}', this.value)" />
-          <button aria-label="+" onclick="edStep('${id}', 1)">+</button>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">${t("shelf.unit")}</label>
-            <select class="form-select" onchange="edUnit('${id}', this.value)">
-              ${units.map(u => `<option value="${u}" ${u === q.unit ? "selected" : ""}>${escapeHtml(unitLabel(u))}</option>`).join("")}
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">${t("shelf.lowAt")} (0 = ${state.lang === 'es' ? 'apagado' : 'off'})</label>
-            <input class="form-input" type="number" inputmode="decimal" min="0" step="any" value="${fmtNum(q.low)}" onchange="edLow('${id}', this.value)" />
-          </div>
-        </div>
-
-        <label class="form-label">${t("shelf.freshness")}</label>
-        <div class="seg">
-          ${["fresh", "soon", "shelf"].map(s => {
-            const dot = s === "soon" ? "dot-soon" : (s === "shelf" ? "dot-shelf" : "dot-fresh");
-            return `<button data-v="${s}" class="${status === s ? "active" : ""}" onclick="edStatus('${id}', '${s}')"><span class="dot ${dot}"></span>${t("pantry." + s)}</button>`;
-          }).join("")}
-        </div>
-
-        <div style="display:flex; gap:8px; margin-top:6px;">
-          <button class="btn btn-peach" style="flex:1;" onclick="closeModal(); removeItem('${id}')">${t("shelf.remove")}</button>
-          <button class="btn btn-sage" style="flex:1;" onclick="closeModal()">${t("shelf.done")}</button>
-        </div>
-      `;
-      openModal();
-    }
-
-    function edStep(id, dir) {
-      const q = getQty(id);
-      const next = q.n + dir * stepFor(q.unit);
-      if (next <= 0) { closeModal(); removeItem(id); return; }
-      setQty(id, next);
-      openQtyEditor(id);
-    }
-
-    function edSetN(id, val) {
-      const n = parseFloat(val);
-      if (!isFinite(n)) { openQtyEditor(id); return; }
-      if (n <= 0) { closeModal(); removeItem(id); return; }
-      setQty(id, n);
-      openQtyEditor(id);
-    }
-
-    function edUnit(id, unit) {
-      const q = getQty(id);
-      state.qty[id] = { n: q.n, unit, low: q.low };
-      refreshStockViews();
-    }
-
-    function edLow(id, val) {
-      const low = Math.max(0, parseFloat(val) || 0);
-      const q = getQty(id);
-      state.qty[id] = { n: q.n, unit: q.unit, low };
-      refreshStockViews();
-      openQtyEditor(id);
-    }
-
-    function edStatus(id, status) {
-      state.pantry[id] = status;
-      refreshStockViews();
-      openQtyEditor(id);
-    }
 
     /* =========================================================================
        9. INSTALLABLE APP (PWA): SERVICE WORKER + INSTALL FLOW
@@ -4287,10 +3302,10 @@
         return `<div class="card" style="display:flex; align-items:center; gap:10px;"><span style="font-size:1.3rem;">📲</span><strong style="font-size:0.86rem;">${t("install.installed")}</strong></div>`;
       }
       return `
-        <div class="card" style="background: linear-gradient(135deg, rgba(199,222,201,0.55), rgba(166,201,206,0.45));">
+        <div class="card" style="background: var(--brand-soft);">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <div style="font-weight:800; font-size:0.98rem;">📲 ${t("install.cardTitle")}</div>
+              <div style="font-weight:700; font-size:0.98rem;">📲 ${t("install.cardTitle")}</div>
               <div style="font-size:0.76rem; opacity:0.85; margin-top:3px;">${t("install.cardSub")}</div>
             </div>
             <button class="btn btn-primary" style="flex-shrink:0;" onclick="installApp()">${t("install.btn")}</button>
@@ -4331,7 +3346,7 @@
       modal.innerHTML = `
         <div class="sheet-handle"></div>
         ${isAppleTouchDevice() ? ios + desktop : desktop + ios}
-        <button class="btn btn-sage" style="width:100%; padding:12px;" onclick="closeModal()">${t("install.gotIt")}</button>
+        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="closeModal()">${t("install.gotIt")}</button>
       `;
       openModal();
     }
@@ -4360,7 +3375,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "2.6.2";
+    const APP_VERSION = "3.4.0";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -4510,7 +3525,7 @@
             <h3>${t("feedback.title")}</h3>
             <p>${t("feedback.sub")}</p>
           </div>
-          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("feedback.cancel")}">✕</button>
+          <button class="btn btn-secondary" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("feedback.cancel")}">✕</button>
         </div>
 
         <form id="feedbackForm" class="fb-form" onsubmit="submitFeedback(event)">
@@ -4727,7 +3742,9 @@
       const name = state.lang === "es" ? recipe.es : recipe.en;
       const el = document.getElementById("recipePulse");
       if (!el) return;
+      hideSacoraToast();
       el.innerHTML = `
+        ${sacoraHtml("thumbsUp", 62)}
         <span>${t("feedback.recipeQ")} <strong>${escapeHtml(name)}</strong>?</span>
         <button onclick="sendRecipeThumbs('${recipe.id}', 1)" aria-label="${t("feedback.recipeUp")}">👍</button>
         <button onclick="sendRecipeThumbs('${recipe.id}', -1)" aria-label="${t("feedback.recipeDown")}">👎</button>
@@ -4745,7 +3762,7 @@
 
     function sendRecipeThumbs(recipeId, vote) {
       hideRecipePulse();
-      const r = RECIPES_DB.find(x => x.id === recipeId);
+      const r = findRecipe(recipeId);
       const entry = makeFeedbackEntry({
         type: "recipe",
         rating: vote > 0 ? 5 : 2,
@@ -4761,8 +3778,8 @@
         <div class="card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <div style="font-weight:800; font-size:0.98rem;">${t("feedback.open")}</div>
-              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:3px;">${t("feedback.cardSub")}${queued ? ` · ${queued} ${t("feedback.pending")}` : ""}</div>
+              <div style="font-weight:700; font-size:0.98rem;">${t("feedback.open")}</div>
+              <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:3px;">${t("feedback.cardSub")}${queued ? ` · ${queued} ${t("feedback.pending")}` : ""}</div>
             </div>
             <button class="btn btn-primary" style="flex-shrink:0;" onclick="openFeedbackModal()">${t("feedback.open")}</button>
           </div>
@@ -4910,7 +3927,7 @@
             <h3>${t("scan.title")}</h3>
             <p>${t("scan.sub")}</p>
           </div>
-          <button class="btn btn-surface" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("scan.close")}">✕</button>
+          <button class="btn btn-secondary" style="padding:6px 10px;" onclick="closeModal()" aria-label="${t("scan.close")}">✕</button>
         </div>
         <div class="scan-body">${inner}</div>
       `;
@@ -4947,7 +3964,7 @@
     function scanError(msgKey) {
       scanSheet(`
         <div class="scan-state">
-          <div class="scan-icon" aria-hidden="true">⚠️</div>
+          ${sacoraHtml("facepalm", 88)}
           <p>${t(msgKey)}</p>
           <button class="btn btn-primary fb-send" onclick="openScanModal()">${t("scan.retry")}</button>
         </div>
@@ -4972,6 +3989,16 @@
       });
     }
 
+    let scanAbort = null; // the request in flight
+    let scanRun = 0; // bumped on cancel, so a late answer can't overwrite another sheet
+
+    function cancelScan() {
+      scanRun++;
+      scanProgressStop();
+      if (scanAbort) scanAbort.abort();
+      scanAbort = null;
+    }
+
     async function onScanFile(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -4982,6 +4009,7 @@
       scanSheet(`
         <div class="scan-state">
           <h4>${t("scan.working")}</h4>
+          <div class="scan-walk">${sacoraHtml("walk", 72)}</div>
           <div class="scan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scanProgress">
             <div class="scan-progress-fill" id="scanProgressFill"></div>
           </div>
@@ -4993,16 +4021,19 @@
         </div>
       `);
       scanProgressStart();
+      const run = ++scanRun;
       refreshScanEstimate(); // asks the script how long scans have been taking for everyone lately
 
       let image;
-      try { image = await shrinkPhoto(file); } catch (e) { scanProgressStop(); return scanError("scan.errImage"); }
+      try { image = await shrinkPhoto(file); } catch (e) { if (run !== scanRun) return; scanProgressStop(); return scanError("scan.errImage"); }
+      if (run !== scanRun) return; // closed while the photo was being prepared
       scanProgress.shrunk = true;
       scanProgress.sentAt = Date.now();
       scanProgress.est = scanEstimateMs(); // locked in, so a late-arriving estimate can't make the bar jump
 
       const catalog = getAllIngredients().map(i => ({ id: i.id, name: i.en || i.es }));
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      scanAbort = ctrl;
       const timeout = setTimeout(() => ctrl && ctrl.abort(), SCANNER_CONFIG.timeoutMs);
       let data;
       try {
@@ -5015,11 +4046,14 @@
         data = await res.json();
       } catch (e) {
         clearTimeout(timeout);
+        if (run !== scanRun) return;
         scanProgressStop();
         if (e && e.name === "AbortError") return scanError("scan.errSlow");
         return scanError(navigator.onLine ? "scan.errGeneric" : "scan.errOffline");
       }
       clearTimeout(timeout);
+      if (run !== scanRun) return;
+      scanAbort = null;
       if (data && data.avgMs) saveScanEstimate(data.avgMs);
 
       if (!data || !data.ok) {
@@ -5036,6 +4070,7 @@
         .filter((id, i, arr) => arr.indexOf(id) === i && getIngredientById(id))
         .map(id => ({ id, have: Boolean(state.pantry[id]), on: !state.pantry[id] }));
       await scanProgressFinish();
+      if (run !== scanRun) return;
       renderScanResults();
     }
 
@@ -5098,6 +4133,10 @@
       const shown = Math.floor(scanProgress.pct);
       fill.style.width = shown + "%";
       fill.classList.toggle("slow", stage === "busy");
+      const walker = document.querySelector(".scan-walk .sacora");
+      walker.style.left = shown + "%";
+      walker.style.transform = `translateX(-${shown}%)`; // stays inside the bar at both ends
+      setSacora(walker, stage === "busy" ? "sigh" : "walk");
       document.getElementById("scanProgressPct").textContent = shown + "%";
       document.getElementById("scanProgress").setAttribute("aria-valuenow", shown);
       document.getElementById("scanProgressStage").textContent = t("scan.stages." + stage);
@@ -5133,7 +4172,7 @@
       if (!scanFound.length) {
         scanSheet(`
           <div class="scan-state">
-            <div class="scan-icon" aria-hidden="true">🔍</div>
+            ${sacoraHtml("facepalm", 88)}
             <h4>${t("scan.none")}</h4>
             <p>${t("scan.noneSub")}</p>
             ${scansLeft() > 0 ? `<button class="btn btn-primary fb-send" onclick="openScanModal()">${t("scan.retry")}</button>` : ""}
@@ -5143,22 +4182,27 @@
       }
       const picked = scanFound.filter(f => f.on && !f.have).length;
       scanSheet(`
-        <h4 class="scan-found-title">${tf("scan.foundTitle", { n: scanFound.length })}</h4>
-        <p class="scan-tip" style="margin-top:0;">${t("scan.foundSub")}</p>
+        <div class="scan-found">
+          ${sacoraHtml("thumbsUp", 72)}
+          <div>
+            <h4 class="scan-found-title">${tf("scan.foundTitle", { n: scanFound.length })}</h4>
+            <p class="scan-tip" style="margin:0;">${t("scan.foundSub")}</p>
+          </div>
+        </div>
         <div class="scan-list">
           ${scanFound.map((f, i) => {
             const ing = getIngredientById(f.id);
             return `
               <label class="scan-row ${f.have ? "have" : ""}">
                 <input type="checkbox" ${f.on ? "checked" : ""} ${f.have ? "disabled" : ""} onchange="toggleScanItem(${i}, this.checked)" />
-                <span class="scan-emoji">${ing.emoji || "🥫"}</span>
+                <span class="scan-emoji">${escapeHtml(ing.emoji || "🥫")}</span>
                 <span class="scan-name">${escapeHtml(ingName(f.id))}</span>
                 ${f.have ? `<span class="scan-have">${t("scan.already")}</span>` : ""}
               </label>`;
           }).join("")}
         </div>
         <button class="btn btn-primary fb-send" ${picked ? "" : "disabled"} onclick="addScannedItems()">${tf("scan.add", { n: picked })}</button>
-        ${scansLeft() > 0 ? `<button class="btn btn-surface fb-send" style="margin-top:8px;" onclick="openScanModal()">${t("scan.retry")}</button>` : ""}
+        ${scansLeft() > 0 ? `<button class="btn btn-secondary fb-send" style="margin-top:8px;" onclick="openScanModal()">${t("scan.retry")}</button>` : ""}
       `);
     }
 
@@ -5184,5 +4228,8 @@
       renderApp();
     });
   </script>
+  <script src="features.js"></script>
+  <script src="calories.js"></script>
+  <script src="sacora.js"></script>
 </body>
 </html>
