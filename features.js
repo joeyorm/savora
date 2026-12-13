@@ -17,13 +17,15 @@
   };
   add("en", {
     nav: { shelf: "My Shelf", fav: "Favorites" },
-    prefs: { title: "Preferences", appearance: "Appearance", auto: "Auto", light: "Light", dark: "Dark", language: "Language", more: "Pro and backups",
-      secLook: "Appearance & Language", secKitchen: "Kitchen & Nutrition", secApp: "App & Sacora", secMore: "More",
+    prefs: { title: "Preferences", appearance: "Appearance", auto: "Auto", light: "Light", dark: "Dark", language: "Language", back: "Back to Preferences",
+      settings: "Settings", settingsSub: "Units, allergens, {avatar} and more", proSub: "See and try the Pro features", backups: "Backups", backupsSub: "Save or restore your data",
+      backupsHint: "A backup holds your pantry, favorites, calorie log and settings. Export copies it, so paste it somewhere safe, like Notes.",
+      secLook: "Appearance & Language", secKitchen: "Kitchen & Nutrition", secApp: "App & {avatar}",
       units: "Measurement", imperial: "Imperial", metric: "Metric", unitsHint: "Amounts you already set keep their unit.",
       soon: "\"Use soon\" alert", days: "{n} days", goal: "Daily calorie goal", week: "Week starts on", sun: "Sunday", mon: "Monday",
       allergens: "My allergens", highlight: "Highlight", hide: "Hide everywhere", highlightHint: "Matching foods and recipes stand out in red.", hideHint: "Hidden in Pantry, My Shelf and Cook. Saved favorites still show, marked in red.",
       hiddenOne: "1 item hidden by your saved allergens.", hiddenMany: "{n} items hidden by your saved allergens.", hiddenChange: "Change",
-      sacora: "Sacora", playful: "Playful", quiet: "Quiet", off: "Off", playfulHint: "She reacts all around the app.", quietHint: "Only in the tour and the photo scanner.", offHint: "The tour still works, as text.",
+      avatar: "Avatar", sacora: "Reactions", playful: "Playful", quiet: "Quiet", off: "Off", playfulHint: "{avatar} reacts all around the app.", quietHint: "Only in the tour and the photo scanner.", offHint: "The tour still works, as text.",
       start: "Open app on", last: "Last used" },
     search: { clear: "Clear search" }, pin: { add: "Add to favorites", remove: "Remove from favorites", saved: "Favorite" },
     flt: { button: "Filter & Sort", sortBy: "Sort by", show: "Show only", allergens: "Allergens", hide: "Hide these", only: "Show only these", chipHide: "Hide", chipOnly: "Only", recipes: "Show {n} recipes", recipeOne: "Show 1 recipe",
@@ -56,13 +58,15 @@
   });
   add("es", {
     nav: { shelf: "Mi Alacena", fav: "Favoritos" },
-    prefs: { title: "Preferencias", appearance: "Apariencia", auto: "Automático", light: "Claro", dark: "Oscuro", language: "Idioma", more: "Pro y copias de seguridad",
-      secLook: "Apariencia e idioma", secKitchen: "Cocina y nutrición", secApp: "App y Sacora", secMore: "Más",
+    prefs: { title: "Preferencias", appearance: "Apariencia", auto: "Automático", light: "Claro", dark: "Oscuro", language: "Idioma", back: "Volver a Preferencias",
+      settings: "Ajustes", settingsSub: "Medidas, alérgenos, {avatar} y más", proSub: "Mira y prueba las funciones Pro", backups: "Copias de seguridad", backupsSub: "Guarda o restaura tus datos",
+      backupsHint: "La copia incluye tu despensa, favoritos, registro de calorías y ajustes. Al exportar se copia al portapapeles: pégala en un lugar seguro, como Notas.",
+      secLook: "Apariencia e idioma", secKitchen: "Cocina y nutrición", secApp: "App y {avatar}",
       units: "Medidas", imperial: "Imperial", metric: "Métrico", unitsHint: "Las cantidades que ya pusiste conservan su unidad.",
       soon: "Aviso de \"Usar pronto\"", days: "{n} días", goal: "Meta diaria de calorías", week: "La semana empieza el", sun: "Domingo", mon: "Lunes",
       allergens: "Mis alérgenos", highlight: "Resaltar", hide: "Ocultar siempre", highlightHint: "Los alimentos y recetas que los tienen se marcan en rojo.", hideHint: "Ocultos en Despensa, Mi Alacena y Recetas. Tus favoritas guardadas se ven, marcadas en rojo.",
       hiddenOne: "1 oculto por tus alérgenos guardados.", hiddenMany: "{n} ocultos por tus alérgenos guardados.", hiddenChange: "Cambiar",
-      sacora: "Sacora", playful: "Divertida", quiet: "Discreta", off: "Apagada", playfulHint: "Reacciona por toda la app.", quietHint: "Solo en el tutorial y el escáner de fotos.", offHint: "El tutorial sigue funcionando, en texto.",
+      avatar: "Avatar", sacora: "Reacciones", playful: "Divertidas", quiet: "Discretas", off: "Apagadas", playfulHint: "{avatar} reacciona por toda la app.", quietHint: "Solo en el tutorial y el escáner de fotos.", offHint: "El tutorial sigue funcionando, en texto.",
       start: "Abrir la app en", last: "Última usada" },
     search: { clear: "Borrar búsqueda" }, pin: { add: "Añadir a favoritos", remove: "Quitar de favoritos", saved: "Favorito" },
     flt: { button: "Filtrar y ordenar", sortBy: "Ordenar por", show: "Mostrar solo", allergens: "Alérgenos", hide: "Ocultar estos", only: "Mostrar solo estos", chipHide: "Ocultar", chipOnly: "Solo", recipes: "Ver {n} recetas", recipeOne: "Ver 1 receta",
@@ -134,60 +138,80 @@ function pickTheme(theme) {
     else localStorage.setItem(THEME_KEY, theme);
   } catch (e) {}
   applyTheme();
-  openSettings();
+  openPrefs();
 }
 
 function pickLanguage(lang) {
   setLanguage(lang);
-  openSettings();
+  openPrefs();
 }
 
 /* ---------- Preferences sheet ---------- */
-// focusId scrolls to one setting; without it, a redraw keeps the scroll position and focus
-function openSettings(focusId) {
+const prefsButton = ([on, action, text]) => `<button type="button" class="${on ? "active on" : ""}" aria-pressed="${on}" onclick="${action}">${text}</button>`;
+const prefsSeg = (label, options, hint) => `<div class="prefs-label">${label}</div><div class="cal-seg" role="group" aria-label="${escapeHtml(label)}">${options.map(prefsButton).join("")}</div>${hint ? `<div class="filter-hint">${hint}</div>` : ""}`;
+const prefsChips = (label, options) => `<div class="prefs-label">${label}</div><div class="filter-options" role="group" aria-label="${escapeHtml(label)}">${options.map(prefsButton).join("")}</div>`;
+const prefsSection = (title, body) => `<section class="prefs-section"><h4>${title}</h4>${body}</section>`;
+
+// Preferences, Settings and Backups share one sheet. Redrawing the same view keeps its scroll position and focus.
+function paintPrefs(view, title, body) {
   const sheet = document.getElementById("modalContent");
-  const redraw = sheet.querySelector(".prefs-section") && document.getElementById("modalBackdrop").classList.contains("open");
+  const redraw = sheet.querySelector(`[data-prefs="${view}"]`) && document.getElementById("modalBackdrop").classList.contains("open");
   const keep = redraw ? sheet.scrollTop : 0;
   const focused = redraw ? [...sheet.querySelectorAll("button")].indexOf(document.activeElement) : -1;
-
-  const button = ([on, action, text]) => `<button type="button" class="${on ? "active on" : ""}" aria-pressed="${on}" onclick="${action}">${text}</button>`;
-  const seg = (label, options, hint) => `<div class="prefs-label">${label}</div><div class="cal-seg" role="group" aria-label="${escapeHtml(label)}">${options.map(button).join("")}</div>${hint ? `<div class="filter-hint">${hint}</div>` : ""}`;
-  const chips = (label, options) => `<div class="prefs-label">${label}</div><div class="filter-options" role="group" aria-label="${escapeHtml(label)}">${options.map(button).join("")}</div>`;
-  const pref = (key, value, text) => [state[key] === value, `setPref('${key}', ${typeof value === "number" ? value : `'${value}'`})`, text];
-  const section = (title, body, id = "") => `<section class="prefs-section" ${id ? `id="${id}"` : ""}><h4>${title}</h4>${body}</section>`;
-
-  const theme = storedTheme() || "auto";
-  const queued = getFeedbackQueue().length;
   sheet.innerHTML = `
-    <div class="sheet-handle"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <h3 style="margin:0; font-size:1.15rem;">${t("prefs.title")}</h3>
-      <button class="btn btn-secondary" onclick="closeModal()" aria-label="${t("shelf.done")}">✕</button>
+    <div class="sheet-handle" data-prefs="${view}"></div>
+    <div class="prefs-head">
+      ${view === "menu" ? "" : `<button type="button" class="btn btn-secondary" onclick="openPrefs()" aria-label="${t("prefs.back")}">‹</button>`}
+      <h3>${title}</h3>
+      <button type="button" class="btn btn-secondary" onclick="closeModal()" aria-label="${t("shelf.done")}">✕</button>
     </div>
-    ${section(t("prefs.secLook"),
-      seg(t("prefs.appearance"), ["auto", "light", "dark"].map(k => [theme === k, `pickTheme('${k}')`, t("prefs." + k)]))
-      + seg(t("prefs.language"), [[state.lang === "en", "pickLanguage('en')", "English"], [state.lang === "es", "pickLanguage('es')", "Español"]]))}
-    ${section(t("prefs.secKitchen"),
-      seg(t("prefs.units"), PREF_OPTIONS.units.map(k => pref("units", k, t("prefs." + k))), t("prefs.unitsHint"))
-      + seg(t("prefs.soon"), PREF_OPTIONS.soonDays.map(n => pref("soonDays", n, fill("prefs.days", { n }))))
-      + `<button type="button" class="prefs-row" id="prefGoal" onclick="openCalorieGoal(true)"><span>${t("prefs.goal")}</span><strong>${state.calorieGoal.toLocaleString()} kcal ›</strong></button>`
-      + seg(t("prefs.week"), [pref("weekStart", 0, t("prefs.sun")), pref("weekStart", 1, t("prefs.mon"))])
-      + `<div id="prefAllergens">${chips(t("prefs.allergens"), ALLERGEN_KEYS.map(k => [state.myAllergens.includes(k), `toggleMyAllergen('${k}')`, t("allergen.names." + k)]))}</div>`
-      + `<div class="cal-seg prefs-mode" role="group" aria-label="${t("prefs.allergens")}">${PREF_OPTIONS.allergenMode.map(k => button(pref("allergenMode", k, t("prefs." + k)))).join("")}</div>
-        <div class="filter-hint">${t(`prefs.${state.allergenMode}Hint`)} ${t("allergen.disclaimer")}</div>`)}
-    ${section(t("prefs.secApp"),
-      seg(t("prefs.sacora"), PREF_OPTIONS.sacoraMode.map(k => pref("sacoraMode", k, t("prefs." + k))), t(`prefs.${state.sacoraMode}Hint`))
-      + chips(t("prefs.start"), PREF_OPTIONS.startTab.map(k => pref("startTab", k, k === "last" ? t("prefs.last") : t("nav." + k))))
-      + `<button type="button" class="btn btn-secondary prefs-wide" onclick="startTour()">${t("sacora.replay")}</button>`)}
-    ${section(t("prefs.secMore"), `<div class="prefs-actions">
-      <button type="button" class="btn btn-secondary" onclick="closeModal(); openFeedbackModal()">${t("feedback.open")}${queued ? ` <span class="filter-count">${queued}</span>` : ""}</button>
-      <button type="button" class="btn btn-secondary" onclick="closeModal(); switchTab('plan')">${t("prefs.more")}</button>
-      <button type="button" class="btn prefs-reset" onclick="openResetConfirmModal()">${t("plan.resetBtn")}</button>
-    </div>`)}
-  `;
+    ${body}`;
   openModal();
   sheet.scrollTop = keep;
   if (focused >= 0) sheet.querySelectorAll("button")[focused]?.focus({ preventScroll: true });
+}
+
+function openPrefs() {
+  const theme = storedTheme() || "auto";
+  const link = (action, label, sub, cls = "") => `<button type="button" class="prefs-link ${cls}" onclick="${action}"><span>${label}<small>${sub}</small></span><b aria-hidden="true">›</b></button>`;
+  paintPrefs("menu", t("prefs.title"), `
+    ${prefsSection(t("prefs.secLook"),
+      prefsSeg(t("prefs.appearance"), ["auto", "light", "dark"].map(k => [theme === k, `pickTheme('${k}')`, t("prefs." + k)]))
+      + prefsSeg(t("prefs.language"), [[state.lang === "en", "pickLanguage('en')", "English"], [state.lang === "es", "pickLanguage('es')", "Español"]]))}
+    <div class="prefs-links">
+      ${link("closeModal(); switchTab('plan')", "Savora Pro", t("prefs.proSub"), "pro")}
+      ${link("openSettings()", t("prefs.settings"), avatarText("prefs.settingsSub"))}
+      ${link("openBackups()", t("prefs.backups"), t("prefs.backupsSub"))}
+    </div>`);
+}
+
+function openBackups() {
+  paintPrefs("backups", t("prefs.backups"), `
+    <p class="section-hint">${t("prefs.backupsHint")}</p>
+    <div class="prefs-actions">
+      <button type="button" class="btn btn-primary" onclick="exportPantryJson()">${t("plan.exportBtn")}</button>
+      <button type="button" class="btn btn-secondary" onclick="openImportModal()">${t("plan.importBtn")}</button>
+    </div>`);
+}
+
+// focusId scrolls to one setting
+function openSettings(focusId) {
+  const pref = (key, value, text) => [state[key] === value, `setPref('${key}', ${typeof value === "number" ? value : `'${value}'`})`, text];
+  paintPrefs("settings", t("prefs.settings"), `
+    ${prefsSection(t("prefs.secKitchen"),
+      prefsSeg(t("prefs.units"), PREF_OPTIONS.units.map(k => pref("units", k, t("prefs." + k))), t("prefs.unitsHint"))
+      + prefsSeg(t("prefs.soon"), PREF_OPTIONS.soonDays.map(n => pref("soonDays", n, fill("prefs.days", { n }))))
+      + `<button type="button" class="prefs-row" id="prefGoal" onclick="openCalorieGoal(true)"><span>${t("prefs.goal")}</span><strong>${state.calorieGoal.toLocaleString()} kcal ›</strong></button>`
+      + prefsSeg(t("prefs.week"), [pref("weekStart", 0, t("prefs.sun")), pref("weekStart", 1, t("prefs.mon"))])
+      + `<div id="prefAllergens">${prefsChips(t("prefs.allergens"), ALLERGEN_KEYS.map(k => [state.myAllergens.includes(k), `toggleMyAllergen('${k}')`, t("allergen.names." + k)]))}</div>`
+      + `<div class="cal-seg prefs-mode" role="group" aria-label="${t("prefs.allergens")}">${PREF_OPTIONS.allergenMode.map(k => prefsButton(pref("allergenMode", k, t("prefs." + k)))).join("")}</div>
+        <div class="filter-hint">${t(`prefs.${state.allergenMode}Hint`)} ${t("allergen.disclaimer")}</div>`)}
+    ${prefsSection(avatarText("prefs.secApp"),
+      avatarPicker() + prefsSeg(t("prefs.sacora"), PREF_OPTIONS.sacoraMode.map(k => pref("sacoraMode", k, t("prefs." + k))), avatarText(`prefs.${state.sacoraMode}Hint`))
+      + prefsChips(t("prefs.start"), PREF_OPTIONS.startTab.map(k => pref("startTab", k, k === "last" ? t("prefs.last") : t("nav." + k))))
+      + `<button type="button" class="btn btn-secondary prefs-wide" onclick="startTour()">${t("sacora.replay")}</button>`
+      + (isStandalone() ? "" : `<button type="button" class="btn btn-secondary prefs-wide" onclick="installApp()">${t("install.btn")}</button>`))}
+    <button type="button" class="btn prefs-reset prefs-wide" onclick="openResetConfirmModal()">${t("plan.resetBtn")}</button>`);
   if (focusId) document.getElementById(focusId).scrollIntoView({ block: "center" });
 }
 
@@ -298,6 +322,9 @@ function setDays(id, days) {
 function fill(path, vars) {
   return String(t(path)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
+
+// Text that names the chosen avatar
+const avatarText = path => fill(path, { avatar: AVATARS[state.avatar].name });
 
 function freshnessText(id) {
   const d = daysLeft(id);
@@ -410,7 +437,10 @@ function updateHeaderAndNav() {
   settings.setAttribute("aria-label", t("prefs.title"));
   settings.title = t("prefs.title");
   settings.classList.toggle("active", state.tab === "plan");
-  settings.querySelector(".badge-dot").hidden = !(Array.isArray(state.feedbackQueue) && state.feedbackQueue.length);
+  const feedback = document.getElementById("feedbackBtn");
+  feedback.setAttribute("aria-label", t("feedback.open"));
+  feedback.title = t("feedback.open");
+  feedback.querySelector(".badge-dot").hidden = !(Array.isArray(state.feedbackQueue) && state.feedbackQueue.length);
   const labels = { navPantry: "nav.pantry", navShelf: "nav.shelf", navCook: "nav.cook", navFav: "nav.fav", navImpact: "nav.impact" };
   for (const [el, path] of Object.entries(labels)) document.getElementById(el).textContent = t(path);
 
@@ -714,11 +744,11 @@ function renderShelfList() {
   const compact = state.shelfView === "list";
   const items = shelfItems();
   if (!Object.keys(state.pantry).length) {
-    el.innerHTML = `<div class="empty-state">${t("shelf.empty")}<br><br><button class="btn btn-primary" onclick="switchTab('pantry')">${t("shelf.browse")}</button></div>`;
+    el.innerHTML = `<div class="empty-state">${playfulSacora("point", 110)}${t("shelf.empty")}<br><br><button class="btn btn-primary" onclick="switchTab('pantry')">${t("shelf.browse")}</button></div>`;
     return;
   }
   if (!items.length) {
-    el.innerHTML = hiddenNote("shelf") + `<div class="empty-state">${t("shelf.noMatch")}${activeFilters("shelf").length ? `<br><br><button class="btn btn-secondary" onclick="clearFilters('shelf')">${t("shelf.clearAll")}</button>` : ""}</div>`;
+    el.innerHTML = hiddenNote("shelf") + `<div class="empty-state">${playfulSacora("facepalm", 88)}${t("shelf.noMatch")}${activeFilters("shelf").length ? `<br><br><button class="btn btn-secondary" onclick="clearFilters('shelf')">${t("shelf.clearAll")}</button>` : ""}</div>`;
     return;
   }
   const wrap = list => `<div class="${compact ? "shelf-rows" : "shelf-cards"}">${list.map(i => stockItemHtml(i, compact)).join("")}</div>`;
@@ -1154,7 +1184,7 @@ function updateCookFeed() {
   const note = mealLoading ? t("cook.loading") : ((mealFailed || !navigator.onLine) ? t("cook.offline") : "");
   el.innerHTML = `
     ${note ? `<div class="feed-note" role="status">${note}</div>` : ""}
-    ${list.length ? `<div class="recipe-list">${list.map(recipeCard).join("")}</div>` : `${hiddenNote("cook")}<div class="empty-state">${t("cook.noRecipes")}</div>`}
+    ${list.length ? `<div class="recipe-list">${list.map(recipeCard).join("")}</div>` : `${hiddenNote("cook")}<div class="empty-state">${playfulSacora("facepalm", 88)}${t("cook.noRecipes")}</div>`}
   `;
 }
 
@@ -1235,7 +1265,7 @@ function renderFavTab(container) {
   container.innerHTML = saved.length
     ? `<div class="section-row"><h2 class="section-title">${t("fav.title")}</h2><span class="section-hint"><strong>${saved.length}</strong></span></div>
        <div class="recipe-list">${saved.map(recipeCard).join("")}</div>`
-    : `<div class="empty-state"><div style="font-size:2.4rem; margin-bottom:10px;">🤍</div>${t("fav.empty")}<br><br><button class="btn btn-primary" onclick="switchTab('cook')">${t("fav.browse")}</button></div>`;
+    : `<div class="empty-state">${playfulSacora("point", 110) || `<div style="font-size:2.4rem; margin-bottom:10px;">🤍</div>`}${t("fav.empty")}<br><br><button class="btn btn-primary" onclick="switchTab('cook')">${t("fav.browse")}</button></div>`;
 }
 
 /* ---------- Recipe detail ---------- */
@@ -1342,5 +1372,5 @@ function logRecipeMeal(recipeId, kcal, servings) {
     renderApp();
   });
   renderApp();
-  setTimeout(() => askRecipeThumbs(r), 900);
+  setTimeout(() => askRecipeThumbs(r, rescued), 900);
 }

@@ -1,6 +1,6 @@
 // Savora service worker: caches the whole app so it opens with no connection.
 // Bump CACHE when any file changes so installed copies pick up the new version.
-const CACHE = "savora-v3.5.0";
+const CACHE = "savora-v3.6.0";
 const IMAGES = "savora-recipe-images";
 const ASSETS = [
   "./",
@@ -17,7 +17,9 @@ const ASSETS = [
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
   "./icons/sacora-happy.png",
-  "./icons/sacora-moody.png"
+  "./icons/sacora-moody.png",
+  "./icons/chef-happy.png",
+  "./icons/chef-moody.png"
 ];
 
 self.addEventListener("install", (event) => {

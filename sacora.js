@@ -1,15 +1,20 @@
-/* Sacora, Savora's chef: sprite animations, the welcome screen, the guided tour and small reactions.
+/* Savora's chef (Sacora, or another avatar from AVATARS): sprite animations, the welcome screen, the guided tour and small reactions.
    Loaded last; shares the globals of index.html, features.js and calories.js. */
 "use strict";
 
 /* ---------- Translations ---------- */
 I18N.en.sacora = {
-  meet: "Meet Sacora",
+  meet: "Meet {avatar}",
   meetSub: "Track your pantry, cook with what you have, and log calories.",
   start: "Let's get started", skipNow: "Skip for now",
   skip: "Skip", back: "Back", next: "Next", finish: "Start using Savora", replay: "Replay tutorial",
   step: "Step {n} of {total}",
-  over: "Tomorrow is a fresh plate!", overLabel: "Sacora has a note about your goal",
+  over: "Tomorrow is a fresh plate!", overLabel: "{avatar} has a note about your goal",
+  talk: "Hear from {avatar}",
+  useToday: "Use your {food} today!", useSoon: "{food}: {n} d left. Cook it soon?", canMake: "You can make {recipe} now.",
+  firstBite: "What's on the menu today?", kcalLeft: "{n} kcal left today.",
+  rescuedOne: "You rescued your {food}!", rescuedMany: "You rescued {n} foods!",
+  sureDelete: "Are you sure? I just organized everything.",
   proWelcome: "Welcome to Savora Pro!",
   nudgeOne: "{name} needs to be used soon. Tap for recipes.",
   nudgeMany: "{n} items need to be used soon. Tap for recipes.",
@@ -21,16 +26,21 @@ I18N.en.sacora = {
     ["My Shelf", "Switch between Cards and a compact List, and change amounts in one tap. Starred favorites stay on top."],
     ["Cook & Favorites", "Recipes rank by what you own and point out food that expires soon. Tap the heart to save one."],
     ["Calories", "Watch your daily goal ring and log food with \"I ate this\". History shows your week, month and year."],
-    ["Make it yours", "Find dark mode, Spanish, the Savora Pro preview and backups here. You can replay this tour anytime."]
+    ["Make it yours", "Find dark mode, Spanish, Savora Pro, Settings and backups here. You can replay this tour anytime from Settings."]
   ]
 };
 I18N.es.sacora = {
-  meet: "Conoce a Sacora",
+  meet: "Conoce a {avatar}",
   meetSub: "Organiza tu despensa, cocina con lo que tienes y registra tus calorías.",
   start: "Empecemos", skipNow: "Omitir por ahora",
   skip: "Omitir", back: "Atrás", next: "Siguiente", finish: "Empezar a usar Savora", replay: "Repetir tutorial",
   step: "Paso {n} de {total}",
-  over: "¡Mañana es otro plato!", overLabel: "Sacora tiene una nota sobre tu meta",
+  over: "¡Mañana es otro plato!", overLabel: "{avatar} tiene una nota sobre tu meta",
+  talk: "Escuchar a {avatar}",
+  useToday: "{food}: ¡úsalo hoy!", useSoon: "{food}: quedan {n} d. ¿Lo cocinas?", canMake: "Ya puedes hacer {recipe}.",
+  firstBite: "¿Qué hay en el menú hoy?", kcalLeft: "Hoy te quedan {n} kcal.",
+  rescuedOne: "{food}: ¡rescatado a tiempo!", rescuedMany: "¡Rescataste {n} alimentos!",
+  sureDelete: "¿En serio? Acabo de organizarlo todo.",
   proWelcome: "¡Te damos la bienvenida a Savora Pro!",
   nudgeOne: "{name}: hay que usarlo pronto. Toca para ver recetas.",
   nudgeMany: "Hay {n} productos por usar pronto. Toca para ver recetas.",
@@ -42,7 +52,7 @@ I18N.es.sacora = {
     ["Mi Alacena", "Cambia entre Tarjetas y Lista compacta, y ajusta cantidades con un toque. Tus favoritos quedan arriba."],
     ["Recetas y favoritos", "Las recetas se ordenan por lo que tienes y señalan lo que vence pronto. Toca el corazón para guardar una."],
     ["Calorías", "Sigue el anillo de tu meta y registra con \"Me lo comí\". El historial muestra tu semana, mes y año."],
-    ["Hazla tuya", "Aquí están el modo oscuro, el inglés, la vista previa Pro y las copias de seguridad. Repite este tour cuando quieras."]
+    ["Hazla tuya", "Aquí están el modo oscuro, el inglés, Savora Pro, Ajustes y las copias de seguridad. Repite este tour desde Ajustes."]
   ]
 };
 
@@ -65,7 +75,7 @@ const SACORA_ANIMS = {
   facepalm: [["moody", 3, 0, 1000], ["moody", 3, 1, 1000], ["moody", 3, 2, 1200], ["moody", 3, 3, 1000]]
 };
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const sacoraSheets = {};
+const sacoraSheets = {}; // "sacora-happy" -> its picture, loaded the first time it is needed
 const sacoraTimers = new WeakMap(); // canvas -> its next-frame timer
 
 function loadSacoraSheet(name) {
@@ -74,10 +84,11 @@ function loadSacoraSheet(name) {
   img.onload = () => document.querySelectorAll("canvas.sacora").forEach(playSacora);
   // Without her pictures the app simply runs without her
   img.onerror = () => document.querySelectorAll("canvas.sacora").forEach(playSacora);
-  img.src = `icons/sacora-${name}.png`;
+  img.src = `icons/${name}.png`;
+  return img;
 }
-loadSacoraSheet("happy");
-loadSacoraSheet("moody");
+loadSacoraSheet(state.avatar + "-happy");
+loadSacoraSheet(state.avatar + "-moody");
 window.addEventListener("online", () => Object.keys(sacoraSheets).forEach(name => {
   if (sacoraSheets[name].complete && !sacoraSheets[name].naturalWidth) loadSacoraSheet(name);
 }));
@@ -86,6 +97,17 @@ window.addEventListener("online", () => Object.keys(sacoraSheets).forEach(name =
 function sacoraHtml(anim, size, cls = "") {
   if (state.sacoraMode === "off") return "";
   return `<canvas class="sacora ${cls}" data-anim="${anim}" style="--size:${size}px" aria-hidden="true"></canvas>`;
+}
+
+// For the extra moments that only belong in "playful"
+const playfulSacora = (anim, size, cls) => state.sacoraMode === "playful" ? sacoraHtml(anim, size, cls) : "";
+
+// Shown in Settings once there is more than one avatar to pick from
+function avatarPicker() {
+  const ids = Object.keys(AVATARS);
+  if (ids.length < 2) return "";
+  return `<div class="prefs-label">${t("prefs.avatar")}</div><div class="avatar-options" role="group" aria-label="${t("prefs.avatar")}">${ids.map(id => `<button type="button" class="${state.avatar === id ? "on" : ""}" aria-pressed="${state.avatar === id}" onclick="setPref('avatar', '${id}')">
+    <canvas class="sacora" data-anim="idle" data-avatar="${id}" style="--size:72px" aria-hidden="true"></canvas>${escapeHtml(AVATARS[id].name)}</button>`).join("")}</div>`;
 }
 
 function setSacora(canvas, anim) {
@@ -101,7 +123,8 @@ function playSacora(canvas) {
   const draw = () => {
     if (!canvas.isConnected) return; // removed from the page: stop
     const [sheet, row, col, ms] = frames[i];
-    const img = sacoraSheets[sheet];
+    const name = `${canvas.dataset.avatar || state.avatar}-${sheet}`;
+    const img = sacoraSheets[name] || loadSacoraSheet(name);
     const ready = img.complete && img.naturalWidth > 0;
     canvas.classList.toggle("missing", img.complete && !ready);
     if (!ready) return; // plays again when the sheet loads
@@ -147,7 +170,7 @@ function showWelcome() {
     </div>
     <div class="welcome-main">
       ${sacoraHtml("wave", 160)}
-      <h1 id="welcomeTitle">${t("sacora.meet")}</h1>
+      <h1 id="welcomeTitle">${avatarText("sacora.meet")}</h1>
       <p>${t("sacora.meetSub")}</p>
     </div>
     <div class="welcome-actions">
@@ -365,16 +388,46 @@ function nudgeExpiring() {
 /* ---------- Calories: Sacora on the edge of the daily card ---------- */
 function calorieSacora(total, goal) {
   if (state.sacoraMode !== "playful") return "";
-  if (total <= goal) return sacoraHtml(total >= goal / 2 ? "thumbsUp" : "idle", 66, "cal-sacora");
-  return `<button type="button" class="cal-sacora" aria-label="${t("sacora.overLabel")}" aria-expanded="false" onclick="toggleSacoraTip(this)">${sacoraHtml("scold", 66)}</button>
+  const anim = total > goal ? "scold" : total >= goal / 2 ? "thumbsUp" : "idle";
+  return `<button type="button" class="cal-sacora" aria-label="${avatarText(total > goal ? "sacora.overLabel" : "sacora.talk")}" aria-expanded="false" onclick="toggleSacoraTip(this)">${sacoraHtml(anim, 66)}</button>
     <div class="sacora-tip" role="status" hidden></div>`;
 }
 
+// What there is to say right now, from the user's own food and log
+function calorieLines() {
+  const total = totalsByDay().get(todayNum()) || 0;
+  const lines = [];
+  if (total > state.calorieGoal) lines.push(t("sacora.over"));
+  const due = Object.keys(state.pantry)
+    .filter(id => getIngredientById(id) && !hiddenByProfile(allergensFor(id)) && daysLeft(id) >= 0 && daysLeft(id) <= soonWindow())
+    .sort((a, b) => daysLeft(a) - daysLeft(b))[0];
+  if (due) lines.push(sacoraText(daysLeft(due) ? "useSoon" : "useToday", { food: ingName(due), n: daysLeft(due) }));
+  const title = r => state.lang === "es" ? r.es : r.en;
+  const ready = scoreRecipes().find(r => r.matchPct === 100 && !hiddenByProfile(recipeAllergens(r)) && title(r).length <= 26); // longer names don't fit the bubble
+  if (ready) lines.push(sacoraText("canMake", { recipe: title(ready) }));
+  if (!total) lines.push(t("sacora.firstBite"));
+  else if (total < state.calorieGoal) lines.push(sacoraText("kcalLeft", { n: (state.calorieGoal - total).toLocaleString() }));
+  return lines.length ? lines : [t("sacora.firstBite")];
+}
+
+// Each tap says the next line; after the last one the bubble closes
 function toggleSacoraTip(btn) {
   const tip = btn.nextElementSibling;
-  tip.hidden = !tip.hidden;
-  tip.textContent = tip.hidden ? "" : t("sacora.over");
+  const lines = calorieLines();
+  const next = tip.hidden ? 0 : Number(tip.dataset.line) + 1;
+  tip.hidden = next >= lines.length;
+  tip.dataset.line = next;
+  tip.textContent = tip.hidden ? "" : lines[next];
   btn.setAttribute("aria-expanded", String(!tip.hidden));
+}
+
+/* ---------- After logging a recipe ---------- */
+// rescued: ids of the food it used just in time
+function recipeCheer(rescued) {
+  const chef = playfulSacora("celebrate", 62);
+  if (!chef || !rescued.length) return chef;
+  const text = rescued.length === 1 ? sacoraText("rescuedOne", { food: ingName(rescued[0]) }) : sacoraText("rescuedMany", { n: rescued.length });
+  return `${chef}<div class="sacora-say">${escapeHtml(text)}</div>`;
 }
 
 /* ---------- Start ---------- */

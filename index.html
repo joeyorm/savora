@@ -1408,9 +1408,12 @@
         </div>
 
         <div class="header-controls">
-          <button class="settings-btn" id="settingsBtn" onclick="openSettings()" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+          <button class="settings-btn" id="feedbackBtn" onclick="openFeedbackModal()" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z"/><path d="M9 10h7M9 13.5h4"/></svg>
             <span class="badge-dot" hidden></span>
+          </button>
+          <button class="settings-btn" id="settingsBtn" onclick="openPrefs()" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
           </button>
         </div>
       </div>
@@ -1543,17 +1546,16 @@
             "Full Calorie & Macro Bars",
             "Dietary Filters (Veg, DF, GF)"
           ],
-          utilitiesTitle: "Data Tools",
           exportBtn: "Export Pantry JSON",
           importBtn: "Import JSON",
           importTitle: "Restore a backup",
           importWarn: "This replaces the pantry, favorites and calorie history on this device.",
           importFile: "Choose a backup file",
           importPaste: "Or paste the copied JSON",
-          resetBtn: "Start Fresh",
-          confirmResetTitle: "Start fresh?",
-          confirmResetDesc: "This erases your pantry, favorites, calorie log and stats on this device, and starts the welcome tour again. It can't be undone.",
-          confirmYes: "Yes, Reset"
+          resetBtn: "Delete all data",
+          confirmResetTitle: "Delete all data?",
+          confirmResetDesc: "This erases your pantry, favorites, calorie log, stats and settings on this device, then shows the welcome screen again. It can't be undone.",
+          confirmYes: "Yes, delete"
         },
         toasts: {
           cleared: "Pantry cleared",
@@ -1563,7 +1565,7 @@
           exportFailed: "Couldn't export. Nothing was copied or saved.",
           imported: "Backup restored",
           importBad: "That isn't a Savora backup. Nothing was changed.",
-          resetDone: "All cleared. Fresh start.",
+          resetDone: "All data deleted.",
           proOn: "Pro preview on",
           proOff: "Switched to Free Tier",
           proNeeded: "Turn on the Pro preview in Pro and settings to unlock."
@@ -1647,17 +1649,16 @@
             "Desglose Completo de Macros",
             "Filtros Dietéticos (Veg, Sin Lácteos, GF)"
           ],
-          utilitiesTitle: "Herramientas de Datos",
           exportBtn: "Exportar JSON",
           importBtn: "Importar JSON",
           importTitle: "Restaurar una copia",
           importWarn: "Esto reemplaza la despensa, los favoritos y el historial de calorías de este dispositivo.",
           importFile: "Elige un archivo de copia",
           importPaste: "O pega el JSON copiado",
-          resetBtn: "Empezar de Cero",
-          confirmResetTitle: "¿Empezar de cero?",
-          confirmResetDesc: "Esto borra tu despensa, favoritos, registro de calorías y estadísticas en este equipo, y vuelve a mostrar la bienvenida. No se puede deshacer.",
-          confirmYes: "Sí, Reiniciar"
+          resetBtn: "Borrar todos los datos",
+          confirmResetTitle: "¿Borrar todos los datos?",
+          confirmResetDesc: "Esto borra tu despensa, favoritos, registro de calorías, estadísticas y ajustes en este equipo, y vuelve a mostrar la bienvenida. No se puede deshacer.",
+          confirmYes: "Sí, borrar"
         },
         toasts: {
           cleared: "Despensa limpiada",
@@ -1667,7 +1668,7 @@
           exportFailed: "No se pudo exportar. No se copió ni guardó nada.",
           imported: "Copia restaurada",
           importBad: "Eso no es una copia de Savora. No se cambió nada.",
-          resetDone: "Todo borrado. Empiezas de cero.",
+          resetDone: "Todos los datos borrados.",
           proOn: "Vista previa Pro activada",
           proOff: "Cambiado a versión Gratis",
           proNeeded: "Activa la vista previa en Pro y ajustes."
@@ -2509,10 +2510,7 @@
         youHave: "you have"
       },
       install: {
-        cardTitle: "Install Savora",
-        cardSub: "Put it on your home screen or desktop.",
         btn: "Install App",
-        installed: "Installed. You're running the app version.",
         iosTitle: "Add Savora to your iPhone or iPad",
         iosStep1: "Open this page in Safari.",
         iosStep2: "Tap the Share button",
@@ -2545,10 +2543,7 @@
         youHave: "tienes"
       },
       install: {
-        cardTitle: "Instalar Savora",
-        cardSub: "Ponla en tu pantalla de inicio o escritorio.",
         btn: "Instalar App",
-        installed: "Instalada. Estás usando la versión app.",
         iosTitle: "Añadir Savora a tu iPhone o iPad",
         iosStep1: "Abre esta página en Safari.",
         iosStep2: "Toca el botón Compartir",
@@ -2594,7 +2589,14 @@
 
     // Preferences and the only values each one accepts
     const ALLERGEN_KEYS = ["dairy", "peanut", "treenut", "gluten", "egg", "soy", "fish", "shellfish"];
+    // The chefs people can pick. To add one: put <id>-happy.png and <id>-moody.png in icons/
+    // (640x640, a 4x4 grid with the same poses as Sacora's), then add a line here and both files to sw.js.
+    const AVATARS = {
+      sacora: { name: "Sacora" },
+      chef: { name: "Savo" } // the id is saved on phones, so change only the name
+    };
     const PREF_OPTIONS = {
+      avatar: Object.keys(AVATARS),
       allergenMode: ["highlight", "hide"],
       units: ["imperial", "metric"],
       weekStart: [0, 1], // 0 = Sunday, 1 = Monday
@@ -2602,7 +2604,7 @@
       sacoraMode: ["playful", "quiet", "off"],
       startTab: ["last", "pantry", "shelf", "cook", "impact"]
     };
-    const getDefaultPrefs = () => ({ myAllergens: [], allergenMode: "highlight", units: "imperial", weekStart: 0, soonDays: 3, sacoraMode: "playful", startTab: "last" });
+    const getDefaultPrefs = () => ({ avatar: "sacora", myAllergens: [], allergenMode: "highlight", units: "imperial", weekStart: 0, soonDays: 3, sacoraMode: "playful", startTab: "last" });
 
     // Keeps only known preferences with allowed values, from saved data or a backup file
     function cleanPrefs(src) {
@@ -2773,7 +2775,7 @@
           <span class="section-hint">${t('pantry.stockHint')}</span>
           <span class="section-hint"><strong>${filtered.length}</strong></span>
         </div>
-        ${filtered.length === 0 ? `<div class="empty-state">${t('pantry.emptySearch')}</div>${hiddenNote('pantry')}` : `
+        ${filtered.length === 0 ? `<div class="empty-state">${playfulSacora("facepalm", 88)}${t('pantry.emptySearch')}</div>${hiddenNote('pantry')}` : `
           <div class="pantry-grid">
             ${filtered.map(item => {
               const status = state.pantry[item.id];
@@ -2961,8 +2963,6 @@
       const proList = t("plan.proFeatures");
 
       container.innerHTML = `
-        ${renderInstallCard()}
-        ${renderFeedbackCard()}
         <div class="switch-card">
           <div>
             <div style="font-weight:700; font-size:0.98rem; display:flex; align-items:center; gap:6px;">
@@ -2997,19 +2997,6 @@
             <ul class="tier-list">
               ${proList.map(item => `<li><span style="color:var(--brand);">★</span><span>${escapeHtml(item)}</span></li>`).join("")}
             </ul>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <strong style="font-size:0.94rem;">🛠️ ${t('plan.utilitiesTitle')}</strong>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="exportPantryJson()">📋 ${t('plan.exportBtn')}</button>
-            <button class="btn btn-secondary" style="flex:1;" onclick="openImportModal()">📥 ${t('plan.importBtn')}</button>
-          </div>
-          <div style="display:flex; margin-top:8px;">
-            <button class="btn btn-danger-ghost" style="flex:1;" onclick="openResetConfirmModal()">↺ ${t('plan.resetBtn')}</button>
           </div>
         </div>
       `;
@@ -3155,8 +3142,9 @@
         <div class="sheet-handle"></div>
         <h3 style="margin:0 0 8px;">${t('plan.confirmResetTitle')}</h3>
         <p style="margin:0 0 16px; font-size:0.85rem; color:var(--text-secondary);">${t('plan.confirmResetDesc')}</p>
+        ${playfulSacora("sigh", 76) && `<div class="sacora-aside">${playfulSacora("sigh", 76)}<div class="sacora-say">${t("sacora.sureDelete")}</div></div>`}
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-secondary" style="flex:1;" onclick="closeModal()">${t('pantry.cancel')}</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="openSettings()">${t('pantry.cancel')}</button>
           <button class="btn btn-danger-ghost" style="flex:1;" onclick="confirmResetData()">${t('plan.confirmYes')}</button>
         </div>
       `;
@@ -3349,22 +3337,6 @@
       return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     }
 
-    function renderInstallCard() {
-      if (isStandalone()) {
-        return `<div class="card" style="display:flex; align-items:center; gap:10px;"><span style="font-size:1.3rem;">📲</span><strong style="font-size:0.86rem;">${t("install.installed")}</strong></div>`;
-      }
-      return `
-        <div class="card" style="background: var(--brand-soft);">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div>
-              <div style="font-weight:700; font-size:0.98rem;">📲 ${t("install.cardTitle")}</div>
-              <div style="font-size:0.76rem; opacity:0.85; margin-top:3px;">${t("install.cardSub")}</div>
-            </div>
-            <button class="btn btn-primary" style="flex-shrink:0;" onclick="installApp()">${t("install.btn")}</button>
-          </div>
-        </div>
-      `;
-    }
 
     async function installApp() {
       if (deferredInstallPrompt) {
@@ -3427,7 +3399,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "3.5.0";
+    const APP_VERSION = "3.6.0";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -3487,7 +3459,6 @@
         doneQueued: "You're offline right now, so your feedback is saved on this device and will be submitted automatically when you're back online.",
         doneBtn: "Done",
         flushed: "Saved feedback submitted.",
-        cardSub: "Anonymous, under a minute. Tell us what to improve.",
         pending: "waiting to submit",
         recipeQ: "How was",
         recipeUp: "Good",
@@ -3524,7 +3495,6 @@
         doneQueued: "Estás sin internet, así que tu opinión quedó guardada en este equipo y se enviará sola al reconectar.",
         doneBtn: "Listo",
         flushed: "Comentarios guardados enviados.",
-        cardSub: "Anónimo, menos de un minuto. Dinos qué mejorar.",
         pending: "pendientes de envío",
         recipeQ: "¿Qué tal",
         recipeUp: "Buena",
@@ -3790,13 +3760,13 @@
     }
 
     /* --- One-tap recipe rating right after "Cooked this!" --- */
-    function askRecipeThumbs(recipe) {
+    function askRecipeThumbs(recipe, rescued = []) {
       const name = state.lang === "es" ? recipe.es : recipe.en;
       const el = document.getElementById("recipePulse");
       if (!el) return;
       hideSacoraToast();
       el.innerHTML = `
-        ${state.sacoraMode === "playful" ? sacoraHtml("thumbsUp", 62) : ""}
+        ${recipeCheer(rescued)}
         <span>${t("feedback.recipeQ")} <strong>${escapeHtml(name)}</strong>?</span>
         <button onclick="sendRecipeThumbs('${recipe.id}', 1)" aria-label="${t("feedback.recipeUp")}">👍</button>
         <button onclick="sendRecipeThumbs('${recipe.id}', -1)" aria-label="${t("feedback.recipeDown")}">👎</button>
@@ -3824,20 +3794,6 @@
       showToast(t("feedback.recipeThanks"));
     }
 
-    function renderFeedbackCard() {
-      const queued = getFeedbackQueue().length;
-      return `
-        <div class="card">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div>
-              <div style="font-weight:700; font-size:0.98rem;">${t("feedback.open")}</div>
-              <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:3px;">${t("feedback.cardSub")}${queued ? ` · ${queued} ${t("feedback.pending")}` : ""}</div>
-            </div>
-            <button class="btn btn-primary" style="flex-shrink:0;" onclick="openFeedbackModal()">${t("feedback.open")}</button>
-          </div>
-        </div>
-      `;
-    }
 
     window.addEventListener("online", () => { flushFeedbackQueue(); });
     window.addEventListener("load", () => { setTimeout(flushFeedbackQueue, 1500); });
