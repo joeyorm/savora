@@ -2593,7 +2593,7 @@
     // (640x640, a 4x4 grid with the same poses as Sacora's), then add a line here and both files to sw.js.
     const AVATARS = {
       sacora: { name: "Sacora" },
-      chef: { name: "Savorey" } // the id is saved on phones, so change only the name
+      chef: { name: "Savore" } // the id is saved on phones, so change only the name
     };
     const PREF_OPTIONS = {
       avatar: Object.keys(AVATARS),
@@ -3399,7 +3399,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "3.6.2";
+    const APP_VERSION = "3.6.3";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -3542,7 +3542,8 @@
       const freqLabels = t("feedback.frequencies");
       modal.innerHTML = `
         <div class="sheet-handle"></div>
-        <div class="fb-head">
+        <div class="fb-head fb-chef">
+          ${playfulSacora("explain", 76)}
           <div>
             <h3>${t("feedback.title")}</h3>
             <p>${t("feedback.sub")}</p>
@@ -3652,9 +3653,9 @@
       modal.innerHTML = `
         <div class="sheet-handle"></div>
         <div class="fb-done">
-          <div class="fb-done-icon" aria-hidden="true">
+          ${playfulSacora("celebrate", 110) || `<div class="fb-done-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>
-          </div>
+          </div>`}
           <h3>${t("feedback.doneTitle")}</h3>
           <p>${sent ? t("feedback.doneSent") : t("feedback.doneQueued")}</p>
           <button class="btn btn-primary fb-send" onclick="closeModal()">${t("feedback.doneBtn")}</button>
