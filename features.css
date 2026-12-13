@@ -579,6 +579,7 @@ h1, h2, h3, h4, .brand-title, .cal-title, .cal-ring-text strong, .hist-stat stro
    ========================================================================= */
 .sacora { display: block; width: var(--size); height: var(--size); flex-shrink: 0; filter: drop-shadow(0 5px 7px rgba(16, 28, 24, 0.22)); pointer-events: none; }
 .sacora.missing { display: none; }
+[data-theme="dark"] .sacora { filter: drop-shadow(0 0 1px rgba(214, 240, 229, 0.8)) drop-shadow(0 0 1px rgba(214, 240, 229, 0.45)); } /* a light edge, so dark clothes stay visible */
 
 .welcome {
   position: fixed; inset: 0; z-index: 180; overflow-y: auto; outline: none;

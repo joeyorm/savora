@@ -9,12 +9,12 @@ Zero-waste pantry tracker and recipe matcher. It is a Progressive Web App (PWA):
 | `index.html` | App shell, ingredient and recipe data, pantry, scanner, feedback |
 | `features.js` | Dark mode, My Shelf, shelf life, allergens, recipes, TheMealDB, favorites |
 | `calories.js` | Daily calorie counter, food table and week, month and year history |
-| `sacora.js` | Sacora the chef: sprite animations, welcome screen, guided tour, small reactions |
+| `sacora.js` | The chefs (Savora and Savore): sprite animations, welcome screen, guided tour, small reactions |
 | `features.css` | Design layer: glass surfaces, toolbar, cards, sheets, tour |
 | `manifest.webmanifest` | App name, colors and icons used when installing |
 | `sw.js` | Service worker that caches the app files |
 | `icons/` | Home-screen, desktop and favicon icons |
-| `icons/sacora-happy.png`, `icons/sacora-moody.png` | Sacora sprite sheets, 4x4 cells of 160 px. The top row of the moody sheet is not used |
+| `icons/savora-*.png`, `icons/chef-*.png` | Sprite sheets for Savora and Savore, 4x4 cells of 160 px. The top row of the moody sheet is not used |
 
 ## Run it locally
 

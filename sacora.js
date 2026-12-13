@@ -1,4 +1,4 @@
-/* Savora's chef (Sacora, or another avatar from AVATARS): sprite animations, the welcome screen, the guided tour and small reactions.
+/* The chef (Savora, or another avatar from AVATARS): sprite animations, the welcome screen, the guided tour and small reactions.
    Loaded last; shares the globals of index.html, features.js and calories.js. */
 "use strict";
 
@@ -69,13 +69,13 @@ const SACORA_ANIMS = {
   wave: [["happy", 3, 0, 1000], ["happy", 0, 0, 1000]],
   celebrate: [["happy", 3, 1, 900], ["happy", 3, 2, 900]],
   thumbsUp: [["happy", 3, 3, 1200], ["happy", 0, 0, 1200]],
-  // The moody sheet's top row is left out on purpose: her glasses are missing in one frame
+  // The moody sheet's top row (tapping a foot) is not used
   scold: [["moody", 1, 0, 900], ["moody", 1, 1, 900], ["moody", 1, 2, 900], ["moody", 1, 3, 900]],
   sigh: [["moody", 2, 0, 1000], ["moody", 2, 1, 1000], ["moody", 2, 2, 1000], ["moody", 2, 3, 1000]],
   facepalm: [["moody", 3, 0, 1000], ["moody", 3, 1, 1000], ["moody", 3, 2, 1200], ["moody", 3, 3, 1000]]
 };
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const sacoraSheets = {}; // "sacora-happy" -> its picture, loaded the first time it is needed
+const sacoraSheets = {}; // "savora-happy" -> its picture, loaded the first time it is needed
 const sacoraTimers = new WeakMap(); // canvas -> its next-frame timer
 
 function loadSacoraSheet(name) {
@@ -141,7 +141,7 @@ function playSacora(canvas) {
   draw();
 }
 
-// Any Sacora added to the page starts by herself
+// Any chef added to the page starts moving on its own
 new MutationObserver(changes => {
   for (const change of changes) for (const node of change.addedNodes) {
     if (node.nodeType !== 1) continue;
@@ -338,7 +338,7 @@ function tourKeys(e) {
   buttons[(at + (e.shiftKey ? (at < 0 ? 0 : -1) : 1) + buttons.length) % buttons.length].focus();
 }
 
-/* ---------- Small floating messages with Sacora ---------- */
+/* ---------- Small floating messages with the chef ---------- */
 let sacoraToastTimer = null;
 
 function showSacoraToast({ anim, size, text, onTap, ms }) {
@@ -385,7 +385,7 @@ function nudgeExpiring() {
   });
 }
 
-/* ---------- Calories: Sacora on the edge of the daily card ---------- */
+/* ---------- Calories: the chef on the edge of the daily card ---------- */
 function calorieSacora(total, goal) {
   if (state.sacoraMode !== "playful") return "";
   const anim = total > goal ? "scold" : total >= goal / 2 ? "thumbsUp" : "idle";

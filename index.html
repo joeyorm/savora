@@ -2590,9 +2590,9 @@
     // Preferences and the only values each one accepts
     const ALLERGEN_KEYS = ["dairy", "peanut", "treenut", "gluten", "egg", "soy", "fish", "shellfish"];
     // The chefs people can pick. To add one: put <id>-happy.png and <id>-moody.png in icons/
-    // (640x640, a 4x4 grid with the same poses as Sacora's), then add a line here and both files to sw.js.
+    // (640x640, a 4x4 grid with the same poses as Savora's), then add a line here and both files to sw.js.
     const AVATARS = {
-      sacora: { name: "Sacora" },
+      savora: { name: "Savora" },
       chef: { name: "Savore" } // the id is saved on phones, so change only the name
     };
     const PREF_OPTIONS = {
@@ -2604,7 +2604,7 @@
       sacoraMode: ["playful", "quiet", "off"],
       startTab: ["last", "pantry", "shelf", "cook", "impact"]
     };
-    const getDefaultPrefs = () => ({ avatar: "sacora", myAllergens: [], allergenMode: "highlight", units: "imperial", weekStart: 0, soonDays: 3, sacoraMode: "playful", startTab: "last" });
+    const getDefaultPrefs = () => ({ avatar: "savora", myAllergens: [], allergenMode: "highlight", units: "imperial", weekStart: 0, soonDays: 3, sacoraMode: "playful", startTab: "last" });
 
     // Keeps only known preferences with allowed values, from saved data or a backup file
     function cleanPrefs(src) {
@@ -3399,7 +3399,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "3.6.4";
+    const APP_VERSION = "3.7.0";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
