@@ -17,7 +17,14 @@
   };
   add("en", {
     nav: { shelf: "My Shelf", fav: "Favorites" },
-    prefs: { title: "Preferences", appearance: "Appearance", light: "Light", dark: "Dark", language: "Language", more: "Pro and settings" },
+    prefs: { title: "Preferences", appearance: "Appearance", auto: "Auto", light: "Light", dark: "Dark", language: "Language", more: "Pro and backups",
+      secLook: "Appearance & Language", secKitchen: "Kitchen & Nutrition", secApp: "App & Sacora", secMore: "More",
+      units: "Measurement", imperial: "Imperial", metric: "Metric", unitsHint: "Amounts you already set keep their unit.",
+      soon: "\"Use soon\" alert", days: "{n} days", goal: "Daily calorie goal", week: "Week starts on", sun: "Sunday", mon: "Monday",
+      allergens: "My allergens", highlight: "Highlight", hide: "Hide everywhere", highlightHint: "Matching foods and recipes stand out in red.", hideHint: "Hidden in Pantry, My Shelf and Cook. Saved favorites still show, marked in red.",
+      hiddenOne: "1 item hidden by your saved allergens.", hiddenMany: "{n} items hidden by your saved allergens.", hiddenChange: "Change",
+      sacora: "Sacora", playful: "Playful", quiet: "Quiet", off: "Off", playfulHint: "She reacts all around the app.", quietHint: "Only in the tour and the photo scanner.", offHint: "The tour still works, as text.",
+      start: "Open app on", last: "Last used" },
     search: { clear: "Clear search" }, pin: { add: "Add to favorites", remove: "Remove from favorites", saved: "Favorite" },
     flt: { button: "Filter & Sort", sortBy: "Sort by", show: "Show only", allergens: "Allergens", hide: "Hide these", only: "Show only these", chipHide: "Hide", chipOnly: "Only", recipes: "Show {n} recipes", recipeOne: "Show 1 recipe",
       sort: { standard: "Standard", name: "A–Z", soon: "Use first", stock: "In stock first", cat: "Category", low: "Low / Qty", added: "Recently added", best: "Best match", quick: "Quickest", kcal: "Fewest calories", protein: "Most protein", fav: "Favorites first" },
@@ -49,7 +56,14 @@
   });
   add("es", {
     nav: { shelf: "Mi Alacena", fav: "Favoritos" },
-    prefs: { title: "Preferencias", appearance: "Apariencia", light: "Claro", dark: "Oscuro", language: "Idioma", more: "Pro y ajustes" },
+    prefs: { title: "Preferencias", appearance: "Apariencia", auto: "Automático", light: "Claro", dark: "Oscuro", language: "Idioma", more: "Pro y copias de seguridad",
+      secLook: "Apariencia e idioma", secKitchen: "Cocina y nutrición", secApp: "App y Sacora", secMore: "Más",
+      units: "Medidas", imperial: "Imperial", metric: "Métrico", unitsHint: "Las cantidades que ya pusiste conservan su unidad.",
+      soon: "Aviso de \"Usar pronto\"", days: "{n} días", goal: "Meta diaria de calorías", week: "La semana empieza el", sun: "Domingo", mon: "Lunes",
+      allergens: "Mis alérgenos", highlight: "Resaltar", hide: "Ocultar siempre", highlightHint: "Los alimentos y recetas que los tienen se marcan en rojo.", hideHint: "Ocultos en Despensa, Mi Alacena y Recetas. Tus favoritas guardadas se ven, marcadas en rojo.",
+      hiddenOne: "1 oculto por tus alérgenos guardados.", hiddenMany: "{n} ocultos por tus alérgenos guardados.", hiddenChange: "Cambiar",
+      sacora: "Sacora", playful: "Divertida", quiet: "Discreta", off: "Apagada", playfulHint: "Reacciona por toda la app.", quietHint: "Solo en el tutorial y el escáner de fotos.", offHint: "El tutorial sigue funcionando, en texto.",
+      start: "Abrir la app en", last: "Última usada" },
     search: { clear: "Borrar búsqueda" }, pin: { add: "Añadir a favoritos", remove: "Quitar de favoritos", saved: "Favorito" },
     flt: { button: "Filtrar y ordenar", sortBy: "Ordenar por", show: "Mostrar solo", allergens: "Alérgenos", hide: "Ocultar estos", only: "Mostrar solo estos", chipHide: "Ocultar", chipOnly: "Solo", recipes: "Ver {n} recetas", recipeOne: "Ver 1 receta",
       sort: { standard: "Normal", name: "A–Z", soon: "Usar primero", stock: "Primero en alacena", cat: "Categoría", low: "Poco / Cantidad", added: "Recién añadidos", best: "Mejor coincidencia", quick: "Más rápidas", kcal: "Menos calorías", protein: "Más proteína", fav: "Favoritas primero" },
@@ -115,7 +129,10 @@ function applyTheme() {
 }
 
 function pickTheme(theme) {
-  try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  try {
+    if (theme === "auto") localStorage.removeItem(THEME_KEY); // follow the phone
+    else localStorage.setItem(THEME_KEY, theme);
+  } catch (e) {}
   applyTheme();
   openSettings();
 }
@@ -126,29 +143,72 @@ function pickLanguage(lang) {
 }
 
 /* ---------- Preferences sheet ---------- */
-function openSettings() {
-  const theme = document.documentElement.dataset.theme;
-  const seg = (label, options) => `<div class="prefs-label">${label}</div><div class="cal-seg" role="group" aria-label="${label}">${options.map(([on, action, text]) => `<button class="${on ? "active" : ""}" aria-pressed="${on}" onclick="${action}">${text}</button>`).join("")}</div>`;
+// focusId scrolls to one setting; without it, a redraw keeps the scroll position and focus
+function openSettings(focusId) {
+  const sheet = document.getElementById("modalContent");
+  const redraw = sheet.querySelector(".prefs-section") && document.getElementById("modalBackdrop").classList.contains("open");
+  const keep = redraw ? sheet.scrollTop : 0;
+  const focused = redraw ? [...sheet.querySelectorAll("button")].indexOf(document.activeElement) : -1;
+
+  const button = ([on, action, text]) => `<button type="button" class="${on ? "active on" : ""}" aria-pressed="${on}" onclick="${action}">${text}</button>`;
+  const seg = (label, options, hint) => `<div class="prefs-label">${label}</div><div class="cal-seg" role="group" aria-label="${escapeHtml(label)}">${options.map(button).join("")}</div>${hint ? `<div class="filter-hint">${hint}</div>` : ""}`;
+  const chips = (label, options) => `<div class="prefs-label">${label}</div><div class="filter-options" role="group" aria-label="${escapeHtml(label)}">${options.map(button).join("")}</div>`;
+  const pref = (key, value, text) => [state[key] === value, `setPref('${key}', ${typeof value === "number" ? value : `'${value}'`})`, text];
+  const section = (title, body, id = "") => `<section class="prefs-section" ${id ? `id="${id}"` : ""}><h4>${title}</h4>${body}</section>`;
+
+  const theme = storedTheme() || "auto";
   const queued = getFeedbackQueue().length;
-  document.getElementById("modalContent").innerHTML = `
+  sheet.innerHTML = `
     <div class="sheet-handle"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
       <h3 style="margin:0; font-size:1.15rem;">${t("prefs.title")}</h3>
       <button class="btn btn-secondary" onclick="closeModal()" aria-label="${t("shelf.done")}">✕</button>
     </div>
-    ${seg(t("prefs.appearance"), [[theme === "light", "pickTheme('light')", t("prefs.light")], [theme === "dark", "pickTheme('dark')", t("prefs.dark")]])}
-    ${seg(t("prefs.language"), [[state.lang === "en", "pickLanguage('en')", "English"], [state.lang === "es", "pickLanguage('es')", "Español"]])}
-    <div class="prefs-actions">
-      <button class="btn btn-secondary" onclick="closeModal(); openFeedbackModal()">${t("feedback.open")}${queued ? ` (${queued})` : ""}</button>
-      <button class="btn btn-secondary" onclick="closeModal(); switchTab('plan')">${t("prefs.more")}</button>
-      <button class="btn btn-secondary" onclick="startTour()">${t("sacora.replay")}</button>
-      <button class="btn prefs-reset" onclick="openResetConfirmModal()">${t("plan.resetBtn")}</button>
-    </div>
+    ${section(t("prefs.secLook"),
+      seg(t("prefs.appearance"), ["auto", "light", "dark"].map(k => [theme === k, `pickTheme('${k}')`, t("prefs." + k)]))
+      + seg(t("prefs.language"), [[state.lang === "en", "pickLanguage('en')", "English"], [state.lang === "es", "pickLanguage('es')", "Español"]]))}
+    ${section(t("prefs.secKitchen"),
+      seg(t("prefs.units"), PREF_OPTIONS.units.map(k => pref("units", k, t("prefs." + k))), t("prefs.unitsHint"))
+      + seg(t("prefs.soon"), PREF_OPTIONS.soonDays.map(n => pref("soonDays", n, fill("prefs.days", { n }))))
+      + `<button type="button" class="prefs-row" id="prefGoal" onclick="openCalorieGoal(true)"><span>${t("prefs.goal")}</span><strong>${state.calorieGoal.toLocaleString()} kcal ›</strong></button>`
+      + seg(t("prefs.week"), [pref("weekStart", 0, t("prefs.sun")), pref("weekStart", 1, t("prefs.mon"))])
+      + `<div id="prefAllergens">${chips(t("prefs.allergens"), ALLERGEN_KEYS.map(k => [state.myAllergens.includes(k), `toggleMyAllergen('${k}')`, t("allergen.names." + k)]))}</div>`
+      + `<div class="cal-seg prefs-mode" role="group" aria-label="${t("prefs.allergens")}">${PREF_OPTIONS.allergenMode.map(k => button(pref("allergenMode", k, t("prefs." + k)))).join("")}</div>
+        <div class="filter-hint">${t(`prefs.${state.allergenMode}Hint`)} ${t("allergen.disclaimer")}</div>`)}
+    ${section(t("prefs.secApp"),
+      seg(t("prefs.sacora"), PREF_OPTIONS.sacoraMode.map(k => pref("sacoraMode", k, t("prefs." + k))), t(`prefs.${state.sacoraMode}Hint`))
+      + chips(t("prefs.start"), PREF_OPTIONS.startTab.map(k => pref("startTab", k, k === "last" ? t("prefs.last") : t("nav." + k))))
+      + `<button type="button" class="btn btn-secondary prefs-wide" onclick="startTour()">${t("sacora.replay")}</button>`)}
+    ${section(t("prefs.secMore"), `<div class="prefs-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeModal(); openFeedbackModal()">${t("feedback.open")}${queued ? ` <span class="filter-count">${queued}</span>` : ""}</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal(); switchTab('plan')">${t("prefs.more")}</button>
+      <button type="button" class="btn prefs-reset" onclick="openResetConfirmModal()">${t("plan.resetBtn")}</button>
+    </div>`)}
   `;
   openModal();
+  sheet.scrollTop = keep;
+  if (focused >= 0) sheet.querySelectorAll("button")[focused]?.focus({ preventScroll: true });
+  if (focusId) document.getElementById(focusId).scrollIntoView({ block: "center" });
+}
+
+// Saves one preference and updates the tab behind the sheet right away
+function setPref(key, value) {
+  if (!PREF_OPTIONS[key] || !PREF_OPTIONS[key].includes(value)) return;
+  state[key] = value;
+  if (key === "sacoraMode" && value !== "playful") hideSacoraToast();
+  refreshStockViews(); // re-derives freshness, saves, redraws
+  openSettings();
+}
+
+function toggleMyAllergen(key) {
+  state.myAllergens = ALLERGEN_KEYS.filter(k => (k === key) !== state.myAllergens.includes(k));
+  refreshStockViews();
+  openSettings();
 }
 
 darkQuery.addEventListener("change", applyTheme);
+// The phone may have switched theme while Savora was in the background
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applyTheme(); });
 
 /* ---------- Shelf life ---------- */
 // Days from the day an item is stocked, stored the usual way (fridge for perishables, sealed for jars and cans).
@@ -169,7 +229,7 @@ const SHELF_LIFE_DAYS = {
   mustard: 365, sofrito: 14, adobo: 730, vinegar: 1095, sesame_oil: 365, oregano: 730, maple_syrup: 365
 };
 const CATEGORY_LIFE_DAYS = { produce: 6, dairy: 10, proteins: 3, grains: 180, canned: 365, condiments: 180 };
-const SOON_DAYS = 3;
+const soonWindow = () => Number(state.soonDays) || 3; // "use soon" starts this many days before
 const STABLE_DAYS = 90;
 
 function todayNum() {
@@ -192,7 +252,7 @@ function daysLeft(id) {
 function statusFor(id) {
   const d = daysLeft(id);
   if (d < 0) return "expired";
-  if (d <= SOON_DAYS) return "soon";
+  if (d <= soonWindow()) return "soon";
   return (d >= STABLE_DAYS || lifeFor(id) >= STABLE_DAYS) ? "shelf" : "fresh";
 }
 
@@ -212,7 +272,7 @@ function syncShelf() {
       // not when it was just that food's factory default
       const custom = id.startsWith("custom_");
       const chosenSoon = wanted === "soon" && (custom || (getIngredientById(id) || {}).defaultStatus !== "soon");
-      const days = chosenSoon ? Math.min(SOON_DAYS, life) : (wanted === "shelf" && custom ? Math.max(STABLE_DAYS, life) : life);
+      const days = chosenSoon ? Math.min(soonWindow(), life) : (wanted === "shelf" && custom ? Math.max(STABLE_DAYS, life) : life);
       state.expiry[id] = { d: todayNum() + days, added: Date.now() };
     }
     state.pantry[id] = statusFor(id);
@@ -261,7 +321,6 @@ function stockLine(id) {
 }
 
 /* ---------- Allergens ---------- */
-const ALLERGEN_KEYS = ["dairy", "peanut", "treenut", "gluten", "egg", "soy", "fish", "shellfish"];
 const ALLERGEN_IDS = {
   dairy: ["cheese", "greek_yogurt", "milk", "butter", "parmesan", "cream_cheese", "sour_cream", "protein_powder"],
   peanut: ["peanut_butter"],
@@ -305,15 +364,38 @@ function allergensFor(id) {
 }
 
 function allergenBadge(keys, plain) {
-  if (!keys.length) return "";
-  return `<span class="allergen-badge">${plain ? "" : "⚠️ "}${keys.map(k => t("allergen.names." + k)).join(" · ")}</span>`;
+  // the user's own allergens get their own red badge, first
+  const badge = (list, cls) => list.length ? `<span class="allergen-badge ${cls}">${plain ? "" : "⚠️ "}${allergenNames(list)}</span>` : "";
+  return badge(myAllergensIn(keys), "mine") + badge(keys.filter(k => !state.myAllergens.includes(k)), "");
+}
+
+const allergenNames = keys => keys.map(k => t("allergen.names." + k).replace("/", "/<wbr>")).join(" · ");
+const myAllergensIn = keys => keys.filter(k => state.myAllergens.includes(k));
+// True when the saved profile says to leave this food or recipe out
+const hiddenByProfile = keys => state.allergenMode === "hide" && myAllergensIn(keys).length > 0;
+
+// How many results the saved allergens take out of a tab's current list
+function hiddenCount(tab) {
+  if (state.allergenMode !== "hide" || !state.myAllergens.length) return 0;
+  const list = { pantry: pantryList, shelf: shelfItems, cook: cookResults }[tab];
+  const shown = list().length;
+  state.allergenMode = "highlight";
+  const all = list().length;
+  state.allergenMode = "hide";
+  return all - shown;
+}
+
+function hiddenNote(tab) {
+  const n = hiddenCount(tab);
+  return n ? `<div class="hidden-note"><span>${n === 1 ? t("prefs.hiddenOne") : fill("prefs.hiddenMany", { n })}</span><button type="button" onclick="openSettings('prefAllergens')">${t("prefs.hiddenChange")}</button></div>` : "";
 }
 
 // One line per allergen naming the ingredient(s) that trigger it
 function allergenNote(ids) {
   const lines = ALLERGEN_KEYS.map(key => {
     const hits = ids.filter(id => allergensFor(id).includes(key)).map(id => recipeIng(id).name);
-    return hits.length ? `⚠️ ${escapeHtml(fill("allergen.from", { a: t("allergen.names." + key), i: hits.join(", ") }))}` : "";
+    const line = hits.length ? `⚠️ ${escapeHtml(fill("allergen.from", { a: t("allergen.names." + key), i: hits.join(", ") }))}` : "";
+    return line && state.myAllergens.includes(key) ? `<strong class="mine">${line}</strong>` : line;
   }).filter(Boolean);
   return lines.length ? `<div class="allergen-note">${lines.join("<br>")}<br><small>${t("allergen.disclaimer")}</small></div>` : "";
 }
@@ -337,7 +419,7 @@ function updateHeaderAndNav() {
     el.textContent = n;
     el.hidden = !n;
   };
-  badge("shelfBadge", Object.keys(state.pantry).filter(id => getIngredientById(id)).length);
+  badge("shelfBadge", Object.keys(state.pantry).filter(id => getIngredientById(id) && !hiddenByProfile(allergensFor(id))).length);
   badge("favBadge", state.favorites.filter(id => findRecipe(id)).length);
 
   document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === state.tab));
@@ -432,6 +514,8 @@ function pinButton(id) {
 }
 
 function passAllergens(filter, found) {
+  // "Show only these" in the sheet is an explicit request, so it wins over the saved profile
+  if (!(filter.mode === "only" && filter.allergens.size) && hiddenByProfile(found)) return false;
   if (!filter.allergens.size) return true;
   const hit = found.some(k => filter.allergens.has(k));
   return filter.mode === "hide" ? !hit : hit;
@@ -568,6 +652,7 @@ function renderFilterSheet(tab) {
     </div>
     <div class="filter-options">${ALLERGEN_KEYS.map(v => option(f.allergens.has(v), `toggleFilter('${tab}','allergens','${v}')`, t("allergen.names." + v))).join("")}</div>
     <div class="filter-hint">${t("allergen.disclaimer")}</div>
+    ${hiddenNote(tab)}
     <div class="filter-actions">
       <button class="btn btn-secondary" onclick="clearFilters('${tab}')">${t("shelf.clearAll")}</button>
       <button class="btn btn-primary" onclick="closeModal()">${done}</button>
@@ -594,12 +679,13 @@ function stockItemHtml(i, compact) {
   const canEat = i.status !== "expired" && (FOOD_KCAL[i.id] || i.ing.kcal);
   const ate = canEat ? `<button class="ate-pill" onclick="openAte(event, '${i.id}')">+ ${t("food.ate")}</button>` : "";
   const unit = escapeHtml(unitLabel(i.q.unit, i.q.n));
+  const mine = myAllergensIn(allergensFor(i.id));
   if (compact) {
     // one line: name, "I ate this", amount. Favorite and remove live in the editor.
     return `<div class="stock-item" data-status="${i.status}">
       <button class="stock-name" onclick="openQtyEditor('${i.id}')">
         <span>${isPinned(i.id) ? `<span class="pin-mark" aria-label="${t("pin.saved")}">★</span> ` : ""}${escapeHtml(i.name)}</span>
-        <small>${unit}${i.status === "expired" ? ` · <span class="expired-note">${t("pantry.expired")}</span>` : ""}</small>
+        <small>${unit}${mine.length ? ` · <span class="expired-note">⚠️ ${allergenNames(mine)}</span>` : ""}${i.status === "expired" ? ` · <span class="expired-note">${t("pantry.expired")}</span>` : ""}</small>
       </button>
       ${ate}
       ${stepperHtml(i)}
@@ -632,7 +718,7 @@ function renderShelfList() {
     return;
   }
   if (!items.length) {
-    el.innerHTML = `<div class="empty-state">${t("shelf.noMatch")}${activeFilters("shelf").length ? `<br><br><button class="btn btn-secondary" onclick="clearFilters('shelf')">${t("shelf.clearAll")}</button>` : ""}</div>`;
+    el.innerHTML = hiddenNote("shelf") + `<div class="empty-state">${t("shelf.noMatch")}${activeFilters("shelf").length ? `<br><br><button class="btn btn-secondary" onclick="clearFilters('shelf')">${t("shelf.clearAll")}</button>` : ""}</div>`;
     return;
   }
   const wrap = list => `<div class="${compact ? "shelf-rows" : "shelf-cards"}">${list.map(i => stockItemHtml(i, compact)).join("")}</div>`;
@@ -1068,7 +1154,7 @@ function updateCookFeed() {
   const note = mealLoading ? t("cook.loading") : ((mealFailed || !navigator.onLine) ? t("cook.offline") : "");
   el.innerHTML = `
     ${note ? `<div class="feed-note" role="status">${note}</div>` : ""}
-    ${list.length ? `<div class="recipe-list">${list.map(recipeCard).join("")}</div>` : `<div class="empty-state">${t("cook.noRecipes")}</div>`}
+    ${list.length ? `<div class="recipe-list">${list.map(recipeCard).join("")}</div>` : `${hiddenNote("cook")}<div class="empty-state">${t("cook.noRecipes")}</div>`}
   `;
 }
 

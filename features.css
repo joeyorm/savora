@@ -636,7 +636,8 @@ h1, h2, h3, h4, .brand-title, .cal-title, .cal-ring-text strong, .hist-stat stro
 button.sacora-toast-text { cursor: pointer; }
 .sacora-toast .pulse-x { width: 44px; height: 44px; flex-shrink: 0; border: none; background: none; color: var(--text-secondary); font-size: 0.85rem; cursor: pointer; }
 
-.cal-hero { position: relative; margin-top: 58px; }
+.cal-hero { position: relative; }
+.cal-hero.perched { margin-top: 58px; }
 .cal-sacora { position: absolute; right: 14px; top: -56px; }
 button.cal-sacora { border: none; background: none; padding: 0; cursor: pointer; }
 .sacora-tip { position: absolute; right: 88px; top: -42px; padding: 7px 12px; border-radius: 14px 14px 4px 14px; background: var(--sheet-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow-sm); font-size: 0.8rem; font-weight: 600; text-align: right; }
@@ -648,3 +649,24 @@ button.cal-sacora { border: none; background: none; padding: 0; cursor: pointer;
 .scan-state > .sacora { margin: 0 auto 8px; }
 .scan-found { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .touring .cal-sacora { visibility: hidden; }
+
+/* =========================================================================
+   PREFERENCES: four grouped sections, and the saved allergen profile
+   ========================================================================= */
+.prefs-section { margin-top: 12px; padding: 14px; border-radius: var(--radius-xl); background: var(--glass-card); border: 1px solid var(--border-soft); box-shadow: var(--glass-shadow-sm); }
+.prefs-section h4 { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); }
+.prefs-section .cal-seg { grid-auto-columns: minmax(min-content, 1fr); margin-bottom: 0; background: var(--glass-subtle); box-shadow: none; border-color: var(--border-soft); }
+.prefs-section .cal-seg button { padding: 0 4px; min-width: 0; line-height: 1.15; }
+.prefs-section .prefs-label { margin-top: 12px; }
+.prefs-section .prefs-mode { margin-top: 10px; }
+.prefs-section .prefs-actions { margin-top: 10px; }
+.prefs-wide { width: 100%; margin-top: 14px; }
+.prefs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 14px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--glass-subtle); color: var(--text-primary); font-family: inherit; font-size: 0.875rem; font-weight: 700; text-align: left; cursor: pointer; }
+.prefs-row strong { white-space: nowrap; color: var(--brand-soft-ink); }
+
+.allergen-badge.mine, .tile-allergen { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger); font-weight: 700; }
+.tile-allergen { max-width: 100%; margin-top: 4px; padding: 1px 6px; border-radius: 9px; font-size: 0.6875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.allergen-note .mine { color: var(--danger-ink); }
+.hidden-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 2px 4px 2px 12px; border-radius: var(--radius-md); background: var(--brand-soft); color: var(--brand-soft-ink); font-size: 0.8rem; line-height: 1.35; }
+.hidden-note button { min-height: 44px; padding: 0 10px; border: none; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.scan-walk:empty { display: none; }

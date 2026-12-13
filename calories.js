@@ -72,12 +72,15 @@ function selectedDay() { return foodDay === null ? todayNum() : foodDay; }
 
 function foodText(key, vars) { return fill("food." + key, vars || {}); }
 
+// "4 oz" reads as "115 g" when the user measures in metric
+const metricText = text => state.units === "metric" ? text.replace(/(\d+) oz\b/g, (m, n) => Math.round(n * 28.35 / 5) * 5 + " g") : text;
+
 function foodCatalog() {
   const es = state.lang === "es";
   const mine = (state.myFoods || []).map((f, n) => ({ key: "my:" + n, name: f.name, search: f.name, kcal: f.kcal, per: "" }));
   const pantry = getAllIngredients().filter(i => FOOD_KCAL[i.id]).map(i => {
     const [kcal, en, sp] = FOOD_KCAL[i.id];
-    return { key: i.id, name: es ? i.es : i.en, search: i.en + " " + i.es, kcal, per: es ? sp : en };
+    return { key: i.id, name: es ? i.es : i.en, search: i.en + " " + i.es, kcal, per: metricText(es ? sp : en) };
   });
   const own = getAllIngredients().filter(i => !FOOD_KCAL[i.id] && i.kcal > 0).map(i => ({ key: i.id, name: es ? i.es : i.en, search: i.en + " " + i.es, kcal: i.kcal, per: t("food.perWhole") }));
   const common = COMMON_FOODS.map(([en, sp, kcal, per, porcion], n) => ({ key: "c:" + n, name: es ? sp : en, search: en + " " + sp, kcal, per: es ? porcion : per }));
@@ -187,23 +190,27 @@ function submitCustomFood(event) {
   logFood(name, kcal, servings);
 }
 
-function openCalorieGoal() {
+function openCalorieGoal(fromPrefs = false) {
   document.getElementById("modalContent").innerHTML = `
     <div class="sheet-handle"></div>
     <h3 style="margin:0 0 14px; font-size:1.1rem;">${t("food.goal")}</h3>
-    <form onsubmit="submitCalorieGoal(event)">
+    <form onsubmit="submitCalorieGoal(event, ${fromPrefs})">
       <div class="form-group"><input class="form-input" id="goalInput" type="number" inputmode="numeric" min="800" max="6000" step="50" value="${state.calorieGoal}" required aria-label="${t("food.goal")}" /></div>
       <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">${t("food.save")}</button>
     </form>`;
   openModal();
 }
 
-function submitCalorieGoal(event) {
+function submitCalorieGoal(event, fromPrefs) {
   event.preventDefault();
   const goal = Math.round(Number(document.getElementById("goalInput").value));
   if (!(goal >= 800 && goal <= 6000)) return;
   state.calorieGoal = goal;
   saveState();
+  if (fromPrefs) {
+    renderTab();
+    return openSettings("prefGoal");
+  }
   closeModal();
   redrawFood();
 }
@@ -309,8 +316,9 @@ function historyHtml() {
       ${period.days.map((d, i) => barButton(values[i], max, goal, dateText(d, { weekday: "short" }), `${dayName(d, true)}: ${values[i]} kcal`, d === histDay, `pickHistDay(${d})`)).join("")}
     </div>`;
   } else if (histRange === "month") {
-    const lead = new Date(period.days[0] * 86400000).getUTCDay();
-    const weekdays = [0, 1, 2, 3, 4, 5, 6].map(i => dateText(3 + i, { weekday: "narrow" })); // day 3 was a Sunday
+    const firstDay = state.weekStart || 0; // 0 = Sunday, 1 = Monday
+    const lead = (new Date(period.days[0] * 86400000).getUTCDay() - firstDay + 7) % 7;
+    const weekdays = [0, 1, 2, 3, 4, 5, 6].map(i => dateText(3 + firstDay + i, { weekday: "narrow" })); // day 3 was a Sunday
     chart = `<div class="cal-grid">
       ${weekdays.map(w => `<span class="cal-weekday">${w}</span>`).join("")}
       ${"<span></span>".repeat(lead)}
@@ -474,7 +482,7 @@ function renderImpactTab(container) {
   }
 
   container.innerHTML = tabs + `
-    <div class="cal-hero ${over ? "over" : ""}">
+    <div class="cal-hero ${over ? "over" : ""} ${state.sacoraMode === "playful" ? "perched" : ""}">
       ${calorieSacora(total, goal)}
       <div class="cal-ring">
         <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">

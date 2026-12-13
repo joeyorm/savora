@@ -2183,10 +2183,10 @@
       honey: "bottles", garlic_powder: "bottles", cumin: "bottles", paprika: "bottles", cinnamon: "bottles",
       mustard: "bottles"
     };
-    const UNIT_KEYS = ["pcs", "cans", "jars", "bottles", "bags", "boxes", "packs", "bunches", "slices", "sticks", "scoops", "cups", "lb", "oz", "g", "kg"];
+    const UNIT_KEYS = ["pcs", "cans", "jars", "bottles", "bags", "boxes", "packs", "bunches", "slices", "sticks", "scoops", "cups", "lb", "oz", "g", "kg", "ml"];
     const UNIT_LABELS = {
-      en: { pcs: "pcs", cans: "cans", jars: "jars", bottles: "bottles", bags: "bags", boxes: "boxes", packs: "packs", bunches: "bunches", slices: "slices", sticks: "sticks", scoops: "scoops", cups: "cups", lb: "lb", oz: "oz", g: "g", kg: "kg" },
-      es: { pcs: "uds", cans: "latas", jars: "frascos", bottles: "botellas", bags: "bolsas", boxes: "cajas", packs: "paquetes", bunches: "manojos", slices: "rebanadas", sticks: "barras", scoops: "medidas", cups: "tazas", lb: "lb", oz: "oz", g: "g", kg: "kg" }
+      en: { pcs: "pcs", cans: "cans", jars: "jars", bottles: "bottles", bags: "bags", boxes: "boxes", packs: "packs", bunches: "bunches", slices: "slices", sticks: "sticks", scoops: "scoops", cups: "cups", lb: "lb", oz: "oz", g: "g", kg: "kg", ml: "ml" },
+      es: { pcs: "uds", cans: "latas", jars: "frascos", bottles: "botellas", bags: "bolsas", boxes: "cajas", packs: "paquetes", bunches: "manojos", slices: "rebanadas", sticks: "barras", scoops: "medidas", cups: "tazas", lb: "lb", oz: "oz", g: "g", kg: "kg", ml: "ml" }
     };
 
     RECIPES_DB.push(
@@ -2592,6 +2592,26 @@
       }
     };
 
+    // Preferences and the only values each one accepts
+    const ALLERGEN_KEYS = ["dairy", "peanut", "treenut", "gluten", "egg", "soy", "fish", "shellfish"];
+    const PREF_OPTIONS = {
+      allergenMode: ["highlight", "hide"],
+      units: ["imperial", "metric"],
+      weekStart: [0, 1], // 0 = Sunday, 1 = Monday
+      soonDays: [2, 3, 5, 7],
+      sacoraMode: ["playful", "quiet", "off"],
+      startTab: ["last", "pantry", "shelf", "cook", "impact"]
+    };
+    const getDefaultPrefs = () => ({ myAllergens: [], allergenMode: "highlight", units: "imperial", weekStart: 0, soonDays: 3, sacoraMode: "playful", startTab: "last" });
+
+    // Keeps only known preferences with allowed values, from saved data or a backup file
+    function cleanPrefs(src) {
+      const out = {};
+      for (const [key, allowed] of Object.entries(PREF_OPTIONS)) if (allowed.includes(src[key])) out[key] = src[key];
+      if (Array.isArray(src.myAllergens)) out.myAllergens = ALLERGEN_KEYS.filter(k => src.myAllergens.includes(k));
+      return out;
+    }
+
     function getDefaultState() {
       return {
         lang: "en",
@@ -2624,7 +2644,8 @@
         activity: [],
         demoSeedCleared: true,
         tutorialDone: false, // the welcome screen and tour show until this is true
-        lastExpiryNudgeDay: 0
+        lastExpiryNudgeDay: 0,
+        ...getDefaultPrefs()
       };
     }
 
@@ -2659,7 +2680,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
-        const merged = { ...getDefaultState(), ...parsed };
+        const merged = { ...getDefaultState(), ...parsed, ...getDefaultPrefs(), ...cleanPrefs(parsed) };
         if (!merged.qty || typeof merged.qty !== "object") merged.qty = {};
         merged.demoSeedCleared = Boolean(parsed.demoSeedCleared);
         // People who already use the app don't get the first-run tour
@@ -2752,11 +2773,12 @@
           <span class="section-hint">${t('pantry.stockHint')}</span>
           <span class="section-hint"><strong>${filtered.length}</strong></span>
         </div>
-        ${filtered.length === 0 ? `<div class="empty-state">${t('pantry.emptySearch')}</div>` : `
+        ${filtered.length === 0 ? `<div class="empty-state">${t('pantry.emptySearch')}</div>${hiddenNote('pantry')}` : `
           <div class="pantry-grid">
             ${filtered.map(item => {
               const status = state.pantry[item.id];
               const isStocked = Boolean(status);
+              const mine = myAllergensIn(allergensFor(item.id));
               const label = state.lang === "es" ? item.es : item.en;
 
               return `
@@ -2764,6 +2786,7 @@
                   ${isPinned(item.id) ? `<span class="pin-mark tile-pin" aria-label="${t('pin.saved')}">★</span>` : ''}
                   <span class="ing-badge" aria-hidden="true">${escapeHtml(item.emoji)}</span>
                   <span class="ing-name">${escapeHtml(label)}</span>
+                  ${mine.length ? `<span class="tile-allergen">⚠️ ${allergenNames(mine)}</span>` : ''}
                   ${isStocked ? `<span class="ing-stock ${status} ${isLow(item.id) ? 'low' : ''}">${escapeHtml(stockLine(item.id))}</span>` : ''}
                 </button>
               `;
@@ -2838,7 +2861,7 @@
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">${t('pantry.category')}</label>
-              <select class="form-select" id="customCat">
+              <select class="form-select" id="customCat" onchange="suggestCustomUnit()">
                 ${cats.map(c => `<option value="${c}">${t('categories.' + c)}</option>`).join("")}
               </select>
             </div>
@@ -2850,11 +2873,11 @@
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">${t('shelf.amount')}</label>
-              <input class="form-input" id="customQty" type="number" inputmode="decimal" min="0.25" step="any" value="1" />
+              <input class="form-input" id="customQty" oninput="this.dataset.touched = 1" type="number" inputmode="decimal" min="0.25" step="any" value="1" />
             </div>
             <div class="form-group">
               <label class="form-label">${t('shelf.unit')}</label>
-              <select class="form-select" id="customUnit">
+              <select class="form-select" id="customUnit" onchange="this.dataset.touched = 1">
                 ${UNIT_KEYS.map(u => `<option value="${u}">${escapeHtml(unitLabel(u))}</option>`).join("")}
               </select>
             </div>
@@ -2883,7 +2906,23 @@
           </div>
         </form>
       `;
+      suggestCustomUnit();
       openModal();
+    }
+
+    // Starting unit and amount for the chosen category, until the user changes either one
+    function suggestCustomUnit() {
+      const unitEl = document.getElementById("customUnit"), qtyEl = document.getElementById("customQty");
+      if (unitEl.dataset.touched || qtyEl.dataset.touched) return;
+      const metric = state.units === "metric";
+      const [unit, n] = {
+        proteins: metric ? ["kg", 0.5] : ["lb", 1],
+        grains: metric ? ["g", 200] : ["cups", 1],
+        dairy: metric ? ["ml", 250] : ["cups", 1],
+        canned: ["cans", 1], condiments: ["bottles", 1]
+      }[document.getElementById("customCat").value] || ["pcs", 1];
+      unitEl.value = unit;
+      qtyEl.value = n;
     }
 
     function submitCustomIngredient(e) {
@@ -2983,9 +3022,9 @@
       }
       saveState();
       renderPlanTab(document.getElementById("mainContent"));
-      if (enabled) return celebratePro();
       hideSacoraToast();
-      showToast(t("toasts.proOff"));
+      if (enabled && state.sacoraMode === "playful") return celebratePro();
+      showToast(t(enabled ? "toasts.proOn" : "toasts.proOff"));
     }
 
     async function exportPantryJson() {
@@ -3003,7 +3042,8 @@
         pinned: state.pinned,
         calorieGoal: state.calorieGoal,
         stats: state.stats,
-        activity: state.activity
+        activity: state.activity,
+        ...cleanPrefs(state)
       }, null, 2);
 
       try {
@@ -3064,6 +3104,7 @@
       const goal = num(data.calorieGoal, 2000);
 
       return {
+        ...cleanPrefs(data),
         pantry,
         qty: Object.fromEntries(entries(data.quantities).filter(([id, q]) => known.has(id) && isObj(q)).map(([id, q]) => [id, { n: num(q.n, 1), unit: str(q.unit, 12), low: num(q.low) }])),
         customIngredients: custom,
@@ -3098,7 +3139,7 @@
     function importBackup(text) {
       const data = parseBackup(text);
       if (!data) return showToast(t("toasts.importBad"));
-      const keep = { lang: state.lang, proMode: state.proMode, deviceId: state.deviceId, scanLog: state.scanLog, scanTimes: state.scanTimes, feedbackQueue: state.feedbackQueue, tutorialDone: true, lastExpiryNudgeDay: state.lastExpiryNudgeDay };
+      const keep = { ...cleanPrefs(state), lang: state.lang, proMode: state.proMode, deviceId: state.deviceId, scanLog: state.scanLog, scanTimes: state.scanTimes, feedbackQueue: state.feedbackQueue, tutorialDone: true, lastExpiryNudgeDay: state.lastExpiryNudgeDay };
       resetViews();
       state = { ...getDefaultState(), ...keep, ...data };
       syncShelf();
@@ -3205,25 +3246,36 @@
     /* =========================================================================
        8. SHELF TRACKER: AMOUNTS, UNITS, LOW-STOCK, REMOVE WITH UNDO
        ========================================================================= */
+    // Metric starting unit and amount for foods that are measured in lb, oz or cups.
+    // The amount changes too: 1 oz of almonds becomes 50 g, not 1 g.
+    const METRIC_BY_UNIT = { lb: ["kg", 0.5], oz: ["g", 50], cups: ["g", 200] };
+    const METRIC_BY_ID = { greek_yogurt: ["ml", 250], oats: ["g", 100] };
+
+    // What an item starts with until the user sets its amount or unit. Their own items keep the unit they chose.
+    function defaultQty(id) {
+      const ing = getIngredientById(id);
+      const unit = (ing && ing.unit) || DEFAULT_UNITS[id] || "pcs";
+      const metric = state.units === "metric" && !id.startsWith("custom_") && (METRIC_BY_ID[id] || METRIC_BY_UNIT[unit]);
+      return metric ? { unit: metric[0], n: metric[1] } : { unit, n: 1 };
+    }
+
     function getUnit(id) {
       const q = state.qty[id];
-      if (q && q.unit) return q.unit;
-      const ing = getIngredientById(id);
-      return (ing && ing.unit) || DEFAULT_UNITS[id] || "pcs";
+      return (q && q.unit) || defaultQty(id).unit;
     }
 
     function getQty(id) {
       const q = state.qty[id] || {};
       return {
-        n: typeof q.n === "number" ? q.n : 1,
+        n: typeof q.n === "number" ? q.n : (q.unit ? 1 : defaultQty(id).n),
         unit: getUnit(id),
         low: typeof q.low === "number" ? q.low : 0
       };
     }
 
     const ONE_UNIT = {
-      en: { pcs: "pc", cans: "can", jars: "jar", bottles: "bottle", bags: "bag", boxes: "box", packs: "pack", bunches: "bunch", slices: "slice", sticks: "stick", scoops: "scoop", cups: "cup" },
-      es: { pcs: "ud", cans: "lata", jars: "frasco", bottles: "botella", bags: "bolsa", boxes: "caja", packs: "paquete", bunches: "manojo", slices: "rebanada", sticks: "barra", scoops: "medida", cups: "taza" }
+      en: { pcs: "pc", cans: "can", jars: "jar", bottles: "bottle", bags: "bag", boxes: "box", packs: "pack", bunches: "bunch", slices: "slice", sticks: "stick", scoops: "scoop", cups: "cup", ml: "ml" },
+      es: { pcs: "ud", cans: "lata", jars: "frasco", bottles: "botella", bags: "bolsa", boxes: "caja", packs: "paquete", bunches: "manojo", slices: "rebanada", sticks: "barra", scoops: "medida", cups: "taza", ml: "ml" }
     };
 
     // Pass the amount to get the singular form for exactly one
@@ -3237,7 +3289,7 @@
 
     function stepFor(unit) {
       if (unit === "lb" || unit === "kg") return 0.5;
-      if (unit === "g") return 50;
+      if (unit === "g" || unit === "ml") return 50;
       return 1;
     }
 
@@ -3375,7 +3427,7 @@
     /* =========================================================================
        10. IN-APP FEEDBACK: ANONYMOUS, SENT IN THE BACKGROUND TO THE OWNER'S GOOGLE FORM
        ========================================================================= */
-    const APP_VERSION = "3.4.0";
+    const APP_VERSION = "3.5.0";
 
     // Owner's Google Form. Users never see the form: the app posts answers to it directly.
     // Choice values below must match the form's option text EXACTLY, or Google drops the response.
@@ -3744,7 +3796,7 @@
       if (!el) return;
       hideSacoraToast();
       el.innerHTML = `
-        ${sacoraHtml("thumbsUp", 62)}
+        ${state.sacoraMode === "playful" ? sacoraHtml("thumbsUp", 62) : ""}
         <span>${t("feedback.recipeQ")} <strong>${escapeHtml(name)}</strong>?</span>
         <button onclick="sendRecipeThumbs('${recipe.id}', 1)" aria-label="${t("feedback.recipeUp")}">👍</button>
         <button onclick="sendRecipeThumbs('${recipe.id}', -1)" aria-label="${t("feedback.recipeDown")}">👎</button>
@@ -4134,9 +4186,11 @@
       fill.style.width = shown + "%";
       fill.classList.toggle("slow", stage === "busy");
       const walker = document.querySelector(".scan-walk .sacora");
-      walker.style.left = shown + "%";
-      walker.style.transform = `translateX(-${shown}%)`; // stays inside the bar at both ends
-      setSacora(walker, stage === "busy" ? "sigh" : "walk");
+      if (walker) {
+        walker.style.left = shown + "%";
+        walker.style.transform = `translateX(-${shown}%)`; // stays inside the bar at both ends
+        setSacora(walker, stage === "busy" ? "sigh" : "walk");
+      }
       document.getElementById("scanProgressPct").textContent = shown + "%";
       document.getElementById("scanProgress").setAttribute("aria-valuenow", shown);
       document.getElementById("scanProgressStage").textContent = t("scan.stages." + stage);
@@ -4225,6 +4279,7 @@
 
     // Initialize App on Load
     window.addEventListener("DOMContentLoaded", () => {
+      if (state.startTab !== "last") state.tab = state.startTab;
       renderApp();
     });
   </script>

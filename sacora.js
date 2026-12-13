@@ -82,7 +82,9 @@ window.addEventListener("online", () => Object.keys(sacoraSheets).forEach(name =
   if (sacoraSheets[name].complete && !sacoraSheets[name].naturalWidth) loadSacoraSheet(name);
 }));
 
+// Preferences: "playful" shows her everywhere, "quiet" only in the tour and scanner, "off" nowhere
 function sacoraHtml(anim, size, cls = "") {
+  if (state.sacoraMode === "off") return "";
   return `<canvas class="sacora ${cls}" data-anim="${anim}" style="--size:${size}px" aria-hidden="true"></canvas>`;
 }
 
@@ -342,8 +344,8 @@ function celebratePro() {
 
 // At most once a day: food that has to be used today or tomorrow
 function nudgeExpiring() {
-  if (!state.tutorialDone || state.lastExpiryNudgeDay === todayNum()) return;
-  const due = Object.keys(state.pantry).filter(id => getIngredientById(id) && [0, 1].includes(daysLeft(id)));
+  if (state.sacoraMode !== "playful" || !state.tutorialDone || state.lastExpiryNudgeDay === todayNum()) return;
+  const due = Object.keys(state.pantry).filter(id => getIngredientById(id) && !hiddenByProfile(allergensFor(id)) && [0, 1].includes(daysLeft(id)));
   if (!due.length) return;
   state.lastExpiryNudgeDay = todayNum();
   saveState();
@@ -362,6 +364,7 @@ function nudgeExpiring() {
 
 /* ---------- Calories: Sacora on the edge of the daily card ---------- */
 function calorieSacora(total, goal) {
+  if (state.sacoraMode !== "playful") return "";
   if (total <= goal) return sacoraHtml(total >= goal / 2 ? "thumbsUp" : "idle", 66, "cal-sacora");
   return `<button type="button" class="cal-sacora" aria-label="${t("sacora.overLabel")}" aria-expanded="false" onclick="toggleSacoraTip(this)">${sacoraHtml("scold", 66)}</button>
     <div class="sacora-tip" role="status" hidden></div>`;
